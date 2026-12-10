@@ -14,36 +14,42 @@ This project was developed by students from Azrieli College of Engineering as pa
 
 ## Installation
 
-1. Clone the repository
-2. Run `npm install`
-3. Configure your Firebase project in `.env`
-4. Start the development server:
-```bash
-npm start
-```
+1. Use Node.js 22.12+ (22.x) or Node.js 24 LTS and run `npm ci`.
+2. Copy `.env.template` to `.env.local` and fill in your Firebase web app configuration.
+   Existing `.env` files and `REACT_APP_*` names still work. These values are
+   included in the browser bundle; never put service-account credentials here.
+3. Run `npm run dev` (or `npm start`) and open the local URL Vite prints,
+   normally `http://localhost:5173`.
+
+Run `npm test -- --run` for a single test run. `npm run build` lints the
+source and creates `build/` for Firebase Hosting. `npm run preview` serves
+that build locally. None of these commands deploys anything.
 
 ## Deployment
 
 You can deploy the application to Firebase Hosting in one of two ways:
 
 1. **Automatic (via GitHub Actions)**  
-   Simply push your changes to the `master` branch. The workflow defined in  
-   `.github/workflows/firebase-deploy.yml` will automatically build and deploy  
-   your app to the `live` channel on Firebase Hosting.
+   The existing live workflow is unchanged in scope: it deploys only on a push
+   to `master`. Development work belongs on branches based on `dev`.
+
+   Same-repository pull requests use a separate Firebase Hosting preview on
+   `talksfromtheheartbeta`. Configure the GitHub Actions repository variables
+   `PREVIEW_FIREBASE_API_KEY`, `PREVIEW_FIREBASE_AUTH_DOMAIN` and
+   `PREVIEW_FIREBASE_APP_ID` from that project's web app settings. Set
+   `PREVIEW_FIREBASE_STORAGE_BUCKET` and `PREVIEW_FIREBASE_MESSAGING_SENDER_ID`
+   to the corresponding beta values as applicable. Previews do not use live
+   Firebase credentials or configure Groq or EmailJS.
 
 2. **Manual (using a script)**  
    Run the provided batch script from your project root:
 
-   ```bash
-   ./build-and-deploy.bat
-
-## .env Example
-
-1.  Copy `.env.template` to a new `.env` file.
-2.  Replace the placeholder values in `.env` with your actual environment variables.
+   ```powershell
+   .\build-and-deploy.bat
+   ```
 
 ## Tech Stack
 
-- React
+- React + Vite
 - Firebase (Auth + Firestore)
 - Tailwind CSS

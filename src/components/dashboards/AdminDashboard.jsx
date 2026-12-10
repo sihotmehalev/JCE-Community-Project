@@ -106,7 +106,7 @@ export default function AdminDashboard() {
   const [selectedVolunteer, setSelectedVolunteer] = useState(null);
   
   useEffect(() => {
-    emailjs.init(process.env.REACT_APP_EMAILJS_PUBLIC_KEY);
+    emailjs.init(import.meta.env.REACT_APP_EMAILJS_PUBLIC_KEY);
   }, []);
 
   const [requesterSearch, setRequesterSearch] = useState("");
@@ -410,8 +410,8 @@ export default function AdminDashboard() {
   }, [selectedMatchForDetails, showSessionDetails]);
 
   const sendMatchConfirmationEmail = (userName, matchedUserName, userEmail) => {
-    const serviceID = process.env.REACT_APP_EMAILJS_SERVICE_ID;
-    const templateID = process.env.REACT_APP_EMAILJS_TEMPLATE_ID_MATCH; 
+    const serviceID = import.meta.env.REACT_APP_EMAILJS_SERVICE_ID;
+    const templateID = import.meta.env.REACT_APP_EMAILJS_TEMPLATE_ID_MATCH;
 
     const templateParams = {
       userName: userName,
@@ -429,8 +429,8 @@ export default function AdminDashboard() {
   };
 
   const sendMatchDeclineEmail = (userName, matchedUserName, userEmail) => {
-    const serviceID = process.env.REACT_APP_EMAILJS_SERVICE_ID;
-    const templateID = process.env.REACT_APP_EMAILJS_TEMPLATE_ID_DECLINE; 
+    const serviceID = import.meta.env.REACT_APP_EMAILJS_SERVICE_ID;
+    const templateID = import.meta.env.REACT_APP_EMAILJS_TEMPLATE_ID_DECLINE;
 
     const templateParams = {
       userName: userName,

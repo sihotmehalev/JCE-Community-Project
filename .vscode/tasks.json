@@ -3,14 +3,10 @@
 	"tasks": [
 		{
 			"type": "shell",
-			"label": "Test RegisterRequesterPage",
-			"command": "npm test",
-			"args": [
-				"-- RegisterRequesterPage"
-			],
-			"problemMatcher": [
-				"$jest-stylish"
-			],
+			"label": "Run tests",
+			"command": "npm",
+			"args": ["test", "--", "--run"],
+			"problemMatcher": [],
 			"group": "test",
 			"isBackground": false
 		}

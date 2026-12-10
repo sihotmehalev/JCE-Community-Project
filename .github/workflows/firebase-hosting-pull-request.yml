@@ -13,7 +13,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm ci && npm build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --run
+      - name: Build beta preview
+        env:
+          REACT_APP_FIREBASE_PROJECT_ID: talksfromtheheartbeta
+          REACT_APP_FIREBASE_API_KEY: ${{ vars.PREVIEW_FIREBASE_API_KEY }}
+          REACT_APP_FIREBASE_AUTH_DOMAIN: ${{ vars.PREVIEW_FIREBASE_AUTH_DOMAIN }}
+          REACT_APP_FIREBASE_APP_ID: ${{ vars.PREVIEW_FIREBASE_APP_ID }}
+          REACT_APP_FIREBASE_STORAGE_BUCKET: ${{ vars.PREVIEW_FIREBASE_STORAGE_BUCKET }}
+          REACT_APP_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.PREVIEW_FIREBASE_MESSAGING_SENDER_ID }}
+        run: |
+          : "${REACT_APP_FIREBASE_API_KEY:?Set PREVIEW_FIREBASE_API_KEY for the beta project}"
+          : "${REACT_APP_FIREBASE_AUTH_DOMAIN:?Set PREVIEW_FIREBASE_AUTH_DOMAIN for the beta project}"
+          : "${REACT_APP_FIREBASE_APP_ID:?Set PREVIEW_FIREBASE_APP_ID for the beta project}"
+          npm run build
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}

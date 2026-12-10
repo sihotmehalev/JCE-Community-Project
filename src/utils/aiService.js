@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Groq AI Configuration
-const GROQ_API_KEY = process.env.REACT_APP_GROQ_API_KEY;
+const GROQ_API_KEY = import.meta.env.REACT_APP_GROQ_API_KEY;
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 /**

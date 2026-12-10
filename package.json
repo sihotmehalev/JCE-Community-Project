@@ -2,8 +2,9 @@
   "name": "talks-from-the-heart",
   "version": "1.0.0",
   "private": true,
-  "homepage": ".",
-  "homepageComment": "Setting homepage to '.' prevents the app from redirecting to /app and uses relative paths for all assets",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
     "@fortawesome/free-brands-svg-icons": "^6.7.2",
@@ -17,20 +18,19 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router-dom": "^7.4.1",
-    "react-scripts": "5.0.1",
     "recharts": "^2.15.3"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "vite",
+    "dev": "vite",
+    "lint": "eslint src --ext .js,.jsx",
+    "prebuild": "npm run lint",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest"
   },
   "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+    "extends": "react-app"
   },
   "browserslist": {
     "production": [
@@ -46,6 +46,14 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^9.8.0",
-    "firebase-admin": "^13.4.0"
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^8.57.1",
+    "eslint-config-react-app": "^7.0.1",
+    "firebase-admin": "^13.4.0",
+    "postcss": "^8.5.5",
+    "tailwindcss": "^3.4.17",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
