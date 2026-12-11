@@ -27,6 +27,51 @@ strict TypeScript check, and `npm run build` lints, typechecks, and creates
 `build/` for Firebase Hosting. `npm run preview` serves that build locally.
 None of these commands deploys anything.
 
+## Local Firebase emulators and end-to-end tests
+
+You can run the app without access to a real Firebase project. Auth and
+Firestore emulators run in Docker, and the app talks to them in `emulators` mode.
+Vite and Playwright run on the host; no local Java installation is needed.
+
+1. Start the emulators with `npm run emulators` (needs Docker). The Emulator UI
+   is at `http://127.0.0.1:4000`. Stop them with `npm run emulators:stop`.
+2. Run `npm run dev:emulators` to use the app against them. It reads
+   [`.env.emulators`](./.env.emulators), which holds demo values only.
+   The emulators start empty.
+3. Run `npx playwright install` once, then `npm run test:e2e` (or
+   `npm run test:e2e:ui`). The tests need the emulators running, and they clear
+   and seed the emulator data before each run. The fake Google sign-in popup
+   loads its styles from unpkg.com, so it needs internet access.
+
+Playwright runs the login scenarios in Chromium, Firefox, and WebKit. It starts
+and stops its own Vite server on port 5199 and pins demo Firebase settings,
+regardless of your normal environment settings. It never deploys anything.
+The Docker emulators stay running until you stop them.
+
+**E2E runs erase Auth and Firestore data in the local `demo-heartalks` project.**
+Do not use that emulator project for local data you want to keep.
+
+## Testing pages during migration
+
+Each page we refactor gets unit/component tests and emulator-backed E2E tests.
+Run `npm test -- --run` for Vitest, or `npm run test:e2e` after starting Docker
+emulators for the browser suite. To focus on login:
+
+```sh
+npm test -- --run src/components/auth/login
+npm run test:e2e -- e2e/login.spec.ts
+```
+
+The [login page](./src/components/auth/login/LoginPage.tsx) composes small
+components; [useLogin](./src/components/auth/login/useLogin.ts) owns authentication,
+loading, alerts, and navigation. Form inputs are uncontrolled, so typing causes
+no React renders. Password visibility is local to the password field, while
+stable hook callbacks and memoized children isolate unrelated state changes.
+Unit tests cover these interactions, render isolation, role lookup, and errors.
+E2E tests use real emulator Auth/Firestore calls, including the fake Google popup,
+dashboard redirects for every role, pending/missing profiles, password reset,
+and retrying after a failed login.
+
 ## Deployment
 
 You can deploy the application to Firebase Hosting in one of two ways:

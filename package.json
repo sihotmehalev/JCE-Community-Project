@@ -24,12 +24,17 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
-    "typecheck": "tsc --noEmit",
+    "dev:emulators": "vite --mode emulators",
+    "emulators": "docker compose up -d --build --wait firebase-emulators",
+    "emulators:stop": "docker compose down",
+    "lint": "eslint src e2e playwright.config.ts --ext .js,.jsx,.ts,.tsx",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
     "prebuild": "npm run lint && npm run typecheck",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest"
+    "test": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
   },
   "browserslist": {
     "production": [
@@ -46,6 +51,12 @@
   "devDependencies": {
     "@eslint/js": "^9.39.5",
     "@faker-js/faker": "^10.6.0",
+    "@playwright/test": "^1.66.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
@@ -54,6 +65,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "firebase-admin": "^14.6.0",
     "globals": "^17.15.0",
+    "jsdom": "^31.2.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
     "typescript": "^6.0.3",

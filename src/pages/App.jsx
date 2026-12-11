@@ -4,7 +4,7 @@ import Layout from "../components/layout/Layout";
 import HomePage from "./HomePage";
 import RegisterVolunteerPage from "../components/auth/RegisterVolunteerPage";
 import RegisterRequesterPage from "../components/auth/RegisterRequesterPage";
-import LoginPage from "../components/auth/LoginPage";
+import LoginPage from "../components/auth/login/LoginPage";
 import RequesterDashboard from "../components/dashboards/RequesterDashboard";
 import VolunteerDashboard from "../components/dashboards/VolunteerDashboard";
 import AdminDashboard from "../components/dashboards/AdminDashboard";

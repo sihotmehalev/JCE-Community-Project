@@ -75,4 +75,9 @@ node_modules/
 # dataconnect generated files
 .dataconnect
 
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
 build

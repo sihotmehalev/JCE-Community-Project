@@ -1,0 +1,20 @@
+services:
+  firebase-emulators:
+    build: ./docker/firebase-emulators
+    ports:
+      - "127.0.0.1:4000:4000" # Emulator UI
+      - "127.0.0.1:4400:4400" # Emulator hub
+      - "127.0.0.1:4500:4500" # Logging (used by the UI)
+      - "127.0.0.1:8080:8080" # Firestore
+      - "127.0.0.1:9099:9099" # Auth
+      - "127.0.0.1:9150:9150" # Firestore WebSocket (used by the UI)
+    volumes:
+      - ./firebase.json:/firebase/firebase.json:ro
+      - ./firestore.rules:/firebase/firestore.rules:ro
+      - ./firestore.indexes.json:/firebase/firestore.indexes.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8080/ && curl -fs http://127.0.0.1:9099/"]
+      interval: 2s
+      timeout: 2s
+      retries: 60
+      start_period: 5s
