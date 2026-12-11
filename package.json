@@ -24,14 +24,12 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "lint": "eslint src --ext .js,.jsx",
-    "prebuild": "npm run lint",
+    "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "npm run lint && npm run typecheck",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest"
-  },
-  "eslintConfig": {
-    "extends": "react-app"
   },
   "browserslist": {
     "production": [
@@ -46,14 +44,20 @@
     ]
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@faker-js/faker": "^10.6.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.7.1",
-    "eslint": "^8.57.1",
-    "eslint-config-react-app": "^7.0.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "firebase-admin": "^14.6.0",
+    "globals": "^17.15.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^3.4.19",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }

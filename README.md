@@ -22,9 +22,10 @@ This project was developed by students from Azrieli College of Engineering as pa
 3. Run `npm run dev` (or `npm start`) and open the local URL Vite prints,
    normally `http://localhost:5173`.
 
-Run `npm test -- --run` for a single test run. `npm run build` lints the
-source and creates `build/` for Firebase Hosting. `npm run preview` serves
-that build locally. None of these commands deploys anything.
+Run `npm test -- --run` for a single test run. `npm run typecheck` runs the
+strict TypeScript check, and `npm run build` lints, typechecks, and creates
+`build/` for Firebase Hosting. `npm run preview` serves that build locally.
+None of these commands deploys anything.
 
 ## Deployment
 
@@ -51,11 +52,11 @@ You can deploy the application to Firebase Hosting in one of two ways:
 
 ## Tech Stack
 
-- React + Vite
+- React + Vite; TypeScript migration is in progress
 - React Router 7
 - Firebase (Auth + Firestore)
 - Tailwind CSS 3.4 (v4 would raise the minimum supported browser versions)
 - Motion for React (`motion/react`)
 
-Linting still uses ESLint 8 because `eslint-config-react-app` requires it.
-Replace the preset during the TypeScript migration before upgrading ESLint.
+TypeScript uses strict checking while existing JavaScript remains enabled for
+the staged migration. Linting uses ESLint 9's flat configuration.

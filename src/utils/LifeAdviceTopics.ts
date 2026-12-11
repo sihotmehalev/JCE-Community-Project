@@ -1,6 +1,16 @@
 // src/utils/LifeAdviceTopics.js
 
-export const lifeAdviceTopics = [
+export interface LifeAdviceQuestion {
+  id: string;
+  text: string;
+}
+
+export interface LifeAdviceCategory {
+  category: string;
+  questions: LifeAdviceQuestion[];
+}
+
+export const lifeAdviceTopics: LifeAdviceCategory[] = [
   {
     category: "ניהול אישי וצמיחה",
     questions: [
@@ -94,7 +104,7 @@ export const lifeAdviceTopics = [
   // Add more categories and questions here to reach 100+
 ];
 
-export const getQuestionById = (id) => {
+export const getQuestionById = (id: string): LifeAdviceQuestion | null => {
   for (const category of lifeAdviceTopics) {
     const foundQuestion = category.questions.find(q => q.id === id);
     if (foundQuestion) return foundQuestion;

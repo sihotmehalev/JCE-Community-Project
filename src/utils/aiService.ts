@@ -1,27 +1,27 @@
 import axios from 'axios';
 
+type GroqRole = 'system' | 'user' | 'assistant';
+
+interface GroqMessage {
+  role: GroqRole;
+  content: string;
+}
+
+interface GroqChatCompletionResponse {
+  choices: {
+    message: {
+      content: string;
+    };
+  }[];
+}
+
 // Groq AI Configuration
 const GROQ_API_KEY = import.meta.env.REACT_APP_GROQ_API_KEY;
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-/**
- * @typedef {object} GroqMessage
- * @property {string} content
- */
-
-/**
- * @typedef {object} GroqChoice
- * @property {GroqMessage} message
- */
-
-/**
- * @typedef {object} GroqChatCompletionResponse
- * @property {GroqChoice[]} choices
- */
-
-export const getAIMatchingSuggestions = async (prompt) => {
+export const getAIMatchingSuggestions = async (prompt: string): Promise<string> => {
   try {
-    const response = await axios.post(
+    const response = await axios.post<GroqChatCompletionResponse>(
       GROQ_API_URL,
       {
         model: "llama3-8b-8192",
@@ -47,15 +47,15 @@ export const getAIMatchingSuggestions = async (prompt) => {
         }
       }
     );
-    const groqResponseData = response.data;
-    return groqResponseData.choices[0].message.content;
+    return response.data.choices[0].message.content;
   } catch (error) {
-    console.error('Groq AI Error:', JSON.stringify(error.response?.data), error.response?.status, error.response?.headers);
-    if (error.response?.status === 401) {
+    const response = axios.isAxiosError(error) ? error.response : undefined;
+    console.error('Groq AI Error:', JSON.stringify(response?.data), response?.status, response?.headers);
+    if (response?.status === 401) {
       throw new Error('Invalid API key. Please check your Groq API configuration.');
-    } else if (error.response?.status === 429) {
+    } else if (response?.status === 429) {
       throw new Error('Rate limit exceeded. Please try again later.');
-    } else if (error.response?.status === 400) {
+    } else if (response?.status === 400) {
       throw new Error('Invalid request format. Please check the prompt.');
     }
     throw new Error('Failed to get AI suggestions. Please try again.');
@@ -84,14 +84,14 @@ const lifeAdviceSystemMessageContent = `אתה יועץ AI אישי, אמפתי 
  * The first user message in conversationHistory is expected to be a detailed prompt if it's the start of a new topic.
  * @returns {Promise<string>} The content of the AI's response.
  */
-export const getAILifeAdvice = async (conversationHistory) => {
+export const getAILifeAdvice = async (conversationHistory: GroqMessage[]): Promise<string> => {
   try {
     const messagesToSend = [
       { role: "system", content: lifeAdviceSystemMessageContent },
       ...conversationHistory // The first user message here will contain the detailed tailored prompt
     ];
 
-    const response = await axios.post(
+    const response = await axios.post<GroqChatCompletionResponse>(
       GROQ_API_URL,
       {
         model: "llama3-70b-8192",
@@ -110,14 +110,17 @@ export const getAILifeAdvice = async (conversationHistory) => {
     );
     return response.data.choices[0].message.content;
   } catch (error) {
-    console.error('Groq AI Life Advice Error:', error.response?.data || error.message);
+    const errorDetails = axios.isAxiosError(error)
+      ? error.response?.data || error.message
+      : error;
+    console.error('Groq AI Life Advice Error:', errorDetails);
     throw error;
   }
 };
 
-export const testGroqConnection = async () => {
+export const testGroqConnection = async (): Promise<string> => {
   try {
-    const response = await axios.post(
+    const response = await axios.post<GroqChatCompletionResponse>(
       GROQ_API_URL,
       {
         model: "llama3-8b-8192",
@@ -142,15 +145,18 @@ export const testGroqConnection = async () => {
         }
       }
     );
-    const groqResponseData = response.data;
-    return groqResponseData.choices[0].message.content;
+    return response.data.choices[0].message.content;
   } catch (error) {
-    console.error('Groq connection test failed:', JSON.stringify(error.response?.data), error.response?.status, error.response?.headers);
+    const response = axios.isAxiosError(error) ? error.response : undefined;
+    console.error('Groq connection test failed:', JSON.stringify(response?.data), response?.status, response?.headers);
     throw error;
   }
 };
 
-export const getAIMatchingSuggestionsWithRetry = async (prompt, retries = 2) => {
+export const getAIMatchingSuggestionsWithRetry = async (
+  prompt: string,
+  retries = 2,
+): Promise<string> => {
   for (let i = 0; i <= retries; i++) {
     try {
       return await getAIMatchingSuggestions(prompt);
@@ -159,4 +165,5 @@ export const getAIMatchingSuggestionsWithRetry = async (prompt, retries = 2) => 
       await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i)));
     }
   }
+  throw new Error('Failed to get AI suggestions. Please try again.');
 };
