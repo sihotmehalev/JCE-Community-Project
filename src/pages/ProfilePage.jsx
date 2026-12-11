@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { auth, db } from "../config/firebaseConfig";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
-import { Card, CardContent } from "../components/ui/card";
+import { Card } from "../components/ui/card";
+import { CardContent } from "../components/ui/CardContent";
 import { Button } from "../components/ui/button";
 import { User, Edit3, Save, X, Phone, Mail, MapPin, Calendar, Briefcase, Star, Clock, MessageCircle, Info } from "lucide-react";
 import LoadingSpinner from "../components/ui/LoadingSpinner";

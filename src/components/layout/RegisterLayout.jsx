@@ -1,5 +1,6 @@
 import React, { } from "react";
-import { Card, CardContent } from "../ui/card";
+import { Card } from "../ui/card";
+import { CardContent } from "../ui/CardContent";
 
 export default function RegisterLayout({ title, children, onSubmit, loading }) {
   return (

@@ -3,7 +3,8 @@ import { useNavigate, Link } from "react-router";
 import { deleteUser, signInWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../config/firebaseConfig";
-import { Card, CardContent } from "../ui/card";
+import { Card } from "../ui/card";
+import { CardContent } from "../ui/CardContent";
 import { Eye, EyeOff } from 'lucide-react';
 import CustomAlert from "../ui/CustomAlert";
 

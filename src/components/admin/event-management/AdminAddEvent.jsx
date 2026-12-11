@@ -2,7 +2,8 @@
 import React, { useState } from 'react';
 import { collection, Timestamp, getDocs, writeBatch, serverTimestamp, doc, query, setDoc } from 'firebase/firestore'; // Added setDoc
 import { db } from '../../../config/firebaseConfig';
-import { Card, CardContent } from '../../../components/ui/card';
+import { Card } from '../../../components/ui/card';
+import { CardContent } from '../../../components/ui/CardContent';
 import { Button } from '../../../components/ui/button';
 import CustomAlert from "../../ui/CustomAlert";
 

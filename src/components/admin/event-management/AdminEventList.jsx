@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { collection, updateDoc, doc, query, orderBy, deleteDoc, onSnapshot, Timestamp, where, getDocs, writeBatch, getDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../../../config/firebaseConfig';
-import { Card, CardContent } from '../../../components/ui/card';
+import { Card } from '../../../components/ui/card';
+import { CardContent } from '../../../components/ui/CardContent';
 import CustomAlert from "../../ui/CustomAlert";
 
 // Helper function to create notifications for all users

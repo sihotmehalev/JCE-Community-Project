@@ -20,7 +20,8 @@ import {
   limit
 } from "firebase/firestore";
 import emailjs from "emailjs-com";
-import { Card, CardContent } from "../ui/card";
+import { Card } from "../ui/card";
+import { CardContent } from "../ui/CardContent";
 import { Button } from "../ui/button";
 import { HoverCard } from "../ui/HoverCard";
 import AISuggestionModal from "../modals/AISuggestionModal";

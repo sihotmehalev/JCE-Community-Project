@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
+import { Card } from "../components/ui/card";
+import { CardContent } from "../components/ui/CardContent";
 import { motion } from "motion/react";
 import { EventSlider } from "../components/EventSlider/EventSlider";
 import CustomAlert from "../components/ui/CustomAlert";
