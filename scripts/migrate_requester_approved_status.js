@@ -3,22 +3,23 @@
 // to set their 'approved' field to "true".
 //
 // To run this script:
-// 1. Make sure you have Node.js installed.
-// 2. Install Firebase Admin SDK: `npm install firebase-admin`
+// 1. Use the Node.js version pinned in .nvmrc.
+// 2. Install the project dependencies from the repository root: `npm ci`
 // 3. Create a service account key file from your Firebase project settings
 //    (Project settings -> Service accounts -> Generate new private key).
-//    Save it as `serviceAccountKey.json` in the `scripts` directory.
+//    Use the serviceAccount path below; do not commit the key.
 // 4. Run the script: `node scripts/migrate_requester_approved_status.js`
 
-const admin = require('firebase-admin');
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
 const serviceAccount = require('./Testers/talksfromtheheartbeta-firebase-adminsdk-fbsvc-e0bbd8598c.json'); // Make sure this path is correct
 
 // Initialize Firebase Admin SDK
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount)
+initializeApp({
+  credential: cert(serviceAccount)
 });
 
-const db = admin.firestore();
+const db = getFirestore();
 
 async function migrateRequesterApprovedStatus() {
   console.log('Starting migration for requester approved status...');

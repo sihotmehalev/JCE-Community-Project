@@ -52,5 +52,10 @@ You can deploy the application to Firebase Hosting in one of two ways:
 ## Tech Stack
 
 - React + Vite
+- React Router 7
 - Firebase (Auth + Firestore)
-- Tailwind CSS
+- Tailwind CSS 3.4 (v4 would raise the minimum supported browser versions)
+- Motion for React (`motion/react`)
+
+Linting still uses ESLint 8 because `eslint-config-react-app` requires it.
+Replace the preset during the TypeScript migration before upgrading ESLint.

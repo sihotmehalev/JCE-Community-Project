@@ -2,13 +2,15 @@
  *  GENERATE 10 REQUESTERS + 5 VOLUNTEERS (HEBREW, REAL SENTENCES)   *
  *********************************************************************/
 
-const admin = require("firebase-admin");
+const { initializeApp, cert } = require("firebase-admin/app");
+const { getAuth } = require("firebase-admin/auth");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { faker } = require("@faker-js/faker");
 const serviceAccount = require("./talksfromtheheartbeta-firebase-adminsdk-fbsvc-e0bbd8598c.json"); 
 
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
-const db   = admin.firestore();
-const auth = admin.auth();
+initializeApp({ credential: cert(serviceAccount) });
+const db   = getFirestore();
+const auth = getAuth();
 
 /*─────────────────────────────────────────────────────────────────────*
  |               1. מאגרי שמות פרטיים + משפחה (100+)                  |
@@ -248,7 +250,7 @@ async function generate() {
       volunteerId: null,
       matchId: null,
       status: "waiting_for_first_approval",
-      createdAt: admin.firestore.FieldValue.serverTimestamp()
+      createdAt: FieldValue.serverTimestamp()
     });
 
   }
