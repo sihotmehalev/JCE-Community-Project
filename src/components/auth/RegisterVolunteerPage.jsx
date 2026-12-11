@@ -6,7 +6,7 @@ import { doc, increment, writeBatch, serverTimestamp, getDoc } from "firebase/fi
 import RegisterLayout from "../layout/RegisterLayout";
 import { Eye, EyeOff } from 'lucide-react';
 import CustomAlert from "../ui/CustomAlert";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 export default function RegisterVolunteerPage() {
   const genderOptions = ['זכר', 'נקבה', 'אחר'];

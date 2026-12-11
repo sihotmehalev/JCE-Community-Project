@@ -1,6 +1,6 @@
 // c:/Users/moti/Desktop/talksfromtheheart/18.6/JCE-Community-Project/src/components/dashboards/RequesterDashboard.jsx
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router";
 import { auth, db } from "../../config/firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 import {

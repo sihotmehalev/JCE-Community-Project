@@ -5,7 +5,7 @@ import { db, auth } from '../config/firebaseConfig';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import { EventCard } from '../components/EventCard/EventCard';
 import { Heart } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 
 const EventsPage = () => {
     const [allEvents, setAllEvents] = useState([]);

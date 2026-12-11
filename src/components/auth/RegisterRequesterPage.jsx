@@ -5,7 +5,7 @@ import { doc, increment, writeBatch, collection, serverTimestamp, getDoc } from 
 import RegisterLayout from "../layout/RegisterLayout"; // Assuming this is the correct layout
 import { Eye, EyeOff } from 'lucide-react';
 import CustomAlert from "../ui/CustomAlert";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 export default function RegisterRequesterPage() {
   const navigate = useNavigate();

@@ -1,6 +1,6 @@
 import Navbar from './Navbar';
 import { EventSlider } from "../../components/EventSlider/EventSlider";
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import FlyingHearts from '../ui/FlyingHearts';
 
 export default function Layout({ children },) {
