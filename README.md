@@ -14,7 +14,8 @@ This project was developed by students from Azrieli College of Engineering as pa
 
 ## Installation
 
-1. Use Node.js 22.12+ (22.x) or Node.js 24 LTS and run `npm ci`.
+1. Use the Node.js LTS version pinned in [`.nvmrc`](./.nvmrc) to match CI,
+   then run `npm ci`. Node.js 22 is no longer supported by the Firebase SDK used here.
 2. Copy `.env.template` to `.env.local` and fill in your Firebase web app configuration.
    Existing `.env` files and `REACT_APP_*` names still work. These values are
    included in the browser bundle; never put service-account credentials here.
