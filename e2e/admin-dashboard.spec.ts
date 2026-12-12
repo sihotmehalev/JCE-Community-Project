@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
-import { getManualMatchData, seedProfileUser, seedWaitingRequest } from "./support/emulators";
+import {
+  deleteTestAdminEvent,
+  getAdminEventByName,
+  getAdminEventNotifications,
+  getManualMatchData,
+  seedProfileUser,
+  seedWaitingRequest,
+} from "./support/emulators";
 
 async function seedPair() {
   const suffix = randomUUID().slice(0, 8);
@@ -81,6 +88,46 @@ test("matching filters and selections survive tab changes while other admin tabs
   await expect(page.getByRole("heading", { name: "טופס פונים", exact: true })).toBeVisible();
   await dashboard.openTab("ניהול אירועים", "יצירת אירוע");
   await expect(page.getByRole("heading", { name: "יצירת אירוע חדש" })).toBeVisible();
+  await page.getByRole("button", { name: "צור אירוע" }).click();
+  await expect(page.getByText("יש למלא את כל השדות הנדרשים בצורה תקינה")).toBeVisible();
+  await page.getByRole("button", { name: "הבנתי" }).click();
+  const eventName = `E2E event ${randomUUID().slice(0, 8)}`;
+  try {
+    await page.getByLabel(/שם האירוע/).fill(eventName);
+    await page.getByLabel("מיקום *").fill("ירושלים");
+    await page.getByLabel("פרטי התקשרות *").fill("0501234567");
+    await page.getByLabel('דוא"ל *').fill("event@example.com");
+    await page.getByLabel("תאריך ושעה *").fill("2099-12-30T12:00");
+    await page.getByLabel("תיאור *").fill("תיאור אירוע לבדיקה");
+    await page.getByRole("button", { name: "צור אירוע" }).click();
+    await expect(page.getByText("אירוע נוצר בהצלחה!", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "הבנתי" }).click();
+
+    const createdEvent = await getAdminEventByName(eventName);
+    expect(createdEvent).toMatchObject({
+      name: eventName,
+      description: "תיאור אירוע לבדיקה",
+      status: "scheduled",
+    });
+    if (!createdEvent) throw new Error("Created event was not found in Firestore");
+    const notifications = await getAdminEventNotifications(createdEvent.id);
+    expect(notifications).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        userId: pair.requester.uid,
+        message: `אירוע חדש: ${eventName}`,
+        link: `/events?eventId=${createdEvent.id}`,
+        read: false,
+      }),
+      expect.objectContaining({
+        userId: pair.volunteer.uid,
+        message: `אירוע חדש: ${eventName}`,
+        link: `/events?eventId=${createdEvent.id}`,
+        read: false,
+      }),
+    ]));
+  } finally {
+    await deleteTestAdminEvent(eventName);
+  }
   await dashboard.openTab("ניהול אירועים", "רשימת אירועים");
   await expect(page.getByRole("heading", { name: "רשימת אירועים", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "סטטיסטיקה", exact: true }).click();

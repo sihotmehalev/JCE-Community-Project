@@ -266,12 +266,26 @@ owns custom-field editing, deletion, and save feedback, with Firestore writes in
 The custom-field editor is now typed in
 [CustomFieldEditor.tsx](./src/components/admin/CustomFieldEditor.tsx).
 `LegacyAdminTabs` has been removed; event creation, event listing, and analytics
-are rendered directly by the dashboard and remain later migration targets.
+are rendered directly by the dashboard. Event listing and analytics remain later
+migration targets.
 The existing dashboard E2E test covers navigation to the form, event, and
 analytics tabs. The AI modal remains a later migration target.
 
 Run `npm test -- --run src/components/admin/dashboard/FormCustomizationTab.test.tsx`
 for the form-customization component tests.
+
+### Admin dashboard migration (stage 6): event creation
+
+[AdminAddEvent.tsx](./src/components/admin/event-management/AdminAddEvent.tsx)
+now owns the typed event-creation form, with validation and UI state in
+[useAdminEventCreation.ts](./src/components/admin/event-management/useAdminEventCreation.ts).
+[adminEventApi.ts](./src/components/admin/event-management/adminEventApi.ts)
+creates the event and its notifications; the emulator E2E test verifies both
+the stored event and notification links, then removes its test data.
+Event listing and analytics remain later migration targets.
+
+Run `npm test -- --run src/components/admin/event-management/AdminAddEvent.test.tsx`
+for the event-creation component tests.
 
 ## Deployment
 
