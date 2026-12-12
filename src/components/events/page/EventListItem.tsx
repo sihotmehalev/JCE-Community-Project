@@ -28,15 +28,14 @@ function EventListItem({ event, highlighted, acceptsInterest }: EventListItemPro
     <li
       ref={itemRef}
       aria-current={highlighted || undefined}
-      className={`flex flex-col h-full transition-all duration-500 ease-in-out transform
+      className={`row-span-2 grid grid-cols-1 grid-rows-subgrid gap-y-0 transition-all duration-500 ease-in-out transform
                   ${highlighted ? HIGHLIGHT_CLASSES : ""}`}
     >
-      {/* EventCard fills and centres itself in its parent; an auto-height wrapper keeps the
-          cards top-aligned while mt-auto lines the interest rows up at the bottom. */}
+      {/* Share separate card and interest rows, so absent controls do not change card height. */}
       <div>
-        <EventCard event={event} />
+        <EventCard event={event} stretch />
       </div>
-      <div className="mt-auto">
+      <div>
         <EventInterest
           eventId={event.id}
           interestedUsers={event.interestedUsers}

@@ -27,14 +27,15 @@
     "dev:emulators": "vite --mode emulators",
     "emulators": "docker compose up -d --build --wait firebase-emulators",
     "emulators:stop": "docker compose down",
-    "lint": "eslint src e2e playwright.config.ts --ext .js,.jsx,.ts,.tsx",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
+    "lint": "eslint src e2e playwright.config.ts scripts/seedDemoEvents.mts --ext .js,.jsx,.ts,.tsx",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p scripts",
     "prebuild": "npm run lint && npm run typecheck",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "seed:demo-events": "node --env-file=.env scripts/seedDemoEvents.mts"
   },
   "browserslist": {
     "production": [

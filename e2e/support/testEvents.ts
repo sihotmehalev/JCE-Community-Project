@@ -27,7 +27,8 @@ export const UPCOMING_EVENTS = [
   {
     id: "e2e-event-2",
     name: "סדנת הקשבה",
-    description: "סדנה מעשית לשיחה מקשיבה",
+    description:
+      "סדנה מעשית לשיחה מקשיבה. נתרגל הקשבה פעילה בקבוצות קטנות, נשתף חוויות מהיומיום ונלמד כלים לשיחה תומכת ומכבדת עם חברי הקהילה.",
     location: "תל אביב",
     mail: "events@example.com",
     Contact_info: "0502222222",
@@ -41,7 +42,7 @@ export const UPCOMING_EVENTS = [
     description: "הרצאה פתוחה לקהילה",
     location: "חיפה",
     mail: "events@example.com",
-    Contact_info: "0503333333",
+    Contact_info: "",
     status: "cancelled",
     scheduledAt: "2099-03-10T18:00:00+02:00",
     interestedUsers: ["seed-user-1"],

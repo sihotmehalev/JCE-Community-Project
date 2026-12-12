@@ -40,6 +40,40 @@ test("splits the events into upcoming and past sections with interest counts", a
   await expect(eventsPage.item(PAST_EVENT.name)).toContainText("1 מתעניין");
 });
 
+test("keeps cards equally tall without clipping content across desktop, tablet and mobile", async ({
+  page,
+}) => {
+  await eventsPage.goto();
+  const cards = eventsPage.cards(eventsPage.upcoming);
+  await expect(cards).toHaveCount(UPCOMING_EVENTS.length);
+
+  for (const width of [1280, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sizes = await cards.evaluateAll((elements) =>
+      elements.map((element) => {
+        const item = element.closest("li");
+        if (!item) throw new Error("Event card is not inside a list item");
+        const { height, width } = element.getBoundingClientRect();
+        return {
+          height,
+          width,
+          availableWidth: item.getBoundingClientRect().width,
+          overflow: element.scrollHeight - element.clientHeight,
+        };
+      }),
+    );
+    const heights = sizes.map(({ height }) => height);
+    expect(
+      Math.max(...heights) - Math.min(...heights),
+      `card heights at ${width}px`,
+    ).toBeLessThanOrEqual(1);
+    for (const { overflow, width: cardWidth, availableWidth } of sizes) {
+      expect(overflow, `card content at ${width}px`).toBeLessThanOrEqual(1);
+      expect(cardWidth, `card width at ${width}px`).toBeLessThanOrEqual(availableWidth + 1);
+    }
+  }
+});
+
 test("guests see a disabled interest button with a sign-in link", async ({ page }) => {
   await eventsPage.goto();
 

@@ -52,6 +52,31 @@ It never deploys anything. The Docker emulators stay running until you stop them
 **E2E runs erase Auth and Firestore data in the local `demo-heartalks` project.**
 Do not use that emulator project for local data you want to keep.
 
+## Demo events
+
+To try the events pages with data, run `npm run seed:demo-events`. It reads
+`.env`, asks for the email and password of an account in that project (the
+password is hidden), and adds 9 demo events with fixed `demo-event-*` IDs:
+
+- upcoming events, including one with an image, one with a long description,
+  one cancelled event, and one with no mail or phone;
+- past and cancelled past events;
+- different interest counts.
+
+Dates are relative to today, so run the script again to move them forward. A
+second run overwrites the same events. Remove them with
+`npm run seed:demo-events -- --remove`. Set `SEED_EMAIL` and `SEED_PASSWORD` to
+skip the prompts.
+
+The script refuses to run unless the project ID ends in `-dev` or
+`REACT_APP_USE_FIREBASE_EMULATORS=true`. A dev project is shared, so other
+people will see the demo events until you remove them. For the emulators, run
+`node --env-file=.env.emulators scripts/seedDemoEvents.mts` with a user created
+in the Auth emulator. E2E runs erase that data.
+
+Then open `/events`, `/events?eventId=demo-event-hike` (highlights one event),
+or `/events?eventId=demo-event-deleted` (shows the deleted-event message).
+
 ## Testing pages during migration
 
 Each page we refactor gets unit/component tests and emulator-backed E2E tests.
@@ -157,6 +182,11 @@ scrolls to that event, highlights it for 3 seconds and then removes the paramete
 from the URL. A link to a deleted event shows a message instead. The E2E tests
 toggle interest only on the first seeded event, so the other seeded counts stay
 fixed while the three browsers run in parallel.
+
+Cards in each events-page section share an equal height, including across rows
+and on mobile, without truncating descriptions. Card and interest rows align
+separately so cancelled events and missing contact details do not change card
+height. The shared card keeps its original sizing in the home/dashboard slider.
 
 ## Deployment
 

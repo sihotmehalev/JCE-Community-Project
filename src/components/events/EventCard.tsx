@@ -7,13 +7,14 @@ import type { CommunityEvent } from "./types";
 
 interface EventCardProps {
   event: CommunityEvent;
+  stretch?: boolean;
 }
 
-function EventCard({ event }: EventCardProps) {
+function EventCard({ event, stretch = false }: EventCardProps) {
   const titleId = useId();
 
   return (
-    <div className="flex justify-center items-center w-full h-full">
+    <div className={`flex justify-center w-full h-full ${stretch ? "items-stretch" : "items-center"}`}>
       <article
         aria-labelledby={titleId}
         className="w-full lg:w-[450px] rounded-xl overflow-hidden shadow-lg transform transition-transform duration-200 bg-gradient-to-br from-white to-orange-50"
