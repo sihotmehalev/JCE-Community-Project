@@ -253,6 +253,57 @@ export async function seedApprovalRequest(
   });
 }
 
+export async function seedSupervisedMatch(
+  requesterId: string,
+  volunteerId: string,
+): Promise<{ matchId: string; requestId: string }> {
+  return withAdminApp("e2e-supervised-match", async app => {
+    const db = getFirestore(app);
+    const request = db.collection("Requests").doc();
+    const match = db.collection("Matches").doc();
+    const now = Timestamp.fromDate(new Date("2026-01-01T00:00:00.000Z"));
+    const batch = db.batch();
+    batch.set(request, {
+      requesterId,
+      volunteerId,
+      status: "matched",
+      matchId: match.id,
+      createdAt: now,
+      matchedAt: now,
+    });
+    batch.set(match, {
+      requesterId,
+      volunteerId,
+      requestId: request.id,
+      status: "active",
+      startDate: now,
+      endDate: null,
+      totalSessions: 0,
+      notes: "",
+    });
+    batch.update(db.doc(`Users/Info/Requesters/${requesterId}`), { activeMatchId: match.id });
+    batch.update(db.doc(`Users/Info/Volunteers/${volunteerId}`), { activeMatchIds: [match.id] });
+    await batch.commit();
+    return { matchId: match.id, requestId: request.id };
+  });
+}
+
+export async function seedMatchSession(matchId: string): Promise<string> {
+  return withAdminApp("e2e-match-session", async app => {
+    const session = getFirestore(app).collection("Sessions").doc();
+    await session.set({
+      matchId,
+      scheduledTime: Timestamp.fromDate(new Date("2026-02-01T10:30:00.000Z")),
+      status: "completed",
+      durationMinutes: 45,
+      location: "מרכז קהילתי",
+      notes: "הערת בדיקה",
+      sessionSummary: "סיכום פגישה לבדיקה",
+    });
+    return session.id;
+  });
+}
+
 export async function getManualMatchData(requesterId: string, volunteerId: string): Promise<{
   requester: Record<string, unknown> | undefined;
   volunteer: Record<string, unknown> | undefined;

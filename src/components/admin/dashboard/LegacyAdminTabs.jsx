@@ -22,11 +22,9 @@ import { CardContent } from "../../ui/CardContent";
 import { Button } from "../../ui/button";
 import { HoverCard } from "../../ui/HoverCard";
 import { generateRandomId } from "../../../utils/firebaseHelpers";
-import LoadingSpinner from "../../ui/LoadingSpinner";
 import EventCreation from "../event-management/AdminAddEvent";
 import { AdminEventList } from "../event-management/AdminEventList";
 import CustomAlert from "../../ui/CustomAlert";
-import { CancelMatchModal } from "../../ui/CancelMatchModal";
 import { DeleteUserModal } from "../../ui/DeleteUserModal";
 import ChatPanel from "../../ui/ChatPanel";
 import CustomFieldEditor from "../CustomFieldEditor";
@@ -37,7 +35,7 @@ import { approveVolunteer as approveVolunteerInDatabase } from "./adminApprovalA
 
 // Temporary boundary: remaining tabs are migrated in subsequent dashboard steps.
 function LegacyAdminTabs({ activeTab, data }) {
-  const { requesters, volunteers, allUsers, activeMatches, requesterFormConfig, volunteerFormConfig } = data;
+  const { requesters, volunteers, allUsers, requesterFormConfig, volunteerFormConfig } = data;
   const [userSearch, setUserSearch] = useState("");
   const [sortColumn, setSortColumn] = useState(null);
   useEffect(() => {
@@ -45,25 +43,12 @@ function LegacyAdminTabs({ activeTab, data }) {
   }, [activeTab]);
   const [sortOrder, setSortOrder] = useState("asc");
   const [currentPage, setCurrentPage] = useState(1);
-  const [activeMatchCurrentPage, setActiveMatchCurrentPage] = useState(1);
-  const [matchSessionCurrentPage, setMatchSessionCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [personalFilter, setPersonalFilter] = useState("all");
   const [activeMatchesFilter, setActiveMatchesFilter] = useState("all");
-  const [activeMatchSearch, setActiveMatchSearch] = useState("");
-  const [matchRequesterFilter] = useState("all");
-  const [matchVolunteerFilter] = useState("all");
-  const [matchSortColumn, setMatchSortColumn] = useState(null);
-  const [matchSortOrder, setMatchSortOrder] = useState("asc");
-  const [showSessionDetails, setShowSessionDetails] = useState(false);
-  const [selectedMatchForDetails, setSelectedMatchForDetails] = useState(null);
-  const [matchSessions, setMatchSessions] = useState([]);
-  const [loadingSessions, setLoadingSessions] = useState(false);
-  const [selectedSessionForView, setSelectedSessionForView] = useState(null);
   const [alertMessage, setAlertMessage] = useState(null);
-  const [showCancelMatchModal, setShowCancelMatchModal] = useState(false);
   const [showDeleteUserModal, setshowDeleteUserModal] = useState(false);
   const [selectedUserForDelete, setSelectedUserForDelete] = useState(null);
   const [showChatPanel, setShowChatPanel] = useState(false);
@@ -144,38 +129,10 @@ function LegacyAdminTabs({ activeTab, data }) {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentUsers = filteredAndSortedUsers.slice(indexOfFirstItem, indexOfLastItem);
   const totalPages = Math.ceil(filteredAndSortedUsers.length / itemsPerPage);
-  const filteredMatchSessions = useMemo(() => matchSessions, [matchSessions]);
-  const indexOfLastMatchSession = matchSessionCurrentPage * itemsPerPage;
-  const indexOfFirstMatchSession = indexOfLastMatchSession - itemsPerPage;
-  const currentMatchSessions = filteredMatchSessions.slice(indexOfFirstMatchSession, indexOfLastMatchSession);
-  const totalMatchSessionPages = Math.ceil(filteredMatchSessions.length / itemsPerPage);
   useEffect(() => { setCurrentPage(1); }, [userSearch, roleFilter, statusFilter, personalFilter, activeMatchesFilter]);
-  useEffect(() => { setActiveMatchCurrentPage(1); }, [activeMatchSearch, matchSortColumn, matchSortOrder]);
-  useEffect(() => {
-    if (selectedMatchForDetails && showSessionDetails) {
-      setLoadingSessions(true);
-      const sessionsRef = query(
-        collection(db, "Sessions"),
-        where("matchId", "==", selectedMatchForDetails),
-        orderBy("scheduledTime")
-      );
-      const unsubscribe = onSnapshot(sessionsRef, (snapshot) => {
-        setMatchSessions(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
-        setLoadingSessions(false);
-      }, (error) => {
-        console.error("Error fetching sessions:", error);
-        setLoadingSessions(false);
-      });
-      return () => unsubscribe();
-    }
-  }, [selectedMatchForDetails, showSessionDetails]);
   const handleSort = (columnName) => {
     setSortOrder(sortColumn === columnName && sortOrder === "asc" ? "desc" : "asc");
     setSortColumn(columnName);
-  };
-  const handleMatchSort = (columnName) => {
-    setMatchSortOrder(matchSortColumn === columnName && matchSortOrder === "asc" ? "desc" : "asc");
-    setMatchSortColumn(columnName);
   };
   const approveVolunteer = async (id) => {
     try {
@@ -186,30 +143,6 @@ function LegacyAdminTabs({ activeTab, data }) {
       setAlertMessage({ message: "שגיאה באישור המתנדב", type: "error" });
     }
   };
-  const cancelMatch = async (match_id) => {
-    try {
-      const matchDoc = await getDoc(doc(db, "Matches", match_id));
-      if (!matchDoc.exists()) throw new Error("Match not found");
-
-      const matchData = matchDoc.data();
-      const vol_id = matchData.volunteerId;
-      const volunteerDoc = await getDoc(doc(db, "Users", "Info", "Volunteers", vol_id));
-      const updatedMatches = (volunteerDoc.data()?.activeMatchIds || []).filter(id => id !== match_id);
-
-      await Promise.all([
-        deleteDoc(doc(db, "Matches", match_id)),
-        updateDoc(doc(db, "Requests", matchData.requestId), { status: "waiting_for_first_approval", volunteerId: null }),
-        updateDoc(doc(db, "Users", "Info", "Requesters", matchData.requesterId), { activeMatchId: null }),
-        updateDoc(doc(db, "Users", "Info", "Volunteers", vol_id), { activeMatchIds: updatedMatches })
-      ]);
-
-      setShowCancelMatchModal(false);
-      setAlertMessage({ message: "ההתאמה בוטלה בהצלחה", type: "success" });
-    } catch (error) {
-      console.error("Error cancelling match:", error);
-      setAlertMessage({ message: "שגיאה בביטול ההתאמה", type: "error" });
-    }
-  }
   const deleteUser = async (user) => {
     try {
       const batch = writeBatch(db);
@@ -381,215 +314,7 @@ function LegacyAdminTabs({ activeTab, data }) {
       setAlertMessage({ message: "שגיאה בשליחת ההודעה", type: "error" });
     }
   };
-  return (<>{activeTab === "matches" && (
-    <Card>
-      <CardContent>
-        <h3 className="font-semibold mb-4 text-orange-700">פיקוח התאמות פעילות</h3>
-        {showSessionDetails ? (
-          <div className="space-y-4">
-            <Button onClick={() => {
-              setShowSessionDetails(false);
-              setSelectedMatchForDetails(null);
-            }}>
-              חזור לרשימת ההתאמות
-            </Button>
-            <h4 className="text-xl font-semibold text-orange-800">פירוט פגישות עבור התאמה</h4>
-            {loadingSessions ? (
-              <LoadingSpinner />
-            ) : filteredMatchSessions.length === 0 ? (
-              <p className="text-orange-600/80">אין פגישות זמינות עבור התאמה זו.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
-                  <thead>
-                    <tr className="bg-orange-50">
-                      <th className="border border-orange-100 p-2 text-orange-800">תאריך ושעה</th>
-                      <th className="border border-orange-100 p-2 text-orange-800">סטטוס</th>
-                      <th className="border border-orange-100 p-2 text-orange-800">משך (דקות)</th>
-                      <th className="border border-orange-100 p-2 text-orange-800">מיקום</th>
-                      <th className="border border-orange-100 p-2 text-orange-800">הערה</th>
-                      <th className="border border-orange-100 p-2 text-orange-800">סיכום</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {currentMatchSessions.map(session => (
-                      <tr key={session.id} className="hover:bg-orange-50/50">
-                        <td className="border border-orange-100 p-2 text-orange-700">
-                          {session.scheduledTime ? new Date(session.scheduledTime.seconds * 1000).toLocaleString() : 'N/A'}
-                        </td>
-                        <td className="border border-orange-100 p-2 text-orange-700">{session.status || 'N/A'}</td>
-                        <td className="border border-orange-100 p-2 text-orange-700">{session.durationMinutes || 'N/A'}</td>
-                        <td className="border border-orange-100 p-2 text-orange-700">{session.location || 'N/A'}</td>
-                        <td className="border border-orange-100 p-2 text-orange-700">{session.notes || 'N/A'}</td>
-                        <td className="border border-orange-100 p-2 text-orange-700">
-                          <span
-                            className="text-blue-600 hover:underline cursor-pointer"
-                            onClick={() => setSelectedSessionForView(session.sessionSummary)}
-                          >
-                            צפייה
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <div className="flex justify-between items-center mt-4">
-              <Button
-                onClick={() => setMatchSessionCurrentPage(prev => Math.max(1, prev - 1))}
-                disabled={matchSessionCurrentPage === 1}
-                variant="outline"
-              >
-                הקודם
-              </Button>
-              <span className="text-orange-700">
-                עמוד {matchSessionCurrentPage} מתוך {totalMatchSessionPages}
-              </span>
-              <Button
-                onClick={() => setMatchSessionCurrentPage(prev => Math.min(totalMatchSessionPages, prev + 1))}
-                disabled={matchSessionCurrentPage === totalMatchSessionPages}
-                variant="outline"
-              >
-                הבא
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="mb-4">
-              <input
-                type="text"
-                placeholder="חיפוש התאמה לפי שם פונה/מתנדב..."
-                value={activeMatchSearch}
-                onChange={e => setActiveMatchSearch(e.target.value)}
-                className="border rounded px-3 py-2 w-full"
-              />
-            </div>
-
-            {activeMatches.length === 0 ? (
-              <p className="text-orange-600/80">אין התאמות פעילות.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
-                  <thead>
-                    <tr className="bg-orange-50">
-                      <th className="border border-orange-100 p-2 text-orange-800 cursor-pointer" onClick={() => handleMatchSort('requesterInfo.fullName')}>פונה{matchSortColumn === 'requesterInfo.fullName' && (matchSortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
-                      <th className="border border-orange-100 p-2 text-orange-800 cursor-pointer" onClick={() => handleMatchSort('volunteerInfo.fullName')}>מתנדב{matchSortColumn === 'volunteerInfo.fullName' && (matchSortOrder === 'asc' ? ' ▲' : ' ▼')}</th>
-                      <th className="border border-orange-100 p-2 text-orange-800">פגישות</th>
-                      <th className="border border-orange-100 p-2 text-orange-800">ביטול התאמה</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {activeMatches
-                      .filter(match =>
-                        match.requesterInfo?.fullName?.toLowerCase().includes(activeMatchSearch.toLowerCase()) ||
-                        match.volunteerInfo?.fullName?.toLowerCase().includes(activeMatchSearch.toLowerCase()) ||
-                        match.requestId?.toLowerCase().includes(activeMatchSearch.toLowerCase())
-                      )
-                      .filter(match => {
-                        if (matchRequesterFilter !== "all" && match.requesterId !== matchRequesterFilter) return false;
-                        if (matchVolunteerFilter !== "all" && match.volunteerId !== matchVolunteerFilter) return false;
-                        return true;
-                      })
-                      .sort((a, b) => {
-                        if (!matchSortColumn) return 0;
-                        let aValue;
-                        let bValue;
-                        if (matchSortColumn === 'requesterInfo.fullName') {
-                          aValue = a.requesterInfo?.fullName || '';
-                          bValue = b.requesterInfo?.fullName || '';
-                        } else if (matchSortColumn === 'volunteerInfo.fullName') {
-                          aValue = a.volunteerInfo?.fullName || '';
-                          bValue = b.volunteerInfo?.fullName || '';
-                        } else {
-                          aValue = a[matchSortColumn];
-                          bValue = b[matchSortColumn];
-                        }
-                        if (typeof aValue === 'string' && typeof bValue === 'string') {
-                          return matchSortOrder === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
-                        } else {
-                          return matchSortOrder === 'asc' ? aValue - bValue : bValue - aValue;
-                        }
-                      })
-                      .slice(
-                        (activeMatchCurrentPage - 1) * itemsPerPage,
-                        activeMatchCurrentPage * itemsPerPage
-                      )
-                      .map(match => (
-                        <tr key={match.id} className="hover:bg-orange-50/50">
-                          <td className="border p-2 font-bold underline text-orange-700">
-                            {match.requesterInfo ? (
-                              <HoverCard user={match.requesterInfo} adminConfig={requesterFormConfig}>
-                                {match.requesterInfo.fullName || 'N/A'}
-                              </HoverCard>
-                            ) : (
-                              'N/A'
-                            )}
-                          </td>
-                          <td className="border p-2 font-bold underline text-orange-700">
-                            {match.volunteerInfo ? (
-                              <HoverCard user={match.volunteerInfo} adminConfig={volunteerFormConfig}>
-                                {match.volunteerInfo.fullName || 'N/A'}
-                              </HoverCard>
-                            ) : (
-                              'N/A'
-                            )}
-                          </td>
-                          <td className="border border-orange-100 p-2 text-center">
-                            <span
-                              className="text-blue-600 hover:underline cursor-pointer"
-                              onClick={() => {
-                                setSelectedMatchForDetails(match.id);
-                                setShowSessionDetails(true);
-                              }}
-                            >
-                              צפייה
-                            </span>
-                          </td>
-                          <td className="border border-orange-100 p-2 text-center">
-                            <button
-                              onClick={() => {
-                                setSelectedMatchForDetails(match.id);
-                                setShowSessionDetails(false);
-                                setShowCancelMatchModal(true);
-                              }}
-                              className="p-2 rounded-full text-red-600 hover:text-white hover:bg-red-600 focus:outline-none transition-colors duration-200 flex items-center justify-center mx-auto"
-                            >
-                              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                              </svg>
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <div className="flex justify-between items-center mt-4">
-              <Button
-                onClick={() => setActiveMatchCurrentPage(prev => Math.max(1, prev - 1))}
-                disabled={activeMatchCurrentPage === 1}
-                variant="outline"
-              >
-                הקודם
-              </Button>
-              <span className="text-orange-700">
-                עמוד {activeMatchCurrentPage} מתוך {Math.ceil(activeMatches.length / itemsPerPage)}
-              </span>
-              <Button
-                onClick={() => setActiveMatchCurrentPage(prev => Math.min(Math.ceil(activeMatches.length / itemsPerPage), prev + 1))}
-                variant="outline"
-              >
-                הבא
-              </Button>
-            </div>
-          </>
-        )}
-      </CardContent>
-    </Card>
-  )}{activeTab === "users" && (
+  return (<>{activeTab === "users" && (
     <Card>
       <CardContent>
         <h3 className="font-semibold mb-4 text-orange-700">כל המשתמשים במערכת </h3>
@@ -738,7 +463,6 @@ function LegacyAdminTabs({ activeTab, data }) {
                       className="p-2 rounded-full text-red-600 hover:text-white hover:bg-red-600 focus:outline-none transition-colors duration-200 flex items-center justify-center mx-auto"
                       onClick={() => {
                         setshowDeleteUserModal(true);
-                        setShowSessionDetails(false);
                         setSelectedUserForDelete(u);
                       }}
                       title="מחק משתמש"
@@ -798,24 +522,7 @@ function LegacyAdminTabs({ activeTab, data }) {
     </Card>
   )}{activeTab === "analytics" && (
     <AdminAnalyticsTab />
-  )}{showFieldEditor && <CustomFieldEditor field={editingField} onSave={handleSaveCustomField} onCancel={() => { setShowFieldEditor(false); setEditingField(null); }} />}<ViewSessionSummaryModal isOpen={!!selectedSessionForView} onClose={() => setSelectedSessionForView(null)} sessionSummary={selectedSessionForView} /><CustomAlert message={alertMessage?.message} onClose={() => setAlertMessage(null)} type={alertMessage?.type} /><CancelMatchModal isOpen={showCancelMatchModal} onClose={() => setShowCancelMatchModal(false)} match={activeMatches.find(m => m.id === selectedMatchForDetails)} onConfirm={() => cancelMatch(selectedMatchForDetails)} /><DeleteUserModal isOpen={showDeleteUserModal} onClose={() => { setshowDeleteUserModal(false); setSelectedUserForDelete(null); }} user={selectedUserForDelete} onConfirm={() => deleteUser(selectedUserForDelete)} /><ChatPanel isOpen={showChatPanel} onClose={closeChat} messages={messages} newMsg={newMsg} setNewMsg={setNewMsg} onSend={sendMessage} chatPartnerName={userSelectedForChat?.fullName || 'שיחה'} currentUserId="1" /></>);
+  )}{showFieldEditor && <CustomFieldEditor field={editingField} onSave={handleSaveCustomField} onCancel={() => { setShowFieldEditor(false); setEditingField(null); }} />}<CustomAlert message={alertMessage?.message} onClose={() => setAlertMessage(null)} type={alertMessage?.type} /><DeleteUserModal isOpen={showDeleteUserModal} onClose={() => { setshowDeleteUserModal(false); setSelectedUserForDelete(null); }} user={selectedUserForDelete} onConfirm={() => deleteUser(selectedUserForDelete)} /><ChatPanel isOpen={showChatPanel} onClose={closeChat} messages={messages} newMsg={newMsg} setNewMsg={setNewMsg} onSend={sendMessage} chatPartnerName={userSelectedForChat?.fullName || 'שיחה'} currentUserId="1" /></>);
 }
 
 export default memo(LegacyAdminTabs);
-
-const ViewSessionSummaryModal = ({ isOpen, onClose, sessionSummary }) => {
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <Card className="w-full max-w-lg bg-white p-6">
-        <CardContent>
-          <h2 className="text-2xl font-bold mb-4 text-orange-800">סיכום פגישה</h2>
-          <p className="text-gray-700 whitespace-pre-wrap">{sessionSummary}</p>
-          <div className="flex justify-end mt-6">
-            <Button onClick={onClose}>סגור</Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
-};

@@ -2,6 +2,7 @@ import { useState } from "react";
 import DashboardNavigation from "../components/admin/dashboard/DashboardNavigation";
 import LegacyAdminTabs from "../components/admin/dashboard/LegacyAdminTabs";
 import ManualMatchingTab from "../components/admin/dashboard/ManualMatchingTab";
+import MatchSupervisionTab from "../components/admin/dashboard/MatchSupervisionTab";
 import MatchApprovalsTab from "../components/admin/dashboard/MatchApprovalsTab";
 import VolunteerApprovalsTab from "../components/admin/dashboard/VolunteerApprovalsTab";
 import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
@@ -37,6 +38,13 @@ export default function AdminDashboardPage() {
           requests={data.pendingRequests}
           requesters={data.requesters}
           volunteers={data.volunteers}
+          requesterFormConfig={data.requesterFormConfig}
+          volunteerFormConfig={data.volunteerFormConfig}
+        />
+      </div>
+      <div hidden={activeTab !== "matches"}>
+        <MatchSupervisionTab
+          matches={data.activeMatches}
           requesterFormConfig={data.requesterFormConfig}
           volunteerFormConfig={data.volunteerFormConfig}
         />

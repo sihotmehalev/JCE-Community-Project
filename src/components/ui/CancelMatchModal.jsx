@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const CancelMatchModal = ({ isOpen, onClose, match, onConfirm }) => {
+export const CancelMatchModal = ({ isOpen, onClose, match, onConfirm, isConfirming = false }) => {
   if (!isOpen) return null;
 
   const formatDate = (timestamp) => {
@@ -85,9 +85,10 @@ export const CancelMatchModal = ({ isOpen, onClose, match, onConfirm }) => {
             </button>
             <button
               onClick={onConfirm}
-              className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 focus:ring-2 focus:ring-red-200 transition-colors"
+              disabled={isConfirming}
+              className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 focus:ring-2 focus:ring-red-200 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              אישור ביטול התאמה
+              {isConfirming ? 'מבטל התאמה...' : 'אישור ביטול התאמה'}
             </button>
           </div>
         </div>

@@ -44,8 +44,8 @@ Vite and Playwright run on the host; no local Java installation is needed.
    loads its styles from unpkg.com, so it needs internet access.
 
 Playwright runs the login, requester-registration, protected-route, profile,
-home-page, events-page, about-page, admin-matching, admin-approval, and
-navigation scenarios
+home-page, events-page, about-page, admin-matching, admin-approval,
+admin-match-supervision, and navigation scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
@@ -104,6 +104,7 @@ npm run test:e2e -- e2e/about.spec.ts
 npm test -- --run src/components/admin/dashboard
 npm run test:e2e -- e2e/admin-dashboard.spec.ts
 npm run test:e2e -- e2e/admin-approvals.spec.ts
+npm run test:e2e -- e2e/admin-match-supervision.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -228,18 +229,27 @@ pagination and action state. Their Firestore writes and notification/email side
 effects are in `adminApprovalApi.ts`; other legacy tabs continue to use its
 volunteer-approval operation for re-approval from the users table.
 
+### Admin dashboard migration (stage 3): match supervision
+
+[MatchSupervisionTab.tsx](./src/components/admin/dashboard/MatchSupervisionTab.tsx)
+and [useMatchSupervision.ts](./src/components/admin/dashboard/useMatchSupervision.ts)
+now own match searching, sorting, pagination, session subscriptions, summaries,
+and the cancellation dialog/action. Cancelling removes the active match,
+requeues its request, and clears both participants' active-match references.
+The cancellation confirmation prevents repeat submissions and reports failures.
+
 The other workflows deliberately stay in
 [LegacyAdminTabs.jsx](./src/components/admin/dashboard/LegacyAdminTabs.jsx) for
 later stages; they use the same live data and keep their existing local state.
-User management/chat, match supervision, form customization, event management,
-analytics, and the AI modal have not been rewritten.
+User management/chat, form customization, event management, analytics, and the
+AI modal have not been rewritten.
 
 Unit tests cover eligibility, filtering, render isolation, retrying a failed
-match, subscription lifecycle/errors, and both approval tabs. E2E tests create
-isolated emulator profiles, verify new/reused requests, approvals and declines,
-and both sides of a match, and exercise tab navigation. EmailJS calls are
-intercepted, with dummy keys pinned by Playwright; the tests do not send real
-email.
+match, subscription lifecycle/errors, approvals, and match-supervision state.
+E2E tests create isolated emulator profiles, verify new/reused requests,
+approvals and declines, match-session review and cancellation, and both sides
+of a match, and exercise tab navigation. EmailJS calls are intercepted, with
+dummy keys pinned by Playwright; the tests do not send real email.
 
 ## Deployment
 
