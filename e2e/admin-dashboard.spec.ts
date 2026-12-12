@@ -20,6 +20,7 @@ async function seedPair() {
   const volunteer = await seedProfileUser(["Volunteers"], {
     fullName: volunteerName, personal: false, approved: "true", age: "65",
     gender: "נקבה", profession: "מורה", maritalStatus: "נשוי/אה", activeMatchIds: [],
+    isAvailable: true,
   });
   return { requester, volunteer, requesterName, volunteerName };
 }
@@ -174,4 +175,41 @@ test("matching filters and selections survive tab changes while other admin tabs
   await expect(dashboard.volunteers.getByRole("combobox", { name: "כל הגילאים" })).toHaveValue("51+");
   await expect(dashboard.volunteers.getByRole("button", { name: pair.volunteerName })).toHaveAttribute("aria-pressed", "true");
   await expect(dashboard.createButton).toBeEnabled();
+});
+
+test("AI recommendations select a volunteer without creating a match", async ({ page }) => {
+  const pair = await seedPair();
+  await page.route("https://api.groq.com/openai/v1/chat/completions", async route => {
+    const body = route.request().postDataJSON() as {
+      messages?: Array<{ content: string }>;
+    };
+    const isConnectionTest = body.messages?.some(message =>
+      message.content.includes("החיבור הצליח"));
+    const content = isConnectionTest
+      ? "שלום, החיבור הצליח!"
+      : "ההתאמה הטובה ביותר: מתנדב #1\nנימוק: ניסיון מתאים.";
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ choices: [{ message: { content } }] }),
+    });
+  });
+
+  const dashboard = new AdminDashboardPage(page);
+  await dashboard.goto();
+  await dashboard.requesters.getByRole("button", { name: pair.requesterName }).click();
+  await page.getByRole("button", { name: "הצעות AI" }).click();
+
+  const suggestion = page.getByTestId("ai-suggestion").first();
+  await expect(suggestion).toBeVisible();
+  const suggestedName = await suggestion.getByTestId("ai-suggestion-name").textContent();
+  if (!suggestedName) throw new Error("AI recommendation did not include a volunteer name");
+  await suggestion.getByRole("button", { name: "בחר" }).click();
+
+  await expect(
+    dashboard.volunteers.getByRole("button", { name: suggestedName, exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const data = await getManualMatchData(pair.requester.uid, pair.volunteer.uid);
+  expect(data.matches).toHaveLength(0);
+  expect(data.requests).toHaveLength(0);
 });

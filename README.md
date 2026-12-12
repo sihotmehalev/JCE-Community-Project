@@ -269,7 +269,7 @@ The custom-field editor is now typed in
 are rendered directly by the dashboard. Analytics remains a later migration
 target.
 The existing dashboard E2E test covers navigation to the form, event, and
-analytics tabs. The AI modal remains a later migration target.
+analytics tabs.
 
 Run `npm test -- --run src/components/admin/dashboard/FormCustomizationTab.test.tsx`
 for the form-customization component tests.
@@ -315,7 +315,21 @@ provides an explicit retry state when loading fails. The dashboard E2E test
 checks that analytics navigation and its initial controls are available.
 
 Run `npm test -- --run src/components/analytics` for analytics utility tests.
-The AI modal remains a later migration target.
+
+### Admin dashboard migration (stage 9): AI matching suggestions
+
+[AISuggestionModal.tsx](./src/components/modals/AISuggestionModal.tsx) now
+renders the typed recommendations UI, using the typed shared
+[Modal.tsx](./src/components/modals/Modal.tsx). Request state and Groq calls live in
+[useAISuggestions.ts](./src/components/modals/useAISuggestions.ts). Parsing and
+error-message mapping live in
+[aiSuggestionUtils.ts](./src/components/modals/aiSuggestionUtils.ts). Unit tests
+cover recommendation ranking, duplicate and invalid volunteer indexes,
+availability errors, retry, and volunteer selection. The E2E test intercepts
+Groq requests and confirms selecting a recommendation does not create a match.
+
+Run `npm test -- --run src/components/modals` for AI modal unit tests.
+Remaining JavaScript migration targets include the dashboards and shared UI components.
 
 ## Deployment
 
