@@ -43,10 +43,10 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login scenarios in Chromium, Firefox, and WebKit. It starts
-and stops its own Vite server on port 5199 and pins demo Firebase settings,
-regardless of your normal environment settings. It never deploys anything.
-The Docker emulators stay running until you stop them.
+Playwright runs the login and requester-registration scenarios in Chromium,
+Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
+pins demo Firebase settings, regardless of your normal environment settings.
+It never deploys anything. The Docker emulators stay running until you stop them.
 
 **E2E runs erase Auth and Firestore data in the local `demo-heartalks` project.**
 Do not use that emulator project for local data you want to keep.
@@ -55,11 +55,13 @@ Do not use that emulator project for local data you want to keep.
 
 Each page we refactor gets unit/component tests and emulator-backed E2E tests.
 Run `npm test -- --run` for Vitest, or `npm run test:e2e` after starting Docker
-emulators for the browser suite. To focus on login:
+emulators for the browser suite. To focus on a page:
 
 ```sh
 npm test -- --run src/components/auth/login
 npm run test:e2e -- e2e/login.spec.ts
+npm test -- --run src/components/auth/requester-registration
+npm run test:e2e -- e2e/requester-registration.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -71,6 +73,16 @@ Unit tests cover these interactions, render isolation, role lookup, and errors.
 E2E tests use real emulator Auth/Firestore calls, including the fake Google popup,
 dashboard redirects for every role, pending/missing profiles, password reset,
 and retrying after a failed login.
+
+The [requester registration page](./src/pages/RequesterRegistrationPage.tsx)
+composes focused form sections; [useRequesterRegistration](./src/components/auth/requester-registration/useRequesterRegistration.ts)
+owns config loading, validation, account creation, and Firestore writes.
+[OnBehalfOfFields](./src/components/auth/requester-registration/OnBehalfOfFields.tsx)
+owns the fields for applying on someone else's behalf. Gender, marital status,
+and preferred times use [OtherOptionSelect](./src/components/auth/requester-registration/OtherOptionSelect.tsx)
+to show a detail input when "Other" is selected. Typing does not re-render the whole page. Its tests cover
+form validation, conditional/custom fields, account cleanup on write failure,
+and saving the profile, request, and requester counter to the emulators.
 
 ## Deployment
 

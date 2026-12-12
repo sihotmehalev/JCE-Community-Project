@@ -32,3 +32,4 @@ export const PasswordField = memo(function PasswordField() {
     </div>
   );
 });
+export default PasswordField;

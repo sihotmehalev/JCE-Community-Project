@@ -5,6 +5,8 @@ const FIREBASE_ERROR_MESSAGES: Record<string, string> = {
   "auth/wrong-password": "האימייל או הסיסמה שגויים.",
   "auth/user-not-found": "לא נמצא משתמש עם כתובת אימייל זו.",
   "auth/invalid-email": "כתובת האימייל אינה תקינה.",
+  "auth/email-already-in-use": "כתובת אימייל זו כבר רשומה במערכת.",
+  "auth/weak-password": "הסיסמה חלשה מדי. אנא בחר סיסמה באורך 6 תווים לפחות.",
   "auth/user-disabled": "החשבון הושבת. יש לפנות למנהל המערכת.",
   "auth/too-many-requests": "בוצעו יותר מדי ניסיונות. נסה שוב מאוחר יותר.",
   "auth/network-request-failed":

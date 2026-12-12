@@ -7,6 +7,7 @@ import {
   clearEmulatorData,
   FIRESTORE_EMULATOR_HOST,
   PROJECT_ID,
+  seedRequesterFormConfig,
 } from "./support/emulators";
 import { ALL_TEST_USERS, TEST_PASSWORD } from "./support/testUsers";
 
@@ -37,6 +38,7 @@ async function seedTestUsers(): Promise<void> {
         }
       }),
     );
+
   } finally {
     await deleteApp(app);
   }
@@ -46,4 +48,5 @@ export default async function globalSetup(): Promise<void> {
   await assertEmulatorsRunning();
   await clearEmulatorData();
   await seedTestUsers();
+  await seedRequesterFormConfig();
 }

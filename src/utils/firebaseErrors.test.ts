@@ -7,6 +7,8 @@ const FALLBACK = "fallback message";
 
 test.each([
   ["auth/wrong-password", "האימייל או הסיסמה שגויים."],
+  ["auth/email-already-in-use", "כתובת אימייל זו כבר רשומה במערכת."],
+  ["auth/weak-password", "הסיסמה חלשה מדי. אנא בחר סיסמה באורך 6 תווים לפחות."],
   ["auth/popup-closed-by-user", "חלון ההתחברות נסגר לפני סיום הכניסה."],
   // Firestore errors are FirebaseErrors whose codes have no "auth/" prefix.
   ["permission-denied", "אין הרשאה לגשת לנתוני המשתמש."],

@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "r
 import Layout from "../components/layout/Layout";
 import HomePage from "./HomePage";
 import RegisterVolunteerPage from "../components/auth/RegisterVolunteerPage";
-import RegisterRequesterPage from "../components/auth/RegisterRequesterPage";
+import RegisterRequesterPage from "./RequesterRegistrationPage";
 import LoginPage from "../components/auth/login/LoginPage";
 import RequesterDashboard from "../components/dashboards/RequesterDashboard";
 import VolunteerDashboard from "../components/dashboards/VolunteerDashboard";
