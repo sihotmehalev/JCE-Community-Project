@@ -5,6 +5,7 @@ import ManualMatchingTab from "../components/admin/dashboard/ManualMatchingTab";
 import MatchSupervisionTab from "../components/admin/dashboard/MatchSupervisionTab";
 import MatchApprovalsTab from "../components/admin/dashboard/MatchApprovalsTab";
 import VolunteerApprovalsTab from "../components/admin/dashboard/VolunteerApprovalsTab";
+import UserManagementTab from "../components/admin/dashboard/UserManagementTab";
 import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
 import type { AdminTab } from "../components/admin/dashboard/types";
 import { Button } from "../components/ui/button";
@@ -47,6 +48,14 @@ export default function AdminDashboardPage() {
           matches={data.activeMatches}
           requesterFormConfig={data.requesterFormConfig}
           volunteerFormConfig={data.volunteerFormConfig}
+        />
+      </div>
+      <div hidden={activeTab !== "users"}>
+        <UserManagementTab
+          users={data.allUsers}
+          requesterFormConfig={data.requesterFormConfig}
+          volunteerFormConfig={data.volunteerFormConfig}
+          isActive={activeTab === "users"}
         />
       </div>
       <LegacyAdminTabs activeTab={activeTab} data={data} />

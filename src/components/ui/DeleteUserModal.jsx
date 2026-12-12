@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const DeleteUserModal = ({ isOpen, onClose, user, onConfirm }) => {
+export const DeleteUserModal = ({ isOpen, onClose, user, onConfirm, isDeleting = false }) => {
   if (!isOpen) return null;
 
   return (
@@ -17,6 +17,7 @@ export const DeleteUserModal = ({ isOpen, onClose, user, onConfirm }) => {
           <h3 className="text-xl font-semibold text-orange-800">מחיקת משתמש</h3>
           <button
             onClick={onClose}
+            disabled={isDeleting}
             className="text-gray-400 hover:text-gray-600 transition-colors rounded-full hover:bg-gray-100 p-1"
             title="סגור"
           >
@@ -70,15 +71,17 @@ export const DeleteUserModal = ({ isOpen, onClose, user, onConfirm }) => {
           <div className="flex justify-end gap-4">
             <button
               onClick={onClose}
+              disabled={isDeleting}
               className="px-4 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded transition-colors"
             >
               ביטול
             </button>
             <button
               onClick={onConfirm}
-              className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 focus:ring-2 focus:ring-red-200 transition-colors"
+              disabled={isDeleting}
+              className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 focus:ring-2 focus:ring-red-200 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              אישור מחיקה
+              {isDeleting ? "מוחק..." : "אישור מחיקה"}
             </button>
           </div>
         </div>

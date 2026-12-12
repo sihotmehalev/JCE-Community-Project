@@ -224,6 +224,33 @@ export async function updateProfileDoc(
   });
 }
 
+export async function seedConversationMessages(
+  conversationId: string,
+  messages: Array<{ id: string; text: string; senderId: string; seenByOther: boolean; timestamp: Date }>,
+): Promise<void> {
+  await withAdminApp("e2e-conversation-seed", async app => {
+    const db = getFirestore(app);
+    const batch = db.batch();
+    for (const message of messages) {
+      const { id, ...data } = message;
+      batch.set(db.doc(`conversations/${conversationId}/messages/${id}`), data);
+    }
+    await batch.commit();
+  });
+}
+
+export async function getConversationMessages(
+  conversationId: string,
+): Promise<Array<Record<string, unknown>>> {
+  return withAdminApp("e2e-conversation-read", async app => {
+    const snapshot = await getFirestore(app)
+      .collection(`conversations/${conversationId}/messages`)
+      .orderBy("timestamp")
+      .get();
+    return snapshot.docs.map(message => ({ id: message.id, ...message.data() }));
+  });
+}
+
 export async function seedWaitingRequest(requesterId: string): Promise<string> {
   return withAdminApp("e2e-admin-request", async app => {
     const request = getFirestore(app).collection("Requests").doc();

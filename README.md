@@ -241,8 +241,8 @@ The cancellation confirmation prevents repeat submissions and reports failures.
 The other workflows deliberately stay in
 [LegacyAdminTabs.jsx](./src/components/admin/dashboard/LegacyAdminTabs.jsx) for
 later stages; they use the same live data and keep their existing local state.
-User management/chat, form customization, event management, analytics, and the
-AI modal have not been rewritten.
+Form customization, event management, analytics, and the AI modal have not
+been rewritten.
 
 Unit tests cover eligibility, filtering, render isolation, retrying a failed
 match, subscription lifecycle/errors, approvals, and match-supervision state.
@@ -250,6 +250,17 @@ E2E tests create isolated emulator profiles, verify new/reused requests,
 approvals and declines, match-session review and cancellation, and both sides
 of a match, and exercise tab navigation. EmailJS calls are intercepted, with
 dummy keys pinned by Playwright; the tests do not send real email.
+
+### Admin dashboard migration (stage 4): user management and chat
+
+[UserManagementTab.tsx](./src/components/admin/dashboard/UserManagementTab.tsx)
+owns user search, filters, sorting, pagination, re-approval, deletion, and the
+admin chat panel. [useAdminUserList](./src/components/admin/dashboard/useAdminUserList.ts)
+owns the list state and unread-message subscriptions, which are passed into the
+chat buttons to avoid duplicate listeners. [useAdminChat](./src/components/admin/dashboard/useAdminChat.ts)
+owns message loading, read receipts, and sending. Deletion writes live in
+[adminUserApi.ts](./src/components/admin/dashboard/adminUserApi.ts); user and
+chat workflows have focused unit and emulator E2E coverage.
 
 ## Deployment
 
