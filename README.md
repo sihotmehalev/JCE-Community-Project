@@ -43,7 +43,7 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login, requester-registration, protected-route, profile, home-page, events-page,
+Playwright runs the login, requester-registration, protected-route, profile, home-page, events-page, about-page,
 and navigation scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
@@ -98,6 +98,8 @@ npm test -- --run src/components/events/page src/components/events/eventsApi.tes
 npm run test:e2e -- e2e/events.spec.ts
 npm test -- --run src/components/layout
 npm run test:e2e -- e2e/navigation.spec.ts
+npm test -- --run src/components/about
+npm run test:e2e -- e2e/about.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -168,6 +170,15 @@ The slider shows a spinner while loading; previous and next slides can be chosen
 by click or keyboard, and moving only re-renders the slides whose position changed.
 The E2E global setup seeds fixed events ([testEvents.ts](./e2e/support/testEvents.ts)),
 including a past event that must not appear in the slider.
+
+The [about page](./src/pages/AboutPage.tsx) is static: its project overview,
+participation links, and contact details are separate components in
+[`src/components/about`](./src/components/about), with Hebrew copy in
+[aboutContent.ts](./src/components/about/aboutContent.ts). It has no state,
+effects, or custom hook. The existing external form links still open in new tabs,
+and the page uses the global scroll-to-top behavior. Unit tests cover content
+and link attributes; E2E tests cover guest access, desktop/mobile overflow,
+refreshing, and opening both forms without contacting the external sites.
 
 The [events page](./src/pages/EventsPage.tsx) has no state of its own; its parts
 live in [`src/components/events/page`](./src/components/events/page).
