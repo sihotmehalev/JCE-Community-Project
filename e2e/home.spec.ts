@@ -1,7 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
-import { seedProfileUser } from "./support/emulators";
+import { seedProfileUser, seedWaitingRequest } from "./support/emulators";
 import { PAST_EVENT, UPCOMING_EVENTS } from "./support/testEvents";
 import { TEST_PASSWORD } from "./support/testUsers";
 
@@ -111,6 +112,42 @@ test("the requester dashboard shows the upcoming events", async ({ page }) => {
   await expect(homePage.eventCard(FIRST.name)).toContainText(FIRST_DATE);
 });
 
+test("requesters can request and cancel an available volunteer", async ({ page }) => {
+  const volunteerName = `Request Flow Volunteer ${randomUUID().slice(0, 8)}`;
+  const requester = await seedProfileUser(["Requesters"], {
+    fullName: "Request Flow User",
+    personal: true,
+  });
+  await seedProfileUser(["Volunteers"], {
+    fullName: volunteerName,
+    profession: "מורה",
+    experience: "ניסיון",
+    approved: "true",
+    isAvailable: true,
+    personal: true,
+  });
+  await seedWaitingRequest(requester.uid);
+
+  const loginPage = new LoginPage(page);
+  await loginPage.goto();
+  await loginPage.login(requester.email, TEST_PASSWORD);
+  await expect(page).toHaveURL("/requester-dashboard");
+  await page.getByRole("button", { name: /בקשות ממתינות לאישור מנהל/ }).click();
+  await expect(page.getByText("אין בקשות הממתינות לאישור")).toBeVisible();
+  await page.getByRole("button", { name: /מתנדבים זמינים/ }).click();
+
+  const volunteerNameText = page.getByText(volunteerName, { exact: true });
+  const volunteerCard = volunteerNameText.locator("..");
+  await expect(volunteerNameText).toBeVisible();
+  await volunteerCard.getByRole("button", { name: "פנה למתנדב/ת" }).click();
+  await expect(page.getByText("הבקשה נשלחה בהצלחה וממתינה לאישור")).toBeVisible();
+  await page.getByRole("button", { name: "הבנתי" }).click();
+
+  await volunteerCard.getByRole("button", { name: "בטל בקשה" }).click();
+  await expect(page.getByText("הבקשה בוטלה בהצלחה")).toBeVisible();
+  await page.getByRole("button", { name: "הבנתי" }).click();
+});
+
 test("requesters can ask for tailored AI advice and continue the conversation", async ({ page }) => {
   const requester = await seedProfileUser(["Requesters"], {
     fullName: "Advice User",
@@ -150,4 +187,6 @@ test("requesters can ask for tailored AI advice and continue the conversation", 
   expect(sentMessages[0][1].content).not.toContain("Advice User");
   expect(sentMessages[1][3].content).toBe("איך אוכל להמשיך?");
   await expect(page.getByText("עצה שנוצרה לבדיקה").nth(1)).toBeVisible();
+  await page.getByRole("button", { name: "פנייה ישירה למתנדב" }).click();
+  await expect(page.getByRole("heading", { name: "ייעוץ מהלב AI" })).toBeVisible();
 });

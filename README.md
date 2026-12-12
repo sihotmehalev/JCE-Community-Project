@@ -343,8 +343,23 @@ requester E2E test mocks Groq and covers a template question and follow-up.
 Run `npm test -- --run src/components/dashboards/LifeAdvice` for life-advice
 component and prompt tests.
 
-Remaining JavaScript migration targets include the requester and volunteer
-dashboards and shared UI components.
+### Requester dashboard migration (stage 11): dashboard and match views
+
+[RequesterDashboard.tsx](./src/components/dashboards/RequesterDashboard.tsx)
+now owns the typed dashboard layout, with Firebase state and actions in
+[useRequesterDashboard.ts](./src/components/dashboards/useRequesterDashboard.ts).
+Volunteer, approval, match, session, and empty-state views are separated into
+focused components. Requester data access and compatibility/shared-field
+formatting have typed helpers and unit tests. E2E coverage verifies requesting
+and cancelling a volunteer; existing requester dashboard and event flows also
+remain covered.
+
+Run `npm test -- --run src/components/dashboards` for dashboard unit tests and
+`npm run test:e2e -- home.spec.ts events.spec.ts` for requester and event E2E
+coverage.
+
+Remaining JavaScript migration targets include the volunteer dashboard and
+shared UI components.
 
 ## Deployment
 
