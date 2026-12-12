@@ -64,7 +64,7 @@ for (const withRequest of [false, true]) {
   });
 }
 
-test("matching filters and selections survive tab changes, and legacy tabs remain accessible", async ({ page }) => {
+test("matching filters and selections survive tab changes while other admin tabs remain accessible", async ({ page }) => {
   const pair = await seedPair();
   const dashboard = new AdminDashboardPage(page);
   await dashboard.goto();
@@ -83,6 +83,8 @@ test("matching filters and selections survive tab changes, and legacy tabs remai
   await expect(page.getByRole("heading", { name: "יצירת אירוע חדש" })).toBeVisible();
   await dashboard.openTab("ניהול אירועים", "רשימת אירועים");
   await expect(page.getByRole("heading", { name: "רשימת אירועים", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "סטטיסטיקה", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "סטטיסטיקה", exact: true })).toBeVisible();
   await dashboard.openTab("התאמות", /^התאמה כללית/);
 
   await expect(dashboard.requesters.getByRole("textbox")).toHaveValue(pair.requesterName);

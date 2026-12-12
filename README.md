@@ -238,12 +238,6 @@ and the cancellation dialog/action. Cancelling removes the active match,
 requeues its request, and clears both participants' active-match references.
 The cancellation confirmation prevents repeat submissions and reports failures.
 
-The other workflows deliberately stay in
-[LegacyAdminTabs.jsx](./src/components/admin/dashboard/LegacyAdminTabs.jsx) for
-later stages; they use the same live data and keep their existing local state.
-Form customization, event management, analytics, and the AI modal have not
-been rewritten.
-
 Unit tests cover eligibility, filtering, render isolation, retrying a failed
 match, subscription lifecycle/errors, approvals, and match-supervision state.
 E2E tests create isolated emulator profiles, verify new/reused requests,
@@ -261,6 +255,23 @@ chat buttons to avoid duplicate listeners. [useAdminChat](./src/components/admin
 owns message loading, read receipts, and sending. Deletion writes live in
 [adminUserApi.ts](./src/components/admin/dashboard/adminUserApi.ts); user and
 chat workflows have focused unit and emulator E2E coverage.
+
+### Admin dashboard migration (stage 5): form customization
+
+[FormCustomizationTab.tsx](./src/components/admin/dashboard/FormCustomizationTab.tsx)
+now owns the requester and volunteer form settings UI.
+[useFormCustomization](./src/components/admin/dashboard/useFormCustomization.ts)
+owns custom-field editing, deletion, and save feedback, with Firestore writes in
+[adminFormConfigApi.ts](./src/components/admin/dashboard/adminFormConfigApi.ts).
+The custom-field editor is now typed in
+[CustomFieldEditor.tsx](./src/components/admin/CustomFieldEditor.tsx).
+`LegacyAdminTabs` has been removed; event creation, event listing, and analytics
+are rendered directly by the dashboard and remain later migration targets.
+The existing dashboard E2E test covers navigation to the form, event, and
+analytics tabs. The AI modal remains a later migration target.
+
+Run `npm test -- --run src/components/admin/dashboard/FormCustomizationTab.test.tsx`
+for the form-customization component tests.
 
 ## Deployment
 

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import DashboardNavigation from "../components/admin/dashboard/DashboardNavigation";
-import LegacyAdminTabs from "../components/admin/dashboard/LegacyAdminTabs";
+import FormCustomizationTab from "../components/admin/dashboard/FormCustomizationTab";
 import ManualMatchingTab from "../components/admin/dashboard/ManualMatchingTab";
 import MatchSupervisionTab from "../components/admin/dashboard/MatchSupervisionTab";
 import MatchApprovalsTab from "../components/admin/dashboard/MatchApprovalsTab";
 import VolunteerApprovalsTab from "../components/admin/dashboard/VolunteerApprovalsTab";
 import UserManagementTab from "../components/admin/dashboard/UserManagementTab";
+import EventCreation from "../components/admin/event-management/AdminAddEvent";
+import { AdminEventList } from "../components/admin/event-management/AdminEventList";
+import { AdminAnalyticsTab } from "../components/analytics/AnalyticsTab";
 import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
 import type { AdminTab } from "../components/admin/dashboard/types";
 import { Button } from "../components/ui/button";
@@ -58,7 +61,21 @@ export default function AdminDashboardPage() {
           isActive={activeTab === "users"}
         />
       </div>
-      <LegacyAdminTabs activeTab={activeTab} data={data} />
+      <div hidden={activeTab !== "EventCreation"}>
+        {activeTab === "EventCreation" && <EventCreation />}
+      </div>
+      <div hidden={activeTab !== "EventList"}>
+        {activeTab === "EventList" && <AdminEventList />}
+      </div>
+      <div hidden={activeTab !== "formCustomization"}>
+        <FormCustomizationTab
+          requesterFormConfig={data.requesterFormConfig}
+          volunteerFormConfig={data.volunteerFormConfig}
+        />
+      </div>
+      <div hidden={activeTab !== "analytics"}>
+        {activeTab === "analytics" && <AdminAnalyticsTab />}
+      </div>
     </div>
   );
 }

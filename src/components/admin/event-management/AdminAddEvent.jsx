@@ -7,7 +7,7 @@ import { CardContent } from '../../../components/ui/CardContent';
 import { Button } from '../../../components/ui/button';
 import CustomAlert from "../../ui/CustomAlert";
 
-const AdminAddEvent = ({ onEventAdded }) => {
+const AdminAddEvent = ({ onEventAdded = undefined }) => {
     const [formData, setFormData] = useState({
         name: '',
         description: '',
