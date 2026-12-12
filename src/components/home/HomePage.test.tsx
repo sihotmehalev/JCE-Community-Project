@@ -33,13 +33,9 @@ function renderHome(state: unknown = null) {
   return { user };
 }
 
-let scrollTo: ReturnType<typeof vi.fn>;
-
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("IntersectionObserver", IntersectionObserverStub);
-  scrollTo = vi.fn();
-  vi.stubGlobal("scrollTo", scrollTo);
 });
 
 afterEach(() => {
@@ -47,7 +43,7 @@ afterEach(() => {
 });
 
 describe("HomePage", () => {
-  test("renders every section, scrolls to the top and shows no alert", () => {
+  test("renders every section and shows no alert", () => {
     renderHome();
 
     expect(screen.getByRole("heading", { level: 1, name: "שיחות מהלב" })).toBeInTheDocument();
@@ -61,7 +57,6 @@ describe("HomePage", () => {
       expect(screen.getByRole("heading", { name })).toBeInTheDocument();
     }
     expect(EventSlider).toHaveBeenCalled();
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
     expect(screen.queryByRole("button", { name: "הבנתי" })).not.toBeInTheDocument();
   });
 

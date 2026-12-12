@@ -2,7 +2,7 @@ export interface TimestampLike {
   toDate(): Date;
 }
 
-// Firestore returns a Timestamp; EventsPage converts it to a Date before rendering.
+// Firestore returns a Timestamp; the slider and the events page pass it on as it is.
 export type EventTime = TimestampLike | Date | string | number | null | undefined;
 
 // Fields as written by the admin event forms (AdminAddEvent / AdminEventList).

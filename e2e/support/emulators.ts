@@ -1,3 +1,10 @@
+import { randomUUID } from "node:crypto";
+import { deleteApp, initializeApp, type App } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { ALL_TEST_EVENTS } from "./testEvents";
+import { TEST_PASSWORD } from "./testUsers";
+
 // Must match firebase.json "emulators" and .env.emulators.
 export const PROJECT_ID = "demo-heartalks";
 export const AUTH_EMULATOR_HOST = "127.0.0.1:9099";
@@ -216,9 +223,3 @@ export async function updateProfileDoc(
     await getFirestore(app).doc(profilePath).update(data);
   });
 }
-import { randomUUID } from "node:crypto";
-import { deleteApp, initializeApp, type App } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { getFirestore, Timestamp } from "firebase-admin/firestore";
-import { ALL_TEST_EVENTS } from "./testEvents";
-import { TEST_PASSWORD } from "./testUsers";

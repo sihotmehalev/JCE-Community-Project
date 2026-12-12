@@ -5,12 +5,14 @@ import { renderRoutes, ROUTES } from "./routes";
 import AuthProvider from "./context/auth/AuthProvider";
 //Components
 import Layout from "./components/layout/Layout";
+import ScrollToTop from "./components/layout/ScrollToTop";
 
 export default function App() {
   const routes = renderRoutes(ROUTES);
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AuthProvider>
         <Layout>
           <Routes>{routes}</Routes>

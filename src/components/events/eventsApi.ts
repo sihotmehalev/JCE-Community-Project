@@ -1,6 +1,24 @@
-import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
+import {
+  arrayRemove,
+  arrayUnion,
+  collection,
+  doc,
+  getDocs,
+  onSnapshot,
+  orderBy,
+  query,
+  updateDoc,
+  where,
+  type FirestoreError,
+  type QueryDocumentSnapshot,
+  type Unsubscribe,
+} from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
 import type { CommunityEvent } from "./types";
+
+function toEvent(snapshot: QueryDocumentSnapshot): CommunityEvent {
+  return { id: snapshot.id, ...snapshot.data() } as CommunityEvent;
+}
 
 export async function fetchUpcomingEvents(now = new Date()): Promise<CommunityEvent[]> {
   const upcoming = query(
@@ -9,5 +27,35 @@ export async function fetchUpcomingEvents(now = new Date()): Promise<CommunityEv
     orderBy("scheduled_time", "asc"),
   );
   const snapshot = await getDocs(upcoming);
-  return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as CommunityEvent);
+  return snapshot.docs.map(toEvent);
+}
+
+// Only changed events get a new object, so memoized cards of the others skip re-rendering.
+export function subscribeToEvents(
+  onChange: (events: CommunityEvent[]) => void,
+  onError: (error: FirestoreError) => void,
+): Unsubscribe {
+  const known = new Map<string, CommunityEvent>();
+
+  return onSnapshot(
+    collection(db, "Events"),
+    (snapshot) => {
+      for (const change of snapshot.docChanges()) {
+        if (change.type === "removed") known.delete(change.doc.id);
+        else known.set(change.doc.id, toEvent(change.doc));
+      }
+      onChange([...known.values()]);
+    },
+    onError,
+  );
+}
+
+export async function setEventInterest(
+  eventId: string,
+  userId: string,
+  interested: boolean,
+): Promise<void> {
+  await updateDoc(doc(db, "Events", eventId), {
+    interestedUsers: interested ? arrayUnion(userId) : arrayRemove(userId),
+  });
 }

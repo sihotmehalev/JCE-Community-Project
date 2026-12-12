@@ -53,6 +53,13 @@ function toDate(value: NonNullable<EventTime>): Date {
   return new Date(value);
 }
 
+// Null when the event has no time yet or the stored value is not a real date.
+export function getEventDate(value: EventTime): Date | null {
+  if (!value) return null;
+  const date = toDate(value);
+  return isValid(date) ? date : null;
+}
+
 export function formatEventDate(value: EventTime): string {
   if (!value) return EVENT_FALLBACKS.date;
   const date = toDate(value);

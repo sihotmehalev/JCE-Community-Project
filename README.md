@@ -43,7 +43,8 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login, requester-registration, protected-route, profile, and home-page scenarios
+Playwright runs the login, requester-registration, protected-route, profile, home-page, events-page,
+and navigation scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
@@ -68,6 +69,10 @@ npm test -- --run src/components/profile
 npm run test:e2e -- e2e/profile.spec.ts
 npm test -- --run src/components/home src/components/events src/hooks/useNavigationAlert.test.ts
 npm run test:e2e -- e2e/home.spec.ts
+npm test -- --run src/components/events/page src/components/events/eventsApi.test.ts
+npm run test:e2e -- e2e/events.spec.ts
+npm test -- --run src/components/layout
+npm run test:e2e -- e2e/navigation.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -90,7 +95,10 @@ to show a detail input when "Other" is selected. Typing does not re-render the w
 form validation, conditional/custom fields, account cleanup on write failure,
 and saving the profile, request, and requester counter to the emulators.
 
-[App.tsx](./src/App.tsx) only wraps the router, auth provider, and layout. The
+[App.tsx](./src/App.tsx) only wraps the router, auth provider, and layout.
+[ScrollToTop](./src/components/layout/ScrollToTop.tsx) scrolls to the top
+whenever the path changes, including Back and Forward; a change to the query
+string only (such as `/events?eventId=...`) keeps the position. The
 route table lives in [routes.tsx](./src/routes.tsx): `renderRoutes` turns nested
 `RouteConfig` objects into `<Route>` elements, and paths come from
 [`ROUTES_STORE`](./src/consts/routes.const.ts). [AuthProvider](./src/context/auth/AuthProvider.tsx)
@@ -128,13 +136,27 @@ dismissing it removes the state from the history entry, so it does not come back
 on refresh or Back. Only the alert re-renders when it closes.
 
 The [event slider](./src/components/events/EventSlider.tsx) (home page and
-requester/volunteer dashboards) and the [events page](./src/pages/EventsPage.jsx)
+requester/volunteer dashboards) and the [events page](./src/pages/EventsPage.tsx)
 share [EventCard](./src/components/events/EventCard.tsx). Dates, statuses, and
 fallback texts are in Hebrew ([eventFormat.ts](./src/components/events/eventFormat.ts)).
 The slider shows a spinner while loading; previous and next slides can be chosen
 by click or keyboard, and moving only re-renders the slides whose position changed.
 The E2E global setup seeds fixed events ([testEvents.ts](./e2e/support/testEvents.ts)),
 including a past event that must not appear in the slider.
+
+The [events page](./src/pages/EventsPage.tsx) has no state of its own; its parts
+live in [`src/components/events/page`](./src/components/events/page).
+[useEventsFeed](./src/components/events/page/useEventsFeed.ts) listens to the
+`Events` collection and splits it into upcoming and past events. Unchanged events
+keep the same objects between updates, so when someone marks interest only that
+card re-renders. Each interest button keeps its own saving and error state and
+shows an alert if saving fails. Guests see a disabled button with a link to sign
+in, and past or cancelled events only show the count. Notification links open
+`/events?eventId=...`: [useEventHighlight](./src/components/events/page/useEventHighlight.ts)
+scrolls to that event, highlights it for 3 seconds and then removes the parameter
+from the URL. A link to a deleted event shows a message instead. The E2E tests
+toggle interest only on the first seeded event, so the other seeded counts stay
+fixed while the three browsers run in parallel.
 
 ## Deployment
 

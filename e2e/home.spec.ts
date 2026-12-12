@@ -110,10 +110,3 @@ test("the requester dashboard shows the upcoming events", async ({ page }) => {
   await expect(homePage.eventsHeading).toBeVisible();
   await expect(homePage.eventCard(FIRST.name)).toContainText(FIRST_DATE);
 });
-
-test("the events page shows upcoming and past events with the same cards", async ({ page }) => {
-  await page.goto("/events");
-
-  await expect(homePage.eventCard(FIRST.name)).toContainText(FIRST_DATE);
-  await expect(homePage.eventCard(PAST_EVENT.name)).toContainText("אירוע שהסתיים");
-});
