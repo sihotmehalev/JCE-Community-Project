@@ -110,3 +110,44 @@ test("the requester dashboard shows the upcoming events", async ({ page }) => {
   await expect(homePage.eventsHeading).toBeVisible();
   await expect(homePage.eventCard(FIRST.name)).toContainText(FIRST_DATE);
 });
+
+test("requesters can ask for tailored AI advice and continue the conversation", async ({ page }) => {
+  const requester = await seedProfileUser(["Requesters"], {
+    fullName: "Advice User",
+    age: "42",
+    gender: "נקבה",
+    reason: "תמיכה",
+  });
+  const sentMessages: Array<Array<{ role: string; content: string }>> = [];
+  await page.route("https://api.groq.com/openai/v1/chat/completions", async route => {
+    const body = route.request().postDataJSON() as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    sentMessages.push(body.messages);
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ choices: [{ message: { content: "עצה שנוצרה לבדיקה" } }] }),
+    });
+  });
+
+  const loginPage = new LoginPage(page);
+  await loginPage.goto();
+  await loginPage.login(requester.email, TEST_PASSWORD);
+  await expect(page).toHaveURL("/requester-dashboard");
+  await page.getByRole("button", { name: "ייעוץ מהלב AI" }).click();
+  await expect(page.getByRole("heading", { name: "ייעוץ מהלב AI" })).toBeVisible();
+
+  await page.getByLabel("בחר/י נושא לייעוץ מהרשימה:").selectOption("stress_reduction");
+  await page.getByRole("button", { name: "קבל/י עצה מהרשימה" }).click();
+  await expect(page.getByText("עצה שנוצרה לבדיקה").first()).toBeVisible();
+
+  await page.getByLabel("יש לך שאלה נוספת או שאלת המשך?").fill("איך אוכל להמשיך?");
+  await page.getByRole("button", { name: "שלח שאלה" }).click();
+  await expect.poll(() => sentMessages.length).toBe(2);
+  expect(sentMessages[0][1].content).toContain("42");
+  expect(sentMessages[0][1].content).not.toContain(requester.email);
+  expect(sentMessages[0][1].content).not.toContain("Advice User");
+  expect(sentMessages[1][3].content).toBe("איך אוכל להמשיך?");
+  await expect(page.getByText("עצה שנוצרה לבדיקה").nth(1)).toBeVisible();
+});

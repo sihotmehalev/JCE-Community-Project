@@ -1,4 +1,4 @@
-// src/utils/LifeAdviceTopics.js
+// Template topics for the life-advice assistant.
 
 export interface LifeAdviceQuestion {
   id: string;

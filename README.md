@@ -329,7 +329,22 @@ availability errors, retry, and volunteer selection. The E2E test intercepts
 Groq requests and confirms selecting a recommendation does not create a match.
 
 Run `npm test -- --run src/components/modals` for AI modal unit tests.
-Remaining JavaScript migration targets include the dashboards and shared UI components.
+
+### Requester dashboard migration (stage 10): life advice
+
+[LifeAdvice.tsx](./src/components/dashboards/LifeAdvice.tsx) now owns the typed
+advice interface, with conversation and request state in
+[useLifeAdvice.ts](./src/components/dashboards/useLifeAdvice.ts). Prompt
+construction and AI error-message handling live in
+[lifeAdviceUtils.ts](./src/components/dashboards/lifeAdviceUtils.ts); prompt
+tests verify custom labels and that account identifiers are excluded. The
+requester E2E test mocks Groq and covers a template question and follow-up.
+
+Run `npm test -- --run src/components/dashboards/LifeAdvice` for life-advice
+component and prompt tests.
+
+Remaining JavaScript migration targets include the requester and volunteer
+dashboards and shared UI components.
 
 ## Deployment
 
