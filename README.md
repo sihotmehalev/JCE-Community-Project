@@ -43,8 +43,8 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login, requester-registration, protected-route, profile, home-page, events-page, about-page,
-and navigation scenarios
+Playwright runs the login, requester-registration, protected-route, profile,
+home-page, events-page, about-page, admin-matching, and navigation scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
@@ -100,6 +100,8 @@ npm test -- --run src/components/layout
 npm run test:e2e -- e2e/navigation.spec.ts
 npm test -- --run src/components/about
 npm run test:e2e -- e2e/about.spec.ts
+npm test -- --run src/components/admin/dashboard
+npm run test:e2e -- e2e/admin-dashboard.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -198,6 +200,35 @@ Cards in each events-page section share an equal height, including across rows
 and on mobile, without truncating descriptions. Card and interest rows align
 separately so cancelled events and missing contact details do not change card
 height. The shared card keeps its original sizing in the home/dashboard slider.
+
+### Admin dashboard migration (stage 1)
+
+[AdminDashboardPage.tsx](./src/pages/AdminDashboardPage.tsx) now owns only tab
+selection and the loading/error/retry UI. Its typed components and hooks live in
+[`src/components/admin/dashboard`](./src/components/admin/dashboard).
+[useAdminDashboardData](./src/components/admin/dashboard/useAdminDashboardData.ts)
+waits for all six live sources, handles listener errors, and joins requests and
+matches to the already-loaded people instead of fetching each profile again.
+The unused last-chat-message reads have been removed.
+
+Manual matching has separate candidate pickers and detail panels. Each picker
+owns its search/filter state; typing does not re-render the other picker or the
+details. Filters and selections survive tab changes. Age ranges (including
+`51+`) and the volunteer age/marital-status controls are applied consistently.
+Saving disables repeat submissions, keeps selections on failure, and clears them
+only after success. The existing batch writes, notifications, emails, and
+human confirmation after AI selection are preserved.
+
+The remaining tabs deliberately stay in
+[LegacyAdminTabs.jsx](./src/components/admin/dashboard/LegacyAdminTabs.jsx) for
+later stages; they use the same live data and keep their existing local state.
+Event management, analytics, and the AI modal have not been rewritten.
+
+Unit tests cover eligibility, filtering, render isolation, retrying a failed
+match, and subscription lifecycle/errors. E2E tests create isolated emulator
+profiles, verify new/reused requests and both sides of a match, and exercise tab
+navigation. EmailJS calls are intercepted, with dummy keys pinned by Playwright;
+the tests do not send real email.
 
 ## Deployment
 

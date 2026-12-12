@@ -223,3 +223,39 @@ export async function updateProfileDoc(
     await getFirestore(app).doc(profilePath).update(data);
   });
 }
+
+export async function seedWaitingRequest(requesterId: string): Promise<string> {
+  return withAdminApp("e2e-admin-request", async app => {
+    const request = getFirestore(app).collection("Requests").doc();
+    await request.set({
+      requesterId, status: "waiting_for_first_approval", personal: true,
+      createdAt: Timestamp.now(), messageRequest: "Admin matching test",
+    });
+    return request.id;
+  });
+}
+
+export async function getManualMatchData(requesterId: string, volunteerId: string): Promise<{
+  requester: Record<string, unknown> | undefined;
+  volunteer: Record<string, unknown> | undefined;
+  matches: Array<Record<string, unknown>>;
+  requests: Array<Record<string, unknown>>;
+  notifications: Array<Record<string, unknown>>;
+}> {
+  return withAdminApp("e2e-admin-match-read", async app => {
+    const db = getFirestore(app);
+    const [requester, volunteer, matches, requests, notifications] = await Promise.all([
+      db.doc(`Users/Info/Requesters/${requesterId}`).get(),
+      db.doc(`Users/Info/Volunteers/${volunteerId}`).get(),
+      db.collection("Matches").where("requesterId", "==", requesterId).get(),
+      db.collection("Requests").where("requesterId", "==", requesterId).get(),
+      db.collection("notifications").where("userId", "in", [requesterId, volunteerId]).get(),
+    ]);
+    return {
+      requester: requester.data(), volunteer: volunteer.data(),
+      matches: matches.docs.map(item => ({ ...item.data(), id: item.id })),
+      requests: requests.docs.map(item => ({ ...item.data(), id: item.id })),
+      notifications: notifications.docs.map(item => item.data()),
+    };
+  });
+}
