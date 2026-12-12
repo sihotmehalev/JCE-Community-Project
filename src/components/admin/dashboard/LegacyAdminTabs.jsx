@@ -11,7 +11,6 @@ import {
   where,
   getDoc,
   arrayUnion,
-  increment,
   deleteDoc,
   addDoc,
   serverTimestamp,
@@ -34,12 +33,11 @@ import CustomFieldEditor from "../CustomFieldEditor";
 import { AdminAnalyticsTab } from "../../analytics/AnalyticsTab";
 import AdminChatButton from '../../ui/AdminChatButton';
 import AdminCustomDetails from "./AdminCustomDetails";
-import { getRequesterDisplayName } from "./matchingFormat";
-import { createNotification, sendMatchConfirmationEmail, sendMatchDeclineEmail } from "./adminNotifications";
+import { approveVolunteer as approveVolunteerInDatabase } from "./adminApprovalApi";
 
 // Temporary boundary: remaining tabs are migrated in subsequent dashboard steps.
 function LegacyAdminTabs({ activeTab, data }) {
-  const { requesters, volunteers, allUsers, pendingRequests, activeMatches, requesterFormConfig, volunteerFormConfig } = data;
+  const { requesters, volunteers, allUsers, activeMatches, requesterFormConfig, volunteerFormConfig } = data;
   const [userSearch, setUserSearch] = useState("");
   const [sortColumn, setSortColumn] = useState(null);
   useEffect(() => {
@@ -47,13 +45,9 @@ function LegacyAdminTabs({ activeTab, data }) {
   }, [activeTab]);
   const [sortOrder, setSortOrder] = useState("asc");
   const [currentPage, setCurrentPage] = useState(1);
-  const [volunteerCurrentPage, setVolunteerCurrentPage] = useState(1);
-  const [approvalCurrentPage, setApprovalCurrentPage] = useState(1);
   const [activeMatchCurrentPage, setActiveMatchCurrentPage] = useState(1);
   const [matchSessionCurrentPage, setMatchSessionCurrentPage] = useState(1);
   const [itemsPerPage] = useState(10);
-  const [volunteersPerPage] = useState(3);
-  const [approvalsPerPage] = useState(2);
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [personalFilter, setPersonalFilter] = useState("all");
@@ -150,21 +144,6 @@ function LegacyAdminTabs({ activeTab, data }) {
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
   const currentUsers = filteredAndSortedUsers.slice(indexOfFirstItem, indexOfLastItem);
   const totalPages = Math.ceil(filteredAndSortedUsers.length / itemsPerPage);
-  const filteredVolunteers = useMemo(() => {
-    return volunteers.filter(v => v.approved === "pending")
-      .sort((a, b) => (a.createdAt?.toDate() || 0) - (b.createdAt?.toDate() || 0));
-  }, [volunteers]);
-  const indexOfLastVolunteer = volunteerCurrentPage * volunteersPerPage;
-  const indexOfFirstVolunteer = indexOfLastVolunteer - volunteersPerPage;
-  const currentVolunteers = filteredVolunteers.slice(indexOfFirstVolunteer, indexOfLastVolunteer);
-  const totalVolunteerPages = Math.ceil(filteredVolunteers.length / volunteersPerPage);
-  const filteredPendingRequests = useMemo(() => {
-    return [...pendingRequests].sort((a, b) => (a.createdAt?.toDate() || 0) - (b.createdAt?.toDate() || 0));
-  }, [pendingRequests]);
-  const indexOfLastApproval = approvalCurrentPage * approvalsPerPage;
-  const indexOfFirstApproval = indexOfLastApproval - approvalsPerPage;
-  const currentApprovals = filteredPendingRequests.slice(indexOfFirstApproval, indexOfLastApproval);
-  const totalApprovalPages = Math.ceil(filteredPendingRequests.length / approvalsPerPage);
   const filteredMatchSessions = useMemo(() => matchSessions, [matchSessions]);
   const indexOfLastMatchSession = matchSessionCurrentPage * itemsPerPage;
   const indexOfFirstMatchSession = indexOfLastMatchSession - itemsPerPage;
@@ -200,87 +179,11 @@ function LegacyAdminTabs({ activeTab, data }) {
   };
   const approveVolunteer = async (id) => {
     try {
-      await updateDoc(doc(db, "Users", "Info", "Volunteers", id), { approved: "true" });
-      await setDoc(doc(db, "Users", "Info"), { Volunteers: increment(1) }, { merge: true });
+      await approveVolunteerInDatabase(id);
       setAlertMessage({ message: "מתנדב אושר בהצלחה!", type: "success" });
     } catch (error) {
       console.error("Error approving volunteer:", error);
       setAlertMessage({ message: "שגיאה באישור המתנדב", type: "error" });
-    }
-  };
-  const declineVolunteer = async (id) => {
-    try {
-      await updateDoc(doc(db, "Users", "Info", "Volunteers", id), { approved: "declined" });
-      setAlertMessage({ message: "מתנדב נדחה בהצלחה.", type: "info" });
-    } catch (error) {
-      console.error("Error declining volunteer:", error);
-      setAlertMessage({ message: "שגיאה בדחיית המתנדב", type: "error" });
-    }
-  };
-  const approveRequest = async (requestId, requestData) => {
-    try {
-      const batch = writeBatch(db);
-      const matchId = generateRandomId();
-      batch.set(doc(db, "Matches", matchId), {
-        volunteerId: requestData.volunteerId,
-        requesterId: requestData.requesterId,
-        requestId,
-        status: "active",
-        startDate: new Date(),
-        endDate: null,
-        totalSessions: 0,
-        notes: ""
-      });
-      batch.update(doc(db, "Requests", requestId), {
-        status: "matched",
-        matchId,
-        matchedAt: new Date()
-      });
-      batch.update(
-        doc(db, "Users", "Info", "Volunteers", requestData.volunteerId),
-        { activeMatchIds: arrayUnion(matchId) }
-      );
-      batch.update(
-        doc(db, "Users", "Info", "Requesters", requestData.requesterId),
-        { activeMatchId: matchId }
-      );
-      await batch.commit();
-      const requester = requesters.find(r => r.id === requestData.requesterId);
-      const volunteer = volunteers.find(v => v.id === requestData.volunteerId);
-      await createNotification(requester.id, `נוצרה עבורך התאמה חדשה עם ${volunteer?.fullName || "מתנדב/ת"}!`, "/requester-dashboard");
-      await createNotification(volunteer.id, `נוצרה עבורך התאמה חדשה עם ${requester?.fullName || "פונה"}!`, "/volunteer-dashboard");
-      if (requester && volunteer) {
-        sendMatchConfirmationEmail(requester.fullName, volunteer.fullName, requester.email);
-        sendMatchConfirmationEmail(volunteer.fullName, requester.fullName, volunteer.email);
-      }
-      setAlertMessage({ message: "הבקשה אושרה והתאמה נוצרה בהצלחה!", type: "success" });
-    } catch (err) {
-      console.error("Error approving request:", err);
-      setAlertMessage({ message: "שגיאה באישור הבקשה", type: "error" });
-    }
-  };
-  const declineRequest = async (requestId) => {
-    try {
-      const requestRef = doc(db, "Requests", requestId);
-      const { volunteerId, requesterId } = (await getDoc(requestRef)).data();
-      await updateDoc(requestRef, {
-        status: "waiting_for_first_approval",
-        declinedVolunteers: arrayUnion(volunteerId),
-        declinedAt: new Date(),
-        volunteerId: null,
-        matchId: null,
-        matchedAt: null
-      });
-      const requester = requesters.find(r => r.id === requesterId);
-      const volunteer = volunteers.find(v => v.id === volunteerId);
-      if (requester && volunteer) {
-        sendMatchDeclineEmail(requester.fullName, volunteer.fullName, requester.email);
-        sendMatchDeclineEmail(volunteer.fullName, requester.fullName, volunteer.email);
-      }
-      setAlertMessage({ message: "הבקשה נדחתה.", type: "info" });
-    } catch (err) {
-      console.error("Error declining request:", err);
-      setAlertMessage({ message: "שגיאה בדחיית הבקשה", type: "error" });
     }
   };
   const cancelMatch = async (match_id) => {
@@ -478,95 +381,7 @@ function LegacyAdminTabs({ activeTab, data }) {
       setAlertMessage({ message: "שגיאה בשליחת ההודעה", type: "error" });
     }
   };
-  return (<>{activeTab === "volunteers" && (
-    <Card>
-      <CardContent>
-        <h3 className="font-semibold mb-4 text-orange-700">מתנדבים ממתינים לאישור</h3>
-        {filteredVolunteers.length === 0 ? <p className="text-orange-600/80">אין מתנדבים בהמתנה.</p> : (
-          <div className="space-y-2">
-            {currentVolunteers.map(v => (
-              <div key={v.id} className="flex flex-col md:flex-row md:justify-between md:items-start bg-orange-50/50 p-3 rounded border border-orange-100">
-                <div className="flex-grow">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 w-full">
-                    <div>
-                      <h4 className="font-semibold text-orange-800 mb-2">פרטי מתנדב</h4>
-                      <p className="text-sm text-orange-600"><strong>שם:</strong> {v.fullName}</p>
-                      <p className="text-sm text-orange-600"><strong>אימייל:</strong> {v.email}</p>
-                      <p className="text-sm text-orange-600"><strong>מקצוע:</strong> {v.profession}</p>
-                      {v.age && <p className="text-sm text-orange-600"><strong>גיל:</strong> {v.age}</p>}
-                      {v.gender && <p className="text-sm text-orange-600"><strong>מגדר:</strong> {v.gender}</p>}
-                      {v.location && <p className="text-sm text-orange-600"><strong>מיקום:</strong> {v.location}</p>}
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-orange-800 mb-2">פרטים נוספים</h4>
-                      {v.experience && <p className="text-sm text-orange-600"><strong>ניסיון:</strong> {v.experience}</p>}
-                      {v.maritalStatus && <p className="text-sm text-orange-600"><strong>מצב משפחתי:</strong> {v.maritalStatus}</p>}
-                      {v.motivation && <p className="text-sm text-orange-600"><strong>מוטיבציה:</strong> {v.motivation}</p>}
-                      {v.strengths && <p className="text-sm text-orange-600"><strong>חוזקות:</strong> {v.strengths}</p>}
-                      {v.availableDays?.length > 0 && <p className="text-sm text-orange-600"><strong>ימים פנויים:</strong> {v.availableDays.join(", ")}</p>}
-                      {v.availableHours?.length > 0 && <p className="text-sm text-orange-600"><strong>שעות פנויות:</strong> {v.availableHours.join(", ")}</p>}
-                      <AdminCustomDetails user={v} config={volunteerFormConfig} title={"מידע מותאם אישית:"} />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-row md:flex-col gap-2 mt-4 md:mt-0 md:ml-4 flex-shrink-0">
-                  <Button variant="outline" onClick={() => approveVolunteer(v.id)}>אשר מתנדב</Button>
-                  <Button variant="outline" onClick={() => declineVolunteer(v.id)}>דחה מתנדב</Button>
-                </div>
-              </div>
-            ))}
-            <div className="flex justify-between items-center mt-4">
-              <Button onClick={() => setVolunteerCurrentPage(p => Math.max(1, p - 1))} disabled={volunteerCurrentPage === 1} variant="outline">הקודם</Button>
-              <span className="text-orange-700">עמוד {volunteerCurrentPage} מתוך {totalVolunteerPages}</span>
-              <Button onClick={() => setVolunteerCurrentPage(p => Math.min(totalVolunteerPages, p + 1))} disabled={volunteerCurrentPage === totalVolunteerPages} variant="outline">הבא</Button>
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  )}{activeTab === "approvals" && (
-    <Card>
-      <CardContent>
-        <h3 className="font-semibold mb-4 text-orange-700">התאמות ממתינות לאישור</h3>
-        {filteredPendingRequests.length === 0 ? <p className="text-orange-600/80">אין התאמות ממתינות.</p> : (
-          <div className="space-y-4">
-            {currentApprovals.map(request => (
-              <div key={request.id} className="flex flex-col md:flex-row md:justify-between md:items-start border rounded p-4 bg-orange-50/50">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 flex-grow">
-                  <div>
-                    <h4 className="font-semibold text-orange-800 mb-2">פרטי הפונה</h4>
-                    <p className="text-sm text-orange-600"><strong>שם:</strong> {getRequesterDisplayName(request.requesterInfo)}</p>
-                    <p className="text-sm text-orange-600"><strong>אימייל:</strong> {request.requesterInfo?.email}</p>
-                    <p className="text-sm text-orange-600"><strong>גיל:</strong> {request.requesterInfo?.age}</p>
-                    {request.requesterInfo?.gender && <p className="text-sm text-orange-600"><strong>מגדר:</strong> {request.requesterInfo.gender}</p>}
-                    <p className="text-sm text-orange-600"><strong>סיבת פנייה:</strong> {request.requesterInfo?.reason}</p>
-                    <AdminCustomDetails user={request.requesterInfo} config={requesterFormConfig} title={"מידע מותאם אישית (פונה):"} />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-orange-800 mb-2">פרטי המתנדב</h4>
-                    <p className="text-sm text-orange-600"><strong>שם:</strong> {request.volunteerInfo?.fullName}</p>
-                    <p className="text-sm text-orange-600"><strong>אימייל:</strong> {request.volunteerInfo?.email}</p>
-                    <p className="text-sm text-orange-600"><strong>מקצוע:</strong> {request.volunteerInfo?.profession}</p>
-                    <p className="text-sm text-orange-600"><strong>התאמות פעילות:</strong> {request.volunteerInfo?.activeMatchIds?.length || 0}</p>
-                    <AdminCustomDetails user={request.volunteerInfo} config={volunteerFormConfig} title={"מידע מותאם אישית (מתנדב):"} />
-                  </div>
-                </div>
-                <div className="flex flex-row md:flex-col gap-2 mt-4 md:mt-0 md:ml-4 flex-shrink-0">
-                  <Button variant="outline" onClick={() => approveRequest(request.id, request)}>אשר התאמה</Button>
-                  <Button variant="outline" onClick={() => declineRequest(request.id)}>דחה התאמה</Button>
-                </div>
-              </div>
-            ))}
-            <div className="flex justify-between items-center mt-4">
-              <Button onClick={() => setApprovalCurrentPage(p => Math.max(1, p - 1))} disabled={approvalCurrentPage === 1} variant="outline">הקודם</Button>
-              <span className="text-orange-700">עמוד {approvalCurrentPage} מתוך {totalApprovalPages}</span>
-              <Button onClick={() => setApprovalCurrentPage(p => Math.min(totalApprovalPages, p + 1))} disabled={approvalCurrentPage === totalApprovalPages} variant="outline">הבא</Button>
-            </div>
-          </div>
-        )}
-      </CardContent>
-    </Card>
-  )}{activeTab === "matches" && (
+  return (<>{activeTab === "matches" && (
     <Card>
       <CardContent>
         <h3 className="font-semibold mb-4 text-orange-700">פיקוח התאמות פעילות</h3>

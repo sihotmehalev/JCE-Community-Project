@@ -44,7 +44,8 @@ Vite and Playwright run on the host; no local Java installation is needed.
    loads its styles from unpkg.com, so it needs internet access.
 
 Playwright runs the login, requester-registration, protected-route, profile,
-home-page, events-page, about-page, admin-matching, and navigation scenarios
+home-page, events-page, about-page, admin-matching, admin-approval, and
+navigation scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
@@ -102,6 +103,7 @@ npm test -- --run src/components/about
 npm run test:e2e -- e2e/about.spec.ts
 npm test -- --run src/components/admin/dashboard
 npm run test:e2e -- e2e/admin-dashboard.spec.ts
+npm run test:e2e -- e2e/admin-approvals.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -219,16 +221,25 @@ Saving disables repeat submissions, keeps selections on failure, and clears them
 only after success. The existing batch writes, notifications, emails, and
 human confirmation after AI selection are preserved.
 
-The remaining tabs deliberately stay in
+### Admin dashboard migration (stage 2): approvals
+
+Volunteer approvals and match approvals are now separate typed tabs with local
+pagination and action state. Their Firestore writes and notification/email side
+effects are in `adminApprovalApi.ts`; other legacy tabs continue to use its
+volunteer-approval operation for re-approval from the users table.
+
+The other workflows deliberately stay in
 [LegacyAdminTabs.jsx](./src/components/admin/dashboard/LegacyAdminTabs.jsx) for
 later stages; they use the same live data and keep their existing local state.
-Event management, analytics, and the AI modal have not been rewritten.
+User management/chat, match supervision, form customization, event management,
+analytics, and the AI modal have not been rewritten.
 
 Unit tests cover eligibility, filtering, render isolation, retrying a failed
-match, and subscription lifecycle/errors. E2E tests create isolated emulator
-profiles, verify new/reused requests and both sides of a match, and exercise tab
-navigation. EmailJS calls are intercepted, with dummy keys pinned by Playwright;
-the tests do not send real email.
+match, subscription lifecycle/errors, and both approval tabs. E2E tests create
+isolated emulator profiles, verify new/reused requests, approvals and declines,
+and both sides of a match, and exercise tab navigation. EmailJS calls are
+intercepted, with dummy keys pinned by Playwright; the tests do not send real
+email.
 
 ## Deployment
 

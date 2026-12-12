@@ -235,6 +235,24 @@ export async function seedWaitingRequest(requesterId: string): Promise<string> {
   });
 }
 
+export async function seedApprovalRequest(
+  requesterId: string,
+  volunteerId: string,
+  createdAt: Date,
+): Promise<string> {
+  return withAdminApp("e2e-admin-approval-request", async app => {
+    const request = getFirestore(app).collection("Requests").doc();
+    await request.set({
+      requesterId,
+      volunteerId,
+      status: "waiting_for_admin_approval",
+      personal: true,
+      createdAt: Timestamp.fromDate(createdAt),
+    });
+    return request.id;
+  });
+}
+
 export async function getManualMatchData(requesterId: string, volunteerId: string): Promise<{
   requester: Record<string, unknown> | undefined;
   volunteer: Record<string, unknown> | undefined;

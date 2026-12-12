@@ -2,6 +2,8 @@ import { useState } from "react";
 import DashboardNavigation from "../components/admin/dashboard/DashboardNavigation";
 import LegacyAdminTabs from "../components/admin/dashboard/LegacyAdminTabs";
 import ManualMatchingTab from "../components/admin/dashboard/ManualMatchingTab";
+import MatchApprovalsTab from "../components/admin/dashboard/MatchApprovalsTab";
+import VolunteerApprovalsTab from "../components/admin/dashboard/VolunteerApprovalsTab";
 import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
 import type { AdminTab } from "../components/admin/dashboard/types";
 import { Button } from "../components/ui/button";
@@ -26,6 +28,18 @@ export default function AdminDashboardPage() {
       {/* Keep filters and selections when visiting another tab, without lifting their state. */}
       <div hidden={activeTab !== "matching"}>
         <ManualMatchingTab requesters={data.requesters} volunteers={data.volunteers} requesterFormConfig={data.requesterFormConfig} volunteerFormConfig={data.volunteerFormConfig} />
+      </div>
+      <div hidden={activeTab !== "volunteers"}>
+        <VolunteerApprovalsTab volunteers={data.volunteers} formConfig={data.volunteerFormConfig} />
+      </div>
+      <div hidden={activeTab !== "approvals"}>
+        <MatchApprovalsTab
+          requests={data.pendingRequests}
+          requesters={data.requesters}
+          volunteers={data.volunteers}
+          requesterFormConfig={data.requesterFormConfig}
+          volunteerFormConfig={data.volunteerFormConfig}
+        />
       </div>
       <LegacyAdminTabs activeTab={activeTab} data={data} />
     </div>
