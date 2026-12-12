@@ -3,7 +3,7 @@ import { collection, query, onSnapshot, doc, updateDoc, arrayUnion, arrayRemove 
 import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '../config/firebaseConfig';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
-import { EventCard } from '../components/EventCard/EventCard';
+import EventCard from '../components/events/EventCard';
 import { Heart } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 
