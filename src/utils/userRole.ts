@@ -1,9 +1,6 @@
-import {
-  doc,
-  getDoc,
-  type DocumentReference,
-} from "firebase/firestore";
+import { doc, getDoc, type DocumentReference } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
+import { ROUTES_STORE } from "../consts/routes.const";
 
 export type UserRole =
   | "admin-first"
@@ -29,10 +26,10 @@ const ROLE_COLLECTIONS: ReadonlyArray<{
 ];
 
 export const DASHBOARD_PATHS: Readonly<Record<UserRole, string>> = {
-  "admin-first": "/admin-dashboard",
-  "admin-second": "/admin-dashboard",
-  volunteer: "/volunteer-dashboard",
-  requester: "/requester-dashboard",
+  "admin-first": ROUTES_STORE.ADMIN_DASHBOARD_ROUTE,
+  "admin-second": ROUTES_STORE.ADMIN_DASHBOARD_ROUTE,
+  volunteer: ROUTES_STORE.VOLUNTEER_DASHBOARD_ROUTE,
+  requester: ROUTES_STORE.REQUESTER_DASHBOARD_ROUTE,
 };
 
 export async function findUserRole(uid: string): Promise<UserRoleInfo | null> {

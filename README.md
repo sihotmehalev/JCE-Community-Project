@@ -43,8 +43,8 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login and requester-registration scenarios in Chromium,
-Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
+Playwright runs the login, requester-registration, and protected-route scenarios
+in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
 
@@ -62,6 +62,8 @@ npm test -- --run src/components/auth/login
 npm run test:e2e -- e2e/login.spec.ts
 npm test -- --run src/components/auth/requester-registration
 npm run test:e2e -- e2e/requester-registration.spec.ts
+npm test -- --run src/guards src/hooks src/context
+npm run test:e2e -- e2e/protected-routes.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -83,6 +85,20 @@ and preferred times use [OtherOptionSelect](./src/components/auth/requester-regi
 to show a detail input when "Other" is selected. Typing does not re-render the whole page. Its tests cover
 form validation, conditional/custom fields, account cleanup on write failure,
 and saving the profile, request, and requester counter to the emulators.
+
+[App.tsx](./src/App.tsx) only wraps the router, auth provider, and layout. The
+route table lives in [routes.tsx](./src/routes.tsx): `renderRoutes` turns nested
+`RouteConfig` objects into `<Route>` elements, and paths come from
+[`ROUTES_STORE`](./src/consts/routes.const.ts). [AuthProvider](./src/context/auth/AuthProvider.tsx)
+subscribes to Firebase Auth once and looks up the role once per sign-in; read it
+with [useAuth](./src/hooks/useAuth.ts). Protected pages sit under the pathless
+[AuthGuard](./src/guards/AuthGuard.tsx) layout route, which redirects signed-out
+users to login without adding a history entry and keeps one idle-logout timer
+running across protected pages. Each dashboard is also nested under a
+[RoleGuard](./src/guards/RoleGuard.tsx); `/profile` allows every role.
+[useIdleLogout](./src/hooks/useIdleLogout.ts) warns 10 seconds before signing
+out after 30 idle minutes. User activity only stores a timestamp, so it does not
+re-render the page. The E2E tests use Playwright's fake clock for the idle timeout.
 
 ## Deployment
 
