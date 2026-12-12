@@ -8,7 +8,7 @@ import ProfilePage from "./pages/ProfilePage";
 import RequesterRegistrationPage from "./pages/RequesterRegistrationPage";
 import LoginPage from "./components/auth/login/LoginPage";
 import RegisterVolunteerPage from "./components/auth/RegisterVolunteerPage";
-import AdminDashboard from "./components/dashboards/AdminDashboard";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
 import RequesterDashboard from "./components/dashboards/RequesterDashboard";
 import VolunteerDashboard from "./components/dashboards/VolunteerDashboard";
 //Guards
@@ -74,7 +74,7 @@ const DASHBOARD_ROUTES: RouteConfig[] = [
     children: [
       {
         path: ROUTES_STORE.ADMIN_DASHBOARD_ROUTE,
-        element: <AdminDashboard />,
+        element: <AdminDashboardPage />,
       },
     ],
   },

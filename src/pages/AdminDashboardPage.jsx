@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { db } from "../../config/firebaseConfig";
+import { db } from "../config/firebaseConfig";
 import {
   collection,
   getDocs,
@@ -20,23 +20,23 @@ import {
   limit
 } from "firebase/firestore";
 import emailjs from "emailjs-com";
-import { Card } from "../ui/card";
-import { CardContent } from "../ui/CardContent";
-import { Button } from "../ui/button";
-import { HoverCard } from "../ui/HoverCard";
-import AISuggestionModal from "../modals/AISuggestionModal";
-import { generateRandomId } from "../../utils/firebaseHelpers";
-import LoadingSpinner from "../ui/LoadingSpinner";
-import EventCreation from "../admin/event-management/AdminAddEvent";
-import { AdminEventList } from "../admin/event-management/AdminEventList";
-import CustomAlert from "../ui/CustomAlert";
-import { CancelMatchModal } from "../ui/CancelMatchModal";
-import { DeleteUserModal } from "../ui/DeleteUserModal";
-import ChatPanel from "../ui/ChatPanel";
-import CustomFieldEditor from "../admin/CustomFieldEditor";
-import { AdminAnalyticsTab } from "../analytics/AnalyticsTab";
-import AdminChatButton from '../ui/AdminChatButton';
-import { Dropdown } from '../ui/Dropdown'; // Import the new Dropdown component
+import { Card } from "../components/ui/card";
+import { CardContent } from "../components/ui/CardContent";
+import { Button } from "../components/ui/button";
+import { HoverCard } from "../components/ui/HoverCard";
+import AISuggestionModal from "../components/modals/AISuggestionModal";
+import { generateRandomId } from "../utils/firebaseHelpers";
+import LoadingSpinner from "../components/ui/LoadingSpinner";
+import EventCreation from "../components/admin/event-management/AdminAddEvent";
+import { AdminEventList } from "../components/admin/event-management/AdminEventList";
+import CustomAlert from "../components/ui/CustomAlert";
+import { CancelMatchModal } from "../components/ui/CancelMatchModal";
+import { DeleteUserModal } from "../components/ui/DeleteUserModal";
+import ChatPanel from "../components/ui/ChatPanel";
+import CustomFieldEditor from "../components/admin/CustomFieldEditor";
+import { AdminAnalyticsTab } from "../components/analytics/AnalyticsTab";
+import AdminChatButton from '../components/ui/AdminChatButton';
+import { Dropdown } from '../components/ui/Dropdown'; // Import the new Dropdown component
 
 const createNotification = async (userId, message, link) => {
   if (!userId) return;
@@ -102,7 +102,7 @@ const getRequesterDisplayName = (requester) => {
   return fullName;
 };
 
-export default function AdminDashboard() {
+export default function AdminDashboardPage() {
   const [selectedRequester, setSelectedRequester] = useState(null);
   const [selectedVolunteer, setSelectedVolunteer] = useState(null);
   
