@@ -1,6 +1,6 @@
 // LifeAdvice.jsx
 import React, { useState, useEffect, useRef } from 'react';
-import { Button } from '../ui/button';
+import { Button } from '../ui/Button';
 import { getAILifeAdvice } from "../../utils/aiService";
 import { lifeAdviceTopics, getQuestionById } from '../../utils/LifeAdviceTopics';
 import LoadingSpinner from '../ui/LoadingSpinner';

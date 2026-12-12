@@ -1,7 +1,7 @@
 // AISuggestionsModal.jsx - Fixed import
 import React, { useState, useEffect, useCallback } from 'react';
 import { Modal } from "./Modal";
-import { Button } from '../ui/button';
+import { Button } from '../ui/Button';
 import { generateAIPrompt } from "../../utils/firebaseHelpers";
 // Fix: Import as named exports, not default
 import { 

@@ -92,6 +92,7 @@ test("matching filters and selections survive tab changes while other admin tabs
   await expect(page.getByText("יש למלא את כל השדות הנדרשים בצורה תקינה")).toBeVisible();
   await page.getByRole("button", { name: "הבנתי" }).click();
   const eventName = `E2E event ${randomUUID().slice(0, 8)}`;
+  let createdEventId: string | undefined;
   try {
     await page.getByLabel(/שם האירוע/).fill(eventName);
     await page.getByLabel("מיקום *").fill("ירושלים");
@@ -110,6 +111,9 @@ test("matching filters and selections survive tab changes while other admin tabs
       status: "scheduled",
     });
     if (!createdEvent) throw new Error("Created event was not found in Firestore");
+    createdEventId = createdEvent.id;
+    const originalScheduledAt = createdEvent.scheduledAt;
+    expect(originalScheduledAt).toBeDefined();
     const notifications = await getAdminEventNotifications(createdEvent.id);
     expect(notifications).toEqual(expect.arrayContaining([
       expect.objectContaining({
@@ -125,10 +129,38 @@ test("matching filters and selections survive tab changes while other admin tabs
         read: false,
       }),
     ]));
+
+    await dashboard.openTab("ניהול אירועים", "רשימת אירועים");
+    const eventRow = page.getByRole("row").filter({ hasText: eventName });
+    await expect(eventRow).toBeVisible();
+    await page.getByPlaceholder("חיפוש אירועים...").fill(eventName);
+    await eventRow.getByRole("button", { name: `ערוך את ${eventName}` }).click();
+    await page.getByLabel("תיאור *").fill("תיאור אירוע שעודכן");
+    await page.getByLabel("סטטוס", { exact: true }).selectOption("cancelled");
+    await page.getByRole("button", { name: "שמור שינויים" }).click();
+    await expect(page.getByText("האירוע עודכן בהצלחה!", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "הבנתי" }).click();
+
+    await expect.poll(async () => {
+      const updatedEvent = await getAdminEventByName(eventName);
+      return {
+        status: updatedEvent?.status,
+        scheduledAt: updatedEvent?.scheduledAt,
+      };
+    }).toEqual({ status: "cancelled", scheduledAt: originalScheduledAt });
+    await expect.poll(async () => {
+      const currentNotifications = await getAdminEventNotifications(createdEvent.id);
+      return currentNotifications.some(notification =>
+        notification.message === `האירוע '${eventName}' בוטל.`);
+    }).toBe(true);
+
+    await page.getByRole("button", { name: `מחק את ${eventName}` }).click();
+    await expect(page.getByText("האירוע נמחק בהצלחה", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "הבנתי" }).click();
+    await expect.poll(() => getAdminEventByName(eventName)).toBeUndefined();
   } finally {
-    await deleteTestAdminEvent(eventName);
+    await deleteTestAdminEvent(eventName, createdEventId);
   }
-  await dashboard.openTab("ניהול אירועים", "רשימת אירועים");
   await expect(page.getByRole("heading", { name: "רשימת אירועים", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "סטטיסטיקה", exact: true }).click();
   await expect(page.getByRole("heading", { name: "סטטיסטיקה", exact: true })).toBeVisible();

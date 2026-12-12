@@ -1,6 +1,6 @@
 import { Card } from "../../ui/card";
 import { CardContent } from "../../ui/CardContent";
-import { Button } from "../../ui/button";
+import { Button } from "../../ui/Button";
 
 interface SessionSummaryModalProps {
   summary: string | null;

@@ -17,7 +17,7 @@ import {
   orderBy,
   serverTimestamp
 } from "firebase/firestore";
-import { Button } from "../ui/button";
+import { Button } from "../ui/Button";
 import EmergencyButton from "../EmergencyButton/EmergencyButton";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import { Card } from "../ui/card";

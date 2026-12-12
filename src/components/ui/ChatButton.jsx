@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Button } from './button';
+import { Button } from './Button';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { db } from '../../config/firebaseConfig';
 

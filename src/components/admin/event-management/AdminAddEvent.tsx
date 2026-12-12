@@ -1,4 +1,4 @@
-import { Button } from "../../../components/ui/button";
+import { Button } from "../../ui/Button";
 import { Card } from "../../../components/ui/card";
 import { CardContent } from "../../../components/ui/CardContent";
 import CustomAlert from "../../ui/CustomAlert";

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { Button } from "../ui/button";
+import { Button } from "../ui/Button";
 import type { AdminCustomField } from "./dashboard/types";
 
 interface CustomFieldDraft extends AdminCustomField {

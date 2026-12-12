@@ -19,7 +19,7 @@ import {
   arrayUnion,
   getDocs
 } from "firebase/firestore";
-import { Button } from "../ui/button";
+import { Button } from "../ui/Button";
 import { Card } from "../ui/card";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import ChatPanel from "../ui/ChatPanel";

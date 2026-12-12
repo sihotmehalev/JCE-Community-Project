@@ -266,8 +266,8 @@ owns custom-field editing, deletion, and save feedback, with Firestore writes in
 The custom-field editor is now typed in
 [CustomFieldEditor.tsx](./src/components/admin/CustomFieldEditor.tsx).
 `LegacyAdminTabs` has been removed; event creation, event listing, and analytics
-are rendered directly by the dashboard. Event listing and analytics remain later
-migration targets.
+are rendered directly by the dashboard. Analytics remains a later migration
+target.
 The existing dashboard E2E test covers navigation to the form, event, and
 analytics tabs. The AI modal remains a later migration target.
 
@@ -282,10 +282,27 @@ now owns the typed event-creation form, with validation and UI state in
 [adminEventApi.ts](./src/components/admin/event-management/adminEventApi.ts)
 creates the event and its notifications; the emulator E2E test verifies both
 the stored event and notification links, then removes its test data.
-Event listing and analytics remain later migration targets.
+Analytics remains a later migration target.
 
 Run `npm test -- --run src/components/admin/event-management/AdminAddEvent.test.tsx`
 for the event-creation component tests.
+
+### Admin dashboard migration (stage 7): event listing
+
+[AdminEventList.tsx](./src/components/admin/event-management/AdminEventList.tsx)
+now owns the typed event table and its search, filter, sort, edit, and delete
+controls. [useAdminEventList.ts](./src/components/admin/event-management/useAdminEventList.ts)
+owns list and edit state, while
+[adminEventListApi.ts](./src/components/admin/event-management/adminEventListApi.ts)
+handles Firestore subscriptions and mutations. Event notifications are shared
+with event creation through
+[adminEventNotifications.ts](./src/components/admin/event-management/adminEventNotifications.ts).
+Unit and emulator E2E tests cover list utilities, event updates, timestamp
+preservation, notifications, and deletion. Analytics remains the next migration
+target.
+
+Run `npm test -- --run src/components/admin/event-management src/components/admin/dashboard`
+for the event-management and dashboard unit tests.
 
 ## Deployment
 

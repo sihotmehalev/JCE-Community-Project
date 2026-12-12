@@ -202,14 +202,22 @@ export async function getProfileDoc(
 
 export async function getAdminEventByName(
   name: string,
-): Promise<(Record<string, unknown> & { id: string }) | undefined> {
+): Promise<(Record<string, unknown> & { id: string; scheduledAt?: string }) | undefined> {
   return withAdminApp("e2e-admin-event-read", async app => {
     const snapshot = await getFirestore(app)
       .collection("Events")
       .where("name", "==", name)
       .get();
     const event = snapshot.docs[0];
-    return event ? { id: event.id, ...event.data() } : undefined;
+    if (!event) return undefined;
+    const data = event.data();
+    return {
+      id: event.id,
+      ...data,
+      scheduledAt: data.scheduled_time instanceof Timestamp
+        ? data.scheduled_time.toDate().toISOString()
+        : undefined,
+    };
   });
 }
 
@@ -225,17 +233,17 @@ export async function getAdminEventNotifications(
   });
 }
 
-export async function deleteTestAdminEvent(name: string): Promise<void> {
+export async function deleteTestAdminEvent(name: string, knownEventId?: string): Promise<void> {
   await withAdminApp("e2e-admin-event-cleanup", async app => {
     const db = getFirestore(app);
     const events = await db.collection("Events").where("name", "==", name).get();
-    if (events.empty) return;
-    const notificationSnapshots = await Promise.all(events.docs.map(event =>
-      db.collection("notifications")
-        .where("link", "==", `/events?eventId=${event.id}`)
-        .get()));
+    const eventIds = new Set(events.docs.map(event => event.id));
+    if (knownEventId) eventIds.add(knownEventId);
+    if (eventIds.size === 0) return;
+    const notificationSnapshots = await Promise.all([...eventIds].map(eventId =>
+      db.collection("notifications").where("link", "==", `/events?eventId=${eventId}`).get()));
     const batch = db.batch();
-    events.docs.forEach(event => batch.delete(event.ref));
+    eventIds.forEach(eventId => batch.delete(db.doc(`Events/${eventId}`)));
     notificationSnapshots.forEach(snapshot =>
       snapshot.docs.forEach(notification => batch.delete(notification.ref)));
     await batch.commit();

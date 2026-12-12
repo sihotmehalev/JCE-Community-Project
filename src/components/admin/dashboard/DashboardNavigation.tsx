@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Button } from "../../ui/button";
+import { Button } from "../../ui/Button";
 import { Dropdown } from "../../ui/Dropdown";
 import type { AdminDashboardData, AdminTab } from "./types";
 

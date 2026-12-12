@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { Button } from "./button";
+import { Button } from "./Button";
 
 export default function ChatPanel({ isOpen, onClose, messages, newMsg, setNewMsg, onSend, chatPartnerName, currentUserId }) {
   const bottomRef = useRef(null);

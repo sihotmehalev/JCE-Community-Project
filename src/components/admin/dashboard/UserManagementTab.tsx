@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { Card } from "../../ui/card";
 import { CardContent } from "../../ui/CardContent";
-import { Button } from "../../ui/button";
+import { Button } from "../../ui/Button";
 import { DeleteUserModal } from "../../ui/DeleteUserModal";
 import ChatPanel from "../../ui/ChatPanel";
 import CustomAlert from "../../ui/CustomAlert";
