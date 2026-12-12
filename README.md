@@ -298,11 +298,24 @@ handles Firestore subscriptions and mutations. Event notifications are shared
 with event creation through
 [adminEventNotifications.ts](./src/components/admin/event-management/adminEventNotifications.ts).
 Unit and emulator E2E tests cover list utilities, event updates, timestamp
-preservation, notifications, and deletion. Analytics remains the next migration
-target.
+preservation, notifications, and deletion.
 
 Run `npm test -- --run src/components/admin/event-management src/components/admin/dashboard`
 for the event-management and dashboard unit tests.
+
+### Admin dashboard migration (stage 8): analytics
+
+The analytics tab is now typed and split between
+[UnifiedAnalyticsBarChart.tsx](./src/components/analytics/UnifiedAnalyticsBarChart.tsx),
+[useAnalyticsData.ts](./src/components/analytics/useAnalyticsData.ts), and
+[analyticsUtils.ts](./src/components/analytics/analyticsUtils.ts). Firestore
+collections load in parallel; aggregation, date formatting, and date parsing
+are tested separately. The chart preserves its existing data/time options and
+provides an explicit retry state when loading fails. The dashboard E2E test
+checks that analytics navigation and its initial controls are available.
+
+Run `npm test -- --run src/components/analytics` for analytics utility tests.
+The AI modal remains a later migration target.
 
 ## Deployment
 

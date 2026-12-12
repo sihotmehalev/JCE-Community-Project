@@ -164,6 +164,10 @@ test("matching filters and selections survive tab changes while other admin tabs
   await expect(page.getByRole("heading", { name: "רשימת אירועים", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "סטטיסטיקה", exact: true }).click();
   await expect(page.getByRole("heading", { name: "סטטיסטיקה", exact: true })).toBeVisible();
+  const analyticsRegion = page.getByRole("region", { name: "סטטיסטיקה" });
+  await expect(analyticsRegion.getByRole("button", { name: "ימים (שבוע אחרון)" })).toBeVisible();
+  await expect(analyticsRegion.getByRole("button", { name: "התאמות", exact: true }))
+    .toHaveAttribute("aria-pressed", "true");
   await dashboard.openTab("התאמות", /^התאמה כללית/);
 
   await expect(dashboard.requesters.getByRole("textbox")).toHaveValue(pair.requesterName);
