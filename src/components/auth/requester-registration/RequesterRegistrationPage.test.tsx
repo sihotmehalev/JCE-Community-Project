@@ -137,7 +137,7 @@ describe("form validation and rendering", () => {
   });
 
   test("switching who the request is for only updates the on-behalf fields", async () => {
-    const renderOtherSelect = vi.spyOn(otherOptionSelect, "OtherOptionSelect");
+    const renderOtherSelect = vi.spyOn(otherOptionSelect, "default");
     const { user } = renderPage();
     await screen.findByLabelText("תחום תמיכה נוסף");
     renderOtherSelect.mockClear();
