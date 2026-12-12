@@ -146,6 +146,63 @@ export async function hasPasswordResetEmail(email: string): Promise<boolean> {
     (code) => code.email === email && code.requestType === "PASSWORD_RESET",
   );
 }
+
+async function withAdminApp<T>(
+  name: string,
+  run: (app: App) => Promise<T>,
+): Promise<T> {
+  process.env.FIREBASE_AUTH_EMULATOR_HOST = AUTH_EMULATOR_HOST;
+  process.env.FIRESTORE_EMULATOR_HOST = FIRESTORE_EMULATOR_HOST;
+  const app = initializeApp({ projectId: PROJECT_ID }, `${name}-${randomUUID()}`);
+  try {
+    return await run(app);
+  } finally {
+    await deleteApp(app);
+  }
+}
+
+export interface SeededProfileUser {
+  uid: string;
+  email: string;
+  profilePath: string;
+}
+
+// Each call creates a new user, so parallel tests never edit the same profile.
+export async function seedProfileUser(
+  segments: readonly string[],
+  data: Record<string, unknown>,
+): Promise<SeededProfileUser> {
+  const uid = `e2e-profile-${randomUUID()}`;
+  const email = `${uid}@example.com`;
+  const profilePath = ["Users", "Info", ...segments, uid].join("/");
+
+  await withAdminApp("e2e-profile-seed", async (app) => {
+    await getAuth(app).createUser({ uid, email, password: TEST_PASSWORD });
+    await getFirestore(app)
+      .doc(profilePath)
+      .set({ email, ...data });
+  });
+  return { uid, email, profilePath };
+}
+
+export async function getProfileDoc(
+  profilePath: string,
+): Promise<Record<string, unknown> | undefined> {
+  return withAdminApp("e2e-profile-read", async (app) =>
+    (await getFirestore(app).doc(profilePath).get()).data(),
+  );
+}
+
+export async function updateProfileDoc(
+  profilePath: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  await withAdminApp("e2e-profile-update", async (app) => {
+    await getFirestore(app).doc(profilePath).update(data);
+  });
+}
 import { randomUUID } from "node:crypto";
-import { deleteApp, initializeApp } from "firebase-admin/app";
+import { deleteApp, initializeApp, type App } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { TEST_PASSWORD } from "./testUsers";

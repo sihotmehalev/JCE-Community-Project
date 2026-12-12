@@ -43,7 +43,7 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login, requester-registration, and protected-route scenarios
+Playwright runs the login, requester-registration, protected-route, and profile scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
@@ -64,6 +64,8 @@ npm test -- --run src/components/auth/requester-registration
 npm run test:e2e -- e2e/requester-registration.spec.ts
 npm test -- --run src/guards src/hooks src/context
 npm run test:e2e -- e2e/protected-routes.spec.ts
+npm test -- --run src/components/profile
+npm run test:e2e -- e2e/profile.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -99,6 +101,18 @@ running across protected pages. Each dashboard is also nested under a
 [useIdleLogout](./src/hooks/useIdleLogout.ts) warns 10 seconds before signing
 out after 30 idle minutes. User activity only stores a timestamp, so it does not
 re-render the page. The E2E tests use Playwright's fake clock for the idle timeout.
+
+The [profile page](./src/pages/ProfilePage.tsx) gets the role from `useAuth`.
+[useProfile](./src/components/profile/useProfile.ts) loads the profile and the
+admin form config in parallel, and owns edit mode, saving, and messages.
+[profileFields.ts](./src/components/profile/profileFields.ts) defines each
+field and which section it belongs to; admin custom fields and other stored keys
+appear under "מידע נוסף", while system and consent fields stay hidden. Edit
+inputs are uncontrolled, so typing causes no React renders. On save the hook
+reads the form, validates the phone number, and writes only the fields that
+changed, so it never overwrites newer values such as admin updates. Stored
+"Other" answers stay selected while editing. Its E2E tests seed their own
+requester or volunteer, so the three browsers can edit profiles in parallel.
 
 ## Deployment
 

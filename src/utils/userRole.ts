@@ -14,15 +14,20 @@ export interface UserRoleInfo {
   data: { approved?: unknown };
 }
 
+// Path segments under Users/Info, before the uid.
+const ROLE_SEGMENTS: Readonly<Record<UserRole, readonly string[]>> = {
+  "admin-first": ["Admins", "Level", "FirstLevel"],
+  "admin-second": ["Admins", "Level", "SecondLevel"],
+  volunteer: ["Volunteers"],
+  requester: ["Requesters"],
+};
+
 // Order defines precedence when a user exists in more than one collection.
-const ROLE_COLLECTIONS: ReadonlyArray<{
-  role: UserRole;
-  segments: readonly string[];
-}> = [
-  { role: "admin-first", segments: ["Admins", "Level", "FirstLevel"] },
-  { role: "admin-second", segments: ["Admins", "Level", "SecondLevel"] },
-  { role: "volunteer", segments: ["Volunteers"] },
-  { role: "requester", segments: ["Requesters"] },
+const ROLE_PRECEDENCE: readonly UserRole[] = [
+  "admin-first",
+  "admin-second",
+  "volunteer",
+  "requester",
 ];
 
 export const DASHBOARD_PATHS: Readonly<Record<UserRole, string>> = {
@@ -32,10 +37,14 @@ export const DASHBOARD_PATHS: Readonly<Record<UserRole, string>> = {
   requester: ROUTES_STORE.REQUESTER_DASHBOARD_ROUTE,
 };
 
+export function getProfileRef(role: UserRole, uid: string): DocumentReference {
+  return doc(db, "Users", "Info", ...ROLE_SEGMENTS[role], uid);
+}
+
 export async function findUserRole(uid: string): Promise<UserRoleInfo | null> {
   const lookups = await Promise.all(
-    ROLE_COLLECTIONS.map(async ({ role, segments }) => {
-      const ref = doc(db, "Users", "Info", ...segments, uid);
+    ROLE_PRECEDENCE.map(async (role) => {
+      const ref = getProfileRef(role, uid);
       return { role, ref, snapshot: await getDoc(ref) };
     }),
   );
