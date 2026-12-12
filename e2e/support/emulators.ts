@@ -193,6 +193,21 @@ export async function getProfileDoc(
   );
 }
 
+// Fixed ids make seeding idempotent, so every spec sees the same events.
+export async function seedEvents(): Promise<void> {
+  await withAdminApp("e2e-events-seed", async (app) => {
+    const db = getFirestore(app);
+    const batch = db.batch();
+    for (const { id, scheduledAt, ...data } of ALL_TEST_EVENTS) {
+      batch.set(db.doc(`Events/${id}`), {
+        ...data,
+        scheduled_time: Timestamp.fromDate(new Date(scheduledAt)),
+      });
+    }
+    await batch.commit();
+  });
+}
+
 export async function updateProfileDoc(
   profilePath: string,
   data: Record<string, unknown>,
@@ -204,5 +219,6 @@ export async function updateProfileDoc(
 import { randomUUID } from "node:crypto";
 import { deleteApp, initializeApp, type App } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { ALL_TEST_EVENTS } from "./testEvents";
 import { TEST_PASSWORD } from "./testUsers";

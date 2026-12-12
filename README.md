@@ -43,7 +43,7 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login, requester-registration, protected-route, and profile scenarios
+Playwright runs the login, requester-registration, protected-route, profile, and home-page scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
@@ -66,6 +66,8 @@ npm test -- --run src/guards src/hooks src/context
 npm run test:e2e -- e2e/protected-routes.spec.ts
 npm test -- --run src/components/profile
 npm run test:e2e -- e2e/profile.spec.ts
+npm test -- --run src/components/home src/components/events src/hooks/useNavigationAlert.test.ts
+npm run test:e2e -- e2e/home.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -113,6 +115,26 @@ reads the form, validates the phone number, and writes only the fields that
 changed, so it never overwrites newer values such as admin updates. Stored
 "Other" answers stay selected while editing. Its E2E tests seed their own
 requester or volunteer, so the three browsers can edit profiles in parallel.
+
+The [home page](./src/pages/HomePage.tsx) has no state of its own. Its sections
+live in [`src/components/home`](./src/components/home), with their text in
+[homeContent.ts](./src/components/home/homeContent.ts), and its buttons are real
+links ([ButtonLink](./src/components/ui/ButtonLink.tsx)). [MotionProvider](./src/components/ui/MotionProvider.tsx)
+loads the animation code lazily and respects the OS "reduce motion" setting.
+A page can show a one-off message on arrival with
+`navigate(path, { state: { message, type } })`; [NavigationAlert](./src/components/ui/NavigationAlert.tsx)
+reads it through [useNavigationAlert](./src/hooks/useNavigationAlert.ts), and
+dismissing it removes the state from the history entry, so it does not come back
+on refresh or Back. Only the alert re-renders when it closes.
+
+The [event slider](./src/components/events/EventSlider.tsx) (home page and
+requester/volunteer dashboards) and the [events page](./src/pages/EventsPage.jsx)
+share [EventCard](./src/components/events/EventCard.tsx). Dates, statuses, and
+fallback texts are in Hebrew ([eventFormat.ts](./src/components/events/eventFormat.ts)).
+The slider shows a spinner while loading; previous and next slides can be chosen
+by click or keyboard, and moving only re-renders the slides whose position changed.
+The E2E global setup seeds fixed events ([testEvents.ts](./e2e/support/testEvents.ts)),
+including a past event that must not appear in the slider.
 
 ## Deployment
 

@@ -1,0 +1,55 @@
+import { memo, type KeyboardEvent } from "react";
+import EventCard from "./EventCard";
+import { EVENT_FALLBACKS } from "./eventFormat";
+import { getSlideClassName, type SlidePosition } from "./slidePosition";
+import type { CommunityEvent } from "./types";
+
+interface EventSlideProps {
+  event: CommunityEvent;
+  index: number;
+  position: SlidePosition;
+  onSelect: (index: number) => void;
+}
+
+function EventSlide({ event, index, position, onSelect }: EventSlideProps) {
+  const className = getSlideClassName(position);
+
+  if (position === "current") {
+    return (
+      <div className={className}>
+        <EventCard event={event} />
+      </div>
+    );
+  }
+
+  if (position === "hidden") {
+    return (
+      <div className={className} aria-hidden="true" inert>
+        <EventCard event={event} />
+      </div>
+    );
+  }
+
+  const select = () => onSelect(index);
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    select();
+  };
+
+  return (
+    <div
+      className={className}
+      role="button"
+      tabIndex={0}
+      aria-label={`הצג את האירוע ${event.name || EVENT_FALLBACKS.name}`}
+      onClick={select}
+      onKeyDown={handleKeyDown}
+    >
+      <EventCard event={event} />
+    </div>
+  );
+}
+
+// Only the slides whose position changed re-render when the carousel moves.
+export default memo(EventSlide);
