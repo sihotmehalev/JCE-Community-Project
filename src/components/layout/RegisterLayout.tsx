@@ -1,13 +1,27 @@
-import React, { } from "react";
+import type { SubmitEventHandler, ReactNode } from "react";
 import { Card } from "../ui/card";
 import { CardContent } from "../ui/CardContent";
 
-export default function RegisterLayout({ title, children, onSubmit, loading }) {
+interface RegisterLayoutProps {
+  title: string;
+  children: ReactNode;
+  onSubmit: SubmitEventHandler<HTMLFormElement>;
+  loading: boolean;
+}
+
+export default function RegisterLayout({
+  title,
+  children,
+  onSubmit,
+  loading,
+}: RegisterLayoutProps) {
   return (
     <div className="flex items-center justify-center p-6">
       <Card className="w-[500px] bg-gradient-to-br from-white to-orange-50/80">
-        <CardContent className="px-8 py-6">
-          <h2 className="text-2xl font-bold text-center mb-8 text-orange-800">{title}</h2>
+        <CardContent>
+          <h2 className="text-2xl font-bold text-center mb-8 text-orange-800">
+            {title}
+          </h2>
           <form className="space-y-5" onSubmit={onSubmit}>
             {children}
             <div className="max-w-[400px] mx-auto pt-2">

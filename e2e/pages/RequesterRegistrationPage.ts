@@ -23,10 +23,12 @@ export class RequesterRegistrationPage {
 
   async goto(): Promise<void> {
     await this.page.goto("/register-requester");
+    await expect(this.page.getByRole("navigation")).toBeVisible();
     await expect(
       this.page.getByRole("heading", { name: "הרשמה כפונה" }),
     ).toBeVisible();
     await expect(this.submitButton).toBeEnabled();
+    await expect(this.page.getByRole("contentinfo")).toBeVisible();
   }
 
   async fillRequiredFields(email: string): Promise<void> {

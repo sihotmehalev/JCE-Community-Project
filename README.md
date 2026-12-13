@@ -452,8 +452,20 @@ Chromium, Firefox, and WebKit.
 Run `npm test -- --run src/components/EmergencyButton` for component tests and
 `npm run test:e2e -- e2e/emergency-button.spec.ts` for cross-browser coverage.
 
-Remaining JavaScript migration targets include the volunteer dashboard and
-other shared UI components.
+### Shared layout migration (stage 20)
+
+`Layout` and `RegisterLayout` now use TypeScript. Unit tests cover the
+dashboard-only event slider and registration form submission/loading states.
+The requester-registration E2E also verifies the shared navigation and footer
+in Chromium, Firefox, and WebKit.
+
+Run `npm test -- --run src/components/layout/Layout.test.tsx src/components/layout/RegisterLayout.test.tsx`
+for layout unit tests and `npm run test:e2e -- e2e/requester-registration.spec.ts`
+for cross-browser integration coverage.
+
+Remaining JavaScript migration targets include `VolunteerDashboard.jsx`,
+`RegisterVolunteerPage.jsx`, `Navbar.jsx`, and the JavaScript maintenance
+scripts under `scripts`.
 
 ## Deployment
 
