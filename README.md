@@ -463,9 +463,22 @@ Run `npm test -- --run src/components/layout/Layout.test.tsx src/components/layo
 for layout unit tests and `npm run test:e2e -- e2e/requester-registration.spec.ts`
 for cross-browser integration coverage.
 
+### Navigation migration (stage 21)
+
+`Navbar` now uses TypeScript for its authenticated user, role, notification,
+and subscription state. Dashboard routing uses the shared `DASHBOARD_PATHS`
+map. Unit coverage checks registration-menu navigation and outside-click
+dismissal, role lookup/logout, and notification subscription, read, and clear
+behavior. The E2E verifies the public registration menu in Chromium, Firefox,
+and WebKit.
+
+Run `npm test -- --run src/components/layout/Navbar.test.tsx src/components/layout/navbar`
+for unit tests and `npm run test:e2e -- e2e/navbar.spec.ts` for cross-browser
+coverage.
+
 Remaining JavaScript migration targets include `VolunteerDashboard.jsx`,
-`RegisterVolunteerPage.jsx`, `Navbar.jsx`, and the JavaScript maintenance
-scripts under `scripts`.
+`RegisterVolunteerPage.jsx`, and the JavaScript maintenance scripts under
+`scripts`.
 
 ## Deployment
 
