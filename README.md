@@ -490,6 +490,19 @@ for registration unit tests and
 `npm run test:e2e -- e2e/requester-registration.spec.ts e2e/volunteer-registration.spec.ts`
 for cross-browser integration coverage.
 
+### Volunteer dashboard migration (stage 23a): data foundation
+
+The dashboard's profile, request, match, session, and message contracts are
+typed in `volunteerDashboardTypes.ts`. Requester lookups, shared-form config,
+and notification writes are isolated in `volunteerDashboardApi.ts`; pure list,
+session-grouping, calendar-link, and display helpers live in
+`volunteerDashboardUtils.ts`. Overdue unfinished sessions now receive the
+intended completion styling. The JSX dashboard remains in place for the later
+hook and component migration stages.
+
+Run `npm test -- --run src/components/dashboards/volunteerDashboardApi.test.ts src/components/dashboards/volunteerDashboardUtils.test.ts`
+for the data-foundation unit tests.
+
 Remaining JavaScript migration targets include `VolunteerDashboard.jsx` and
 the JavaScript maintenance scripts under `scripts`.
 

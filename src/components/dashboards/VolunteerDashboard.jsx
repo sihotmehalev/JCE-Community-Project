@@ -4,6 +4,19 @@ import { User, Calendar, Clock, MessageCircle, Plus, X, Phone } from "lucide-rea
 import { auth, db } from "../../config/firebaseConfig";
 import { onAuthStateChanged } from "firebase/auth";
 import {
+  createNotification,
+  fetchRequester,
+  fetchRequesterAdminConfig,
+} from "./volunteerDashboardApi";
+import {
+  buildVolunteerGoogleCalendarLink,
+  formatVolunteerList,
+  formatVolunteerSessionTime,
+  getVolunteerSessionLocationIcon,
+  getVolunteerSessionStatusClass,
+  groupVolunteerSessions,
+} from "./volunteerDashboardUtils";
+import {
   collection,
   doc,
   setDoc,
@@ -28,41 +41,6 @@ import { generateRandomId } from "../../utils/firebaseHelpers";
 import { writeBatch } from "firebase/firestore";
 import ChatButton from "../ui/ChatButton";
 // Removed import SessionScheduler from "../modals/SessionScheduler"; 
-
-const fetchRequester = async (uid) => {
-  if (!uid) {
-    console.warn("fetchRequester called with invalid UID. Returning null.");
-    return null;
-  }
-  const docRef = doc(db, "Users", "Info", "Requesters", uid);
-  try {
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
-      return { id: uid, ...snap.data() };
-    } else {
-      return null;
-    }
-  } catch (error) {
-    console.error("[DEBUG] fetchRequester error:", error);
-    return null;
-  }
-};
-
-// Helper function to create notifications
-const createNotification = async (userId, message, link) => {
-  if (!userId) return;
-  try {
-    await addDoc(collection(db, "notifications"), {
-      userId,
-      message,
-      link,
-      createdAt: serverTimestamp(),
-      read: false,
-    });
-  } catch (error) {
-    console.error("Error creating notification:", error);
-  }
-};
 
 export default function VolunteerDashboard() {
   const [searchParams] = useSearchParams();
@@ -648,32 +626,21 @@ const Empty = ({ text }) => (<p className="bg-orange-100 border border-orange-10
 
 function RequestCard({ req, variant, onAction }) {
   const { requester } = req;
-  const formatList = (value) => {
-    if (!value) return "—";
-    if (Array.isArray(value)) {
-      return value.filter(v => v !== "אחר").join(", ");
-    }
-    return value;
-  };
-
   const [requesterAdminConfig, setRequesterAdminConfig] = useState(null);
 
   useEffect(() => {
-    const fetchRequesterConfig = async () => {
-      try {
-        const configDocRef = doc(db, "admin_form_configs", "requester_config");
-        const configSnap = await getDoc(configDocRef);
-        if (configSnap.exists()) {
-          setRequesterAdminConfig(configSnap.data());
-        } else {
-          setRequesterAdminConfig({ customFields: [] });
-        }
-      } catch (error) {
+    let active = true;
+    fetchRequesterAdminConfig()
+      .then((config) => {
+        if (active) setRequesterAdminConfig(config);
+      })
+      .catch((error) => {
         console.error("Error fetching requester admin config:", error);
-      }
-    }
-    fetchRequesterConfig(); // Call the fetch function
-  }, []); // Empty dependency array means this runs once on mount
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
 
     return (
@@ -698,7 +665,7 @@ function RequestCard({ req, variant, onAction }) {
             <h4 className="font-semibold text-orange-800 text-sm">תדירות</h4>
           </div>
           <p className="text-orange-700 text-sm">
-            {formatList(requester?.frequency)}
+            {formatVolunteerList(requester?.frequency)}
           </p>
         </div>
 
@@ -708,7 +675,7 @@ function RequestCard({ req, variant, onAction }) {
             <h4 className="font-semibold text-orange-800 text-sm">זמנים מועדפים</h4>
           </div>
           <p className="text-orange-700 text-sm">
-            {formatList(requester?.preferredTimes)}
+            {formatVolunteerList(requester?.preferredTimes)}
           </p>
         </div>
 
@@ -718,7 +685,7 @@ function RequestCard({ req, variant, onAction }) {
             <h4 className="font-semibold text-orange-800 text-sm">העדפת שיחה</h4>
           </div>
           <p className="text-orange-700 text-sm">
-            {formatList(requester?.chatPref)}
+            {formatVolunteerList(requester?.chatPref)}
           </p>
         </div>
       </div>
@@ -790,41 +757,25 @@ function MatchCard({ match, onOpenChat, onCloseChat, onScheduleSession, activeMa
     return unsub;
   }, [match.id]);
 
-  // Fetch requester admin config when requester data is available
   useEffect(() => {
-    const fetchRequesterConfig = async () => {
-      if (match?.requesterId) {
-        try {
-          const configDocRef = doc(db, "admin_form_configs", "requester_config");
-          const configSnap = await getDoc(configDocRef);
-          if (configSnap.exists()) {
-            const configData = configSnap.data();
-            // Ensure customFields is an array
-            setRequesterAdminConfig({
-              ...configData,
-              customFields: Array.isArray(configData.customFields) ? configData.customFields : []
-            });
-          } else {
-            console.warn("[MatchCard - VolunteerDashboard] Requester admin config document not found at admin_form_configs/requester_config.");
-            setRequesterAdminConfig({ customFields: [] });
-          }
-        } catch (error) {
-          console.error("[MatchCard - VolunteerDashboard] Error fetching requester admin config:", error);
-          setRequesterAdminConfig({ customFields: [] });
-        }
-      }
+    if (!match?.requesterId) return undefined;
+    let active = true;
+    fetchRequesterAdminConfig()
+      .then((config) => {
+        if (active) setRequesterAdminConfig(config);
+      })
+      .catch((error) => {
+        console.error("[MatchCard - VolunteerDashboard] Error fetching requester admin config:", error);
+        if (active) setRequesterAdminConfig({ customFields: [] });
+      });
+    return () => {
+      active = false;
     };
-    fetchRequesterConfig();
-  }, [match?.requesterId]); // Depend on requesterId
+  }, [match?.requesterId]);
 
   // Split sessions into categories: upcoming, past (needing completion), and completed
   const now = new Date();
-  const { upcomingSessions, pastSessions, completedSessions } = sessions.reduce((acc, session) => {
-    if (session.status === 'completed') acc.completedSessions.push(session);
-    else if (session.scheduledTime > now) acc.upcomingSessions.push(session);
-    else acc.pastSessions.push(session);
-    return acc;
-  }, { upcomingSessions: [], pastSessions: [], completedSessions: [] });
+  const { upcomingSessions, pastSessions, completedSessions } = groupVolunteerSessions(sessions, now);
 
   const pastSessionsNeedingCompletionCount = pastSessions.length;
 
@@ -985,72 +936,8 @@ function SessionModal({ title, sessions, onClose, showCompletionButton = false, 
   const [sessionToComplete, setSessionToComplete] = useState(null);
   const now = new Date();
 
-  // Helper function to format session times in Hebrew
-  const formatSessionTime = (date) => {
-    if (!date) return "—";
-    return new Date(date).toLocaleString('he-IL', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
-  // Helper to generate Google Calendar link
-  const generateGoogleCalendarLink = (session, partnerName) => {
-    const startTime = new Date(session.scheduledTime);
-    const endTime = new Date(startTime.getTime() + session.durationMinutes * 60 * 1000);
-
-    const formatDateTime = (date) => {
-      return date.toISOString().replace(/[-:]|\.\d{3}/g, '');
-    };
-
-    const title = encodeURIComponent(`מפגש תמיכה עם ${partnerName}`);
-    const dates = `${formatDateTime(startTime)}/${formatDateTime(endTime)}`;
-    const details = encodeURIComponent(session.notes || 'מפגש תמיכה שנקבע דרך המערכת');
-    let location = '';
-    if (session.location === 'video') location = encodeURIComponent('שיחת וידאו');
-    if (session.location === 'phone') location = encodeURIComponent('שיחת טלפון');
-    if (session.location === 'in_person') location = encodeURIComponent('פגישה פיזית');
-
-    return (
-      `https://www.google.com/calendar/render?action=TEMPLATE` +
-      `&text=${title}` +
-      `&dates=${dates}` +
-      `&details=${details}` +
-      `&location=${location}` +
-      `&sf=true` +
-      `&output=xml`
-    );
-  };
-
   const handleSessionCompletion = () => {
     setSessionToComplete(null);
-  };
-
-  const getSessionStatusColor = (session) => {
-    if (session.status === 'completed') {
-      return 'bg-green-50 border-green-100';
-    }
-    if (session.scheduledTime < now && !session.status === 'completed') {
-      return 'bg-orange-100 border-orange-200';
-    }
-    return 'bg-orange-50 border-orange-100';
-  };
-
-  const getLocationIcon = (location) => {
-    switch (location) {
-      case 'video':
-        return '🎥';
-      case 'phone':
-        return '📱';
-      case 'in_person':
-        return '🤝';
-      default:
-        return '📅';
-    }
   };
 
   return (
@@ -1075,10 +962,10 @@ function SessionModal({ title, sessions, onClose, showCompletionButton = false, 
             {sessions.map(session => (
               <div 
                 key={session.id} 
-                className={`p-3 rounded-md text-sm transition-colors ${getSessionStatusColor(session)}`}
+                className={`p-3 rounded-md text-sm transition-colors ${getVolunteerSessionStatusClass(session, now)}`}
               >
                 <div className="font-medium text-orange-800 flex items-center justify-between">
-                  <span>{formatSessionTime(session.scheduledTime)}</span>
+                  <span>{formatVolunteerSessionTime(session.scheduledTime)}</span>
                   {session.status === 'completed' && (
                     <span className="text-green-600 text-xs bg-green-100 px-2 py-1 rounded-full">
                       הושלם
@@ -1087,7 +974,7 @@ function SessionModal({ title, sessions, onClose, showCompletionButton = false, 
                 </div>
                 
                 <div className="text-orange-600 mt-1">
-                  {getLocationIcon(session.location)}{' '}
+                  {getVolunteerSessionLocationIcon(session.location)}{' '}
                   {session.location === 'video' ? 'שיחת וידאו' :
                    session.location === 'phone' ? 'שיחת טלפון' : 'פגישה פיזית'}
                   {' • '}{session.durationMinutes} דקות
@@ -1107,7 +994,7 @@ function SessionModal({ title, sessions, onClose, showCompletionButton = false, 
 
                 {!readOnly && session.scheduledTime > now && (
                   <a
-                    href={generateGoogleCalendarLink(session, partnerName)}
+                    href={buildVolunteerGoogleCalendarLink(session, partnerName)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="mt-3 inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-orange-100 hover:text-orange-900 h-9 px-4 py-2 border border-orange-200 bg-orange-50 text-orange-700"
