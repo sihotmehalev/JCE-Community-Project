@@ -392,6 +392,19 @@ Run `npm test -- --run src/components/ui/AdminChatButton.test.tsx` for component
 tests and `npm run test:e2e -- e2e/admin-users.spec.ts -g "admin filters users, re-approves, chats, and deletes a user"`
 for cross-browser integration coverage.
 
+### Shared UI migration (stage 15): confirmation modals
+
+[DeleteUserModal.tsx](./src/components/ui/DeleteUserModal.tsx) and
+[CancelMatchModal.tsx](./src/components/ui/CancelMatchModal.tsx) now have typed
+props and component tests for confirmation, loading/disabled states, overlay
+dismissal, user and match details, and date formatting. Existing admin E2E
+flows cover deleting a user and cancelling a match in Chromium, Firefox, and
+WebKit.
+
+Run `npm test -- --run src/components/ui/DeleteUserModal.test.tsx src/components/ui/CancelMatchModal.test.tsx`
+for component tests and the `admin-users` and `admin-match-supervision` specs
+for cross-browser integration coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
 other shared UI components.
 
