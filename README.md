@@ -381,6 +381,17 @@ Run `npm test -- --run src/components/ui/ChatPanel.test.tsx src/components/ui/Ch
 for component tests and `npm run test:e2e -- e2e/chat.spec.ts` for cross-browser
 chat coverage.
 
+### Shared UI migration (stage 14): AdminChatButton
+
+[AdminChatButton.tsx](./src/components/ui/AdminChatButton.tsx) now has typed
+props and tests for controlled and Firestore-backed unread counts, disabled
+interaction, and subscription cleanup. The admin-users E2E covers opening and
+replying to a user chat across Chromium, Firefox, and WebKit.
+
+Run `npm test -- --run src/components/ui/AdminChatButton.test.tsx` for component
+tests and `npm run test:e2e -- e2e/admin-users.spec.ts -g "admin filters users, re-approves, chats, and deletes a user"`
+for cross-browser integration coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
 other shared UI components.
 
