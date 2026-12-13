@@ -428,6 +428,17 @@ Run `npm test -- --run src/components/ui/Dropdown.test.tsx` for component tests
 and `npm run test:e2e -- e2e/admin-dashboard.spec.ts -g "matching filters and selections survive tab changes while other admin tabs remain accessible"`
 for cross-browser integration coverage.
 
+### Shared UI migration (stage 18): FlyingHearts
+
+[FlyingHearts.tsx](./src/components/ui/FlyingHearts.tsx) now has typed heart
+state and cleans up its interval and pending timeouts on unmount. Unit coverage
+checks the generated animation values and cleanup; a cross-browser home E2E
+checks that hearts appear without intercepting page interaction.
+
+Run `npm test -- --run src/components/ui/FlyingHearts.test.tsx` for component
+tests and `npm run test:e2e -- e2e/flying-hearts.spec.ts` for cross-browser
+integration coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
 other shared UI components.
 
