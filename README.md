@@ -417,6 +417,17 @@ Run `npm test -- --run src/components/ui/HoverCard.test.tsx` for component tests
 and `npm run test:e2e -- e2e/hover-card.spec.ts` for cross-browser integration
 coverage.
 
+### Shared UI migration (stage 17): Dropdown
+
+[Dropdown.tsx](./src/components/ui/Dropdown.tsx) now has typed trigger, tab,
+and child props, with tests for active styling, item selection, closing, and
+outside clicks. The admin-dashboard navigation E2E covers grouped dropdown
+navigation in Chromium, Firefox, and WebKit.
+
+Run `npm test -- --run src/components/ui/Dropdown.test.tsx` for component tests
+and `npm run test:e2e -- e2e/admin-dashboard.spec.ts -g "matching filters and selections survive tab changes while other admin tabs remain accessible"`
+for cross-browser integration coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
 other shared UI components.
 
