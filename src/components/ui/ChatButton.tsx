@@ -1,0 +1,73 @@
+import { useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "../../config/firebaseConfig";
+import { Button } from "./Button";
+import type { ButtonVariant } from "./buttonStyles";
+
+interface ChatButtonProps {
+  conversationId?: string;
+  onClick: MouseEventHandler<HTMLButtonElement>;
+  children: ReactNode;
+  currentUserId?: string;
+  otherUserId?: string;
+  variant?: ButtonVariant;
+  className?: string;
+}
+
+export default function ChatButton({
+  conversationId,
+  onClick,
+  children,
+  currentUserId,
+  otherUserId,
+  variant,
+  className = "",
+}: ChatButtonProps) {
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    if (!conversationId || !currentUserId || !otherUserId) {
+      setUnreadCount(0);
+      return;
+    }
+
+    const messagesRef = collection(
+      db,
+      "conversations",
+      conversationId,
+      "messages",
+    );
+    const unreadMessagesQuery = query(
+      messagesRef,
+      where("senderId", "==", otherUserId),
+      where("seenByOther", "==", false),
+    );
+
+    return onSnapshot(
+      unreadMessagesQuery,
+      snapshot => setUnreadCount(snapshot.size),
+      error => {
+        console.error(
+          `Error fetching unread count for convo ${conversationId}:`,
+          error,
+        );
+        setUnreadCount(0);
+      },
+    );
+  }, [conversationId, currentUserId, otherUserId]);
+
+  return (
+    <Button
+      onClick={onClick}
+      variant={variant}
+      className={`relative ${className}`}
+    >
+      {children}
+      {unreadCount > 0 && (
+        <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center min-w-[20px]">
+          {unreadCount > 99 ? "99+" : unreadCount}
+        </span>
+      )}
+    </Button>
+  );
+}

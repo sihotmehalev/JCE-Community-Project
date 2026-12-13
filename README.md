@@ -369,6 +369,18 @@ Run `npm test -- --run src/components/ui/CustomAlert.test.tsx` for component
 tests and `npm run test:e2e -- e2e/login.spec.ts` for cross-browser alert
 coverage.
 
+### Shared UI migration (stage 13): chat components
+
+[ChatPanel.tsx](./src/components/ui/ChatPanel.tsx) and
+[ChatButton.tsx](./src/components/ui/ChatButton.tsx) now have typed props and
+focused component tests. ChatButton's per-render and per-snapshot debug logs
+were removed. The emulator-backed chat E2E verifies unread-message display,
+opening the panel, and sending a reply in Chromium, Firefox, and WebKit.
+
+Run `npm test -- --run src/components/ui/ChatPanel.test.tsx src/components/ui/ChatButton.test.tsx`
+for component tests and `npm run test:e2e -- e2e/chat.spec.ts` for cross-browser
+chat coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
 other shared UI components.
 
