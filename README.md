@@ -358,8 +358,19 @@ Run `npm test -- --run src/components/dashboards` for dashboard unit tests and
 `npm run test:e2e -- home.spec.ts events.spec.ts` for requester and event E2E
 coverage.
 
+### Shared UI migration (stage 12): CustomAlert
+
+[CustomAlert.tsx](./src/components/ui/CustomAlert.tsx) now has typed alert
+variants and positions, with component tests for its message, styles, placement,
+and dismiss action. The existing login E2E tests verify alert display and
+dismissal across Chromium, Firefox, and WebKit.
+
+Run `npm test -- --run src/components/ui/CustomAlert.test.tsx` for component
+tests and `npm run test:e2e -- e2e/login.spec.ts` for cross-browser alert
+coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
-shared UI components.
+other shared UI components.
 
 ## Deployment
 

@@ -6,6 +6,7 @@ import { DeleteUserModal } from "../../ui/DeleteUserModal";
 import ChatPanel from "../../ui/ChatPanel";
 import CustomAlert from "../../ui/CustomAlert";
 import AdminChatButton from "../../ui/AdminChatButton";
+import type { CustomAlertType } from "../../ui/CustomAlert";
 import { HoverCard } from "../../ui/HoverCard";
 import { approveVolunteer } from "./adminApprovalApi";
 import { deleteAdminUser } from "./adminUserApi";
@@ -26,7 +27,10 @@ export default function UserManagementTab({
   volunteerFormConfig,
   isActive,
 }: UserManagementTabProps) {
-  const [alert, setAlert] = useState<{ message: string; type: string } | null>(null);
+  const [alert, setAlert] = useState<{
+    message: string;
+    type: CustomAlertType;
+  } | null>(null);
   const [selectedUserForDelete, setSelectedUserForDelete] = useState<AdminPerson | null>(null);
   const [deletingUser, setDeletingUser] = useState(false);
   const reportChatError = useCallback(

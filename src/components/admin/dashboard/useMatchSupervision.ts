@@ -13,6 +13,7 @@ import { formatAdminValue } from "./matchingFormat";
 import { cancelMatch } from "./matchSupervisionApi";
 import { usePagination } from "./usePagination";
 import type { AdminRecord } from "./types";
+import type { CustomAlertType } from "../../ui/CustomAlert";
 
 interface MatchSession extends Record<string, unknown> {
   id: string;
@@ -43,7 +44,10 @@ export function useMatchSupervision(matches: readonly AdminRecord[]) {
   const [selectedSummary, setSelectedSummary] = useState<string | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [canceling, setCanceling] = useState(false);
-  const [cancelAlert, setCancelAlert] = useState<{ message: string; type: string } | null>(null);
+  const [cancelAlert, setCancelAlert] = useState<{
+    message: string;
+    type: CustomAlertType;
+  } | null>(null);
   const cancelInProgress = useRef(false);
 
   const filteredMatches = useMemo(() => {
