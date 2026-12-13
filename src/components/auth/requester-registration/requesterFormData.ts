@@ -45,7 +45,10 @@ const toFieldOption = (
   return { value: String(optionValue), label: String(optionLabel) };
 };
 
-const parseAdminField = (value: unknown): AdminFieldDefinition | null => {
+const parseAdminField = (
+  value: unknown,
+  logContext: string,
+): AdminFieldDefinition | null => {
   if (
     !isRecord(value) ||
     typeof value.name !== "string" ||
@@ -54,13 +57,13 @@ const parseAdminField = (value: unknown): AdminFieldDefinition | null => {
     !value.label ||
     typeof value.type !== "string"
   ) {
-    console.warn("[RegisterRequesterPage] Invalid custom field object:", value);
+    console.warn(`[${logContext}] Invalid custom field object:`, value);
     return null;
   }
 
   if (!isAdminFieldType(value.type)) {
     console.warn(
-      `[RegisterRequesterPage] Unsupported field type "${value.type}" for field "${value.name}". Skipping.`,
+      `[${logContext}] Unsupported field type "${value.type}" for field "${value.name}". Skipping.`,
     );
     return null;
   }
@@ -70,7 +73,7 @@ const parseAdminField = (value: unknown): AdminFieldDefinition | null => {
         const parsed = toFieldOption(option);
         if (!parsed) {
           console.warn(
-            `[RegisterRequesterPage] Invalid option for custom field "${value.name}". Skipping option.`,
+            `[${logContext}] Invalid option for custom field "${value.name}". Skipping option.`,
           );
           return [];
         }
@@ -97,20 +100,25 @@ const parseAdminField = (value: unknown): AdminFieldDefinition | null => {
   };
 };
 
+export const parseAdminCustomFields = (
+  value: unknown,
+  logContext = "RegisterRequesterPage",
+): AdminFieldDefinition[] => {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((field) => {
+    const parsed = parseAdminField(field, logContext);
+    return parsed ? [parsed] : [];
+  });
+};
+
 export const parseRequesterFormConfig = (
   value: unknown,
 ): RequesterFormConfig => {
   const config = isRecord(value) ? value : {};
-  const customFields = Array.isArray(config.customFields)
-    ? config.customFields.flatMap((field) => {
-        const parsed = parseAdminField(field);
-        return parsed ? [parsed] : [];
-      })
-    : [];
 
   return {
     hideNoteField: config.hideNoteField === true,
-    customFields,
+    customFields: parseAdminCustomFields(config.customFields),
   };
 };
 

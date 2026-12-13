@@ -78,6 +78,30 @@ export async function seedRequesterFormConfig(): Promise<void> {
   }
 }
 
+export async function seedVolunteerFormConfig(): Promise<void> {
+  process.env.FIRESTORE_EMULATOR_HOST = FIRESTORE_EMULATOR_HOST;
+  const app = initializeApp(
+    { projectId: PROJECT_ID },
+    `e2e-volunteer-config-${randomUUID()}`,
+  );
+  try {
+    await getFirestore(app)
+      .doc("admin_form_configs/volunteer_config")
+      .set({
+        customFields: [
+          {
+            name: "supportArea",
+            label: "תחום תמיכה",
+            type: "text",
+            required: false,
+          },
+        ],
+      });
+  } finally {
+    await deleteApp(app);
+  }
+}
+
 export async function authUserExists(email: string): Promise<boolean> {
   return (await getAuthUserUid(email)) !== null;
 }
@@ -119,6 +143,31 @@ export async function getRequesterRegistrationData(uid: string): Promise<{
       profile: profile.data(),
       requests: requests.docs.map((snapshot) => snapshot.data()),
       requesterCount: counter.data()?.Requesters,
+    };
+  } finally {
+    await deleteApp(app);
+  }
+}
+
+export async function getVolunteerRegistrationData(uid: string): Promise<{
+  profile: Record<string, unknown> | undefined;
+  volunteerCount: number | undefined;
+}> {
+  process.env.FIRESTORE_EMULATOR_HOST = FIRESTORE_EMULATOR_HOST;
+  const app = initializeApp(
+    { projectId: PROJECT_ID },
+    `e2e-volunteer-read-${randomUUID()}`,
+  );
+  try {
+    const db = getFirestore(app);
+    const [profile, counter] = await Promise.all([
+      db.doc(`Users/Info/Volunteers/${uid}`).get(),
+      db.doc("Users/Info").get(),
+    ]);
+
+    return {
+      profile: profile.data(),
+      volunteerCount: counter.data()?.Volunteers,
     };
   } finally {
     await deleteApp(app);

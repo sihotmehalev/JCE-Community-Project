@@ -476,9 +476,22 @@ Run `npm test -- --run src/components/layout/Navbar.test.tsx src/components/layo
 for unit tests and `npm run test:e2e -- e2e/navbar.spec.ts` for cross-browser
 coverage.
 
-Remaining JavaScript migration targets include `VolunteerDashboard.jsx`,
-`RegisterVolunteerPage.jsx`, and the JavaScript maintenance scripts under
-`scripts`.
+### Volunteer registration migration (stage 22)
+
+`RegisterVolunteerPage` now uses TypeScript, with form/auth/Firestore logic in
+`useVolunteerRegistration` and the form split into focused field components.
+Volunteer and requester forms share admin custom-field normalization. Unit
+tests cover field parsing, validation, profile construction, and registration;
+the emulator-backed E2E verifies profile persistence and sign-out in all three
+browsers.
+
+Run `npm test -- --run src/components/auth/requester-registration src/components/auth/volunteer-registration`
+for registration unit tests and
+`npm run test:e2e -- e2e/requester-registration.spec.ts e2e/volunteer-registration.spec.ts`
+for cross-browser integration coverage.
+
+Remaining JavaScript migration targets include `VolunteerDashboard.jsx` and
+the JavaScript maintenance scripts under `scripts`.
 
 ## Deployment
 
