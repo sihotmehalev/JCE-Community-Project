@@ -50,7 +50,7 @@ export interface VolunteerDashboardRequest extends Record<string, unknown> {
   initiatedBy?: string | null;
   status?: string;
   declinedVolunteers?: string[];
-  requester?: VolunteerDashboardRequester | null;
+  requester: VolunteerDashboardRequester;
 }
 
 export interface VolunteerDashboardMatch extends Record<string, unknown> {
@@ -77,6 +77,16 @@ export interface VolunteerDashboardMessage {
   createdAt?: Timestamp;
   timestamp?: Timestamp;
   seenByOther?: boolean;
+}
+
+export interface VolunteerDashboardScheduleInput {
+  match: VolunteerDashboardMatch;
+  scheduledTime: string;
+  duration: number;
+  location: VolunteerSessionLocation;
+  notes: string;
+  onSuccess?: () => void;
+  onError?: (error: unknown) => void;
 }
 
 export interface VolunteerSessionGroups {

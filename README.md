@@ -503,6 +503,18 @@ hook and component migration stages.
 Run `npm test -- --run src/components/dashboards/volunteerDashboardApi.test.ts src/components/dashboards/volunteerDashboardUtils.test.ts`
 for the data-foundation unit tests.
 
+### Volunteer dashboard migration (stage 23b): dashboard state and auth
+
+[useVolunteerDashboard.ts](./src/components/dashboards/useVolunteerDashboard.ts)
+now owns the shared-auth state, volunteer profile and request/match listeners,
+availability and preference toggles, and request actions. It uses `useAuth`
+instead of creating another Firebase auth subscription; the existing route
+guards handle login redirection. Chat and session UI logic remains in the JSX
+component for later sub-stages.
+
+Run `npm test -- --run src/components/dashboards/useVolunteerDashboard.test.tsx`
+for hook coverage.
+
 Remaining JavaScript migration targets include `VolunteerDashboard.jsx` and
 the JavaScript maintenance scripts under `scripts`.
 

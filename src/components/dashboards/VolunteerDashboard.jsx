@@ -1,11 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { User, Calendar, Clock, MessageCircle, Plus, X, Phone } from "lucide-react";
-import { auth, db } from "../../config/firebaseConfig";
-import { onAuthStateChanged } from "firebase/auth";
+import { db } from "../../config/firebaseConfig";
 import {
   createNotification,
-  fetchRequester,
   fetchRequesterAdminConfig,
 } from "./volunteerDashboardApi";
 import {
@@ -19,298 +17,69 @@ import {
 import {
   collection,
   doc,
-  setDoc,
-  updateDoc,
   addDoc,
   getDoc,
+  getDocs,
+  updateDoc,
   onSnapshot,
   query,
   where,
   orderBy,
   serverTimestamp,
   increment,
-  arrayUnion,
-  getDocs
+  writeBatch,
 } from "firebase/firestore";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/card";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import ChatPanel from "../ui/ChatPanel";
 import CustomAlert from "../ui/CustomAlert";
-import { generateRandomId } from "../../utils/firebaseHelpers";
-import { writeBatch } from "firebase/firestore";
 import ChatButton from "../ui/ChatButton";
+import { generateRandomId } from "../../utils/firebaseHelpers";
+import { useVolunteerDashboard } from "./useVolunteerDashboard";
 // Removed import SessionScheduler from "../modals/SessionScheduler"; 
 
 export default function VolunteerDashboard() {
   const [searchParams] = useSearchParams();
-  const [authChecked, setAuthChecked] = useState(false);
-  const [user, setUser] = useState(null);
+  const {
+    authChecked,
+    user,
+    loading,
+    volProfile,
+    userData,
+    personal,
+    isAvailable,
+    direct,
+    pool,
+    matches,
+    adminApprovalRequests,
+    activeTab,
+    setActiveTab,
+    alertMessage,
+    setAlertMessage,
+    flipPersonal,
+    toggleAvailability,
+    handleRequestAction,
+  } = useVolunteerDashboard();
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      setAuthChecked(true);
-      if (!u) window.location.replace("/login");
-    });
-    return unsub;
-  }, []);
-
-  const [loading, setLoading] = useState(true);
-  const [volProfile, setVolProfile] = useState({});
-  const [personal, setPersonal] = useState(true);
-  const [isAvailable, setIsAvailable] = useState(true);
-  const [direct, setDirect] = useState([]);
-  const [pool, setPool] = useState([]);
-  const [matches, setMatches] = useState([]);
-  const [adminApprovalRequests, setAdminApprovalRequests] = useState([]);
   const [activeMatchId, setActiveMatchId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState("");
-  const [userData, setUserData] = useState(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState(null);
-  const [activeTab, setActiveTab] = useState("directRequests");
-  const [alertMessage, setAlertMessage] = useState(null);
-
-  const unsubDirect = useRef(null);
-  const unsubPool = useRef(null);
-  const unsubMatch = useRef(null);
-  const unsubAdminApproval = useRef(null);
   const unsubChat = useRef(null);
-
-  useEffect(() => {
-    if (personal) {
-      setActiveTab("directRequests");
-    } else {
-      setActiveTab("activeMatches");
-    }
-  }, [personal]);
-  /* listener refs */
-
-    // Admin Chat Panel
   const [showAdminChatPanel, setShowAdminChatPanel] = useState(false);
   const [adminMessages, setAdminMessages] = useState([]);
   const [adminNewMsg, setAdminNewMsg] = useState("");
 
-  /* -------- bootstrap volunteer profile -------- */
-  useEffect(() => {
-    if (!authChecked || !user) return;
-    const volRef = doc(db, "Users", "Info", "Volunteers", user.uid);
-    const unsubVol = onSnapshot(volRef, (snap) => {
-      const data = snap.data();
-      if(data){
-        setVolProfile(data);
-        setPersonal(data.personal ?? true);
-        setIsAvailable(data.isAvailable ?? true);
-        setUserData(data);
-      }
-      setLoading(false);
-    },
-    (err) => {
-      console.error("Volunteer doc error:", err);
-      setLoading(false);
-    });
-    return () => unsubVol();
-  }, [authChecked, user]);
+  const closeAdminChat = useCallback(() => {
+    setShowAdminChatPanel(false);
+    setAdminMessages([]);
+    setAdminNewMsg("");
+  }, []);
 
-  useEffect(() => {
-    const chatWithMatchId = searchParams.get("chatWith");
-    if (chatWithMatchId && matches.length > 0) {
-      const matchExists = matches.some(m => m.id === chatWithMatchId);
-      if (matchExists && activeMatchId !== chatWithMatchId) {
-        openChat(chatWithMatchId);
-      }
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, matches]);
-
-  useEffect(() => {
-    if (loading || !user) return;
-
-    unsubMatch.current?.();
-    unsubMatch.current = onSnapshot(query(collection(db, "Matches"), where("volunteerId", "==", user.uid), where("status", "==", "active")), async (snap) => {
-      const arr = await Promise.all(snap.docs.map(async (d) => {
-        const m = d.data();
-        const rq = await fetchRequester(m.requesterId);
-        return rq ? { id: d.id, ...m, requester: rq } : null;
-      }));
-      setMatches(arr.filter(Boolean));
-    });
-
-    // ---- personal-only sections ----
-    if (personal) {      // direct Requests
-      unsubDirect.current = onSnapshot(
-        query(
-          collection(db, "Requests"),
-          where("volunteerId", "==", user.uid),
-          where("status",      "==", "waiting_for_first_approval")
-        ),
-        async (snap) => {
-            const arr = [];
-          for (const d of snap.docs) {
-            const rqData = d.data();
-            
-            // Check if this volunteer is in the declined list
-            const declinedVolunteers = rqData.declinedVolunteers || [];
-            if (declinedVolunteers.includes(user.uid)) {
-              continue;
-            }
-
-            const rqUser = await fetchRequester(rqData.requesterId);
-            
-            if (rqUser && rqUser.personal === true) {
-              arr.push({ id: d.id, ...rqData, requester: rqUser });
-            } else {
-            }
-          }
-          
-          setDirect(arr);
-        }
-      );      // Requests waiting for admin approval (new section)
-      unsubAdminApproval.current = onSnapshot(
-        query(
-          collection(db, "Requests"),
-          where("volunteerId", "==", user.uid),
-          where("status",      "==", "waiting_for_admin_approval")
-        ),
-        async (snap) => {
-
-          const arr = [];
-          for (const d of snap.docs) {
-            const rqData = d.data();
-
-            const rqUser = await fetchRequester(rqData.requesterId);
-
-            // Assuming these requests also come from requesters with personal: false, or this filter is not needed here
-            if (rqUser) { // No personal filter needed here, as these are assigned requests
-              arr.push({ id: d.id, ...rqData, requester: rqUser });
-            } else {
-            }
-          }
-          
-          setAdminApprovalRequests(arr);
-        }
-      );      // open pool
-      unsubPool.current = onSnapshot(
-        query(
-          collection(db, "Requests"),
-          where("volunteerId", "==", null),
-          where("status",      "==", "waiting_for_first_approval")
-        ),
-        async (snap) => {
-          const arr = [];
-          for (const d of snap.docs) {
-            const rqData = d.data();
-            
-            // Check if this volunteer is in the declined list
-            const declinedVolunteers = rqData.declinedVolunteers || [];
-            if (declinedVolunteers.includes(user.uid)) {
-              continue;
-            }
-
-            const rqUser = await fetchRequester(rqData.requesterId);
-
-            if (rqUser && rqUser.personal === false) {
-              arr.push({ id: d.id, ...rqData, requester: rqUser });
-            } 
-          }
-
-          setPool(arr);
-        }
-      );
-    } else {
-      unsubDirect.current?.(); unsubDirect.current = null; setDirect([]);
-      unsubPool.current?.(); unsubPool.current = null; setPool([]);
-      unsubAdminApproval.current?.(); unsubAdminApproval.current = null; setAdminApprovalRequests([]);
-    }
-
-    return () => {
-      unsubMatch.current?.();
-      unsubDirect.current?.();
-      unsubPool.current?.();
-      unsubAdminApproval.current?.();
-    };
-  }, [personal, loading, user, volProfile]);
-
-  const flipPersonal = async () => {
+  const openChat = useCallback(async (matchId) => {
     if (!user) return;
-    const newVal = !personal;
-    setPersonal(newVal);
-    await setDoc(doc(db, "Users", "Info", "Volunteers", user.uid), { personal: newVal }, { merge: true });
-  };
-
-  const toggleAvailability = async () => {
-    if (!user) return;
-    const newVal = !isAvailable;
-    setIsAvailable(newVal);
-    await setDoc(doc(db, "Users", "Info", "Volunteers", user.uid), { isAvailable: newVal }, { merge: true });
-  };
-  
-  const handleRequestAction = async (req, action) => {
-    const ref = doc(db, "Requests", req.id);
-    try {
-      if (action === "accept") {
-        await updateDoc(ref, { status: "waiting_for_admin_approval" });
-        setAlertMessage({message: "הבקשה התקבלה בהצלחה", type: "success"});
-        
-        // Update local state to reflect this change immediately
-        const updatedDirect = direct.filter(r => r.id !== req.id);
-        setDirect(updatedDirect);
-
-        // Add to admin approval requests
-        const updatedAdminApproval = [...adminApprovalRequests, {...req, status: "waiting_for_admin_approval"}];
-        setAdminApprovalRequests(updatedAdminApproval);
-
-      } else if (action === "decline") {
-        // Add current volunteer to the declinedVolunteers array but keep the status unchanged
-        await updateDoc(ref, {
-          declinedVolunteers: arrayUnion(user.uid),          volunteerId: null, // Remove as assigned volunteer
-          initiatedBy: null, // Clear initiation
-        });
-        setAlertMessage({message: "הבקשה נדחתה בהצלחה", type: "success"});
-
-        // Update local state to remove the request from direct list
-        const updatedDirect = direct.filter(r => r.id !== req.id);
-        setDirect(updatedDirect);
-
-      } else if (action === "take") {
-        
-        await updateDoc(ref, {
-          volunteerId: user.uid,
-          initiatedBy: user.uid,          status:      "waiting_for_admin_approval",
-        });
-        setAlertMessage({message: "הבקשה נלקחה בהצלחה", type: "success"});
-
-        // Update local state
-        const updatedPool = pool.filter(r => r.id !== req.id);
-        setPool(updatedPool);
-
-        // Add to admin approval requests
-        const takenRequest = {...req, volunteerId: user.uid, initiatedBy: user.uid, status: "waiting_for_admin_approval"};
-        const updatedAdminApproval = [...adminApprovalRequests, takenRequest];
-        setAdminApprovalRequests(updatedAdminApproval);
-
-      } else if (action === "withdraw") {
-        
-        await updateDoc(ref, {
-          declinedVolunteers: arrayUnion(user.uid), // Add current volunteer to declinedVolunteers
-          volunteerId: null, // Remove as assigned volunteer
-          initiatedBy: null, // Clear initiation
-          status:      "waiting_for_first_approval",        });
-        setAlertMessage({message: "הבקשה בוטלה בהצלחה", type: "success"});
-
-        // Update local state
-        const updatedAdminApprovalRequests = adminApprovalRequests.filter(r => r.id !== req.id);
-        setAdminApprovalRequests(updatedAdminApprovalRequests);
-      }
-    } catch (error) {
-      console.error("[DEBUG] Error in handleRequestAction:", error);
-      setAlertMessage({ message: "אירעה שגיאה בביצוע הפעולה. אנא נסה שוב", type: "error" });
-    }
-  };
-
-  const openChat = async (matchId) => {
     closeAdminChat();
     setActiveMatchId(matchId);
     
@@ -333,7 +102,7 @@ export default function VolunteerDashboard() {
       query(collection(db, "conversations", matchId, "messages"), orderBy("createdAt", "asc")),
       (snap) => setMessages(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     );
-  };
+  }, [closeAdminChat, user]);
 
   const closeChat = () => {
     setActiveMatchId(null);
@@ -341,6 +110,17 @@ export default function VolunteerDashboard() {
     unsubChat.current = null;
     setMessages([]);
   };
+
+  useEffect(() => {
+    const chatWithMatchId = searchParams.get("chatWith");
+    if (
+      chatWithMatchId &&
+      matches.some((match) => match.id === chatWithMatchId) &&
+      activeMatchId !== chatWithMatchId
+    ) {
+      void openChat(chatWithMatchId);
+    }
+  }, [activeMatchId, matches, openChat, searchParams]);
 
   const sendMessage = async () => {
     if (!newMsg.trim() || !activeMatchId || !user) return;
@@ -383,6 +163,7 @@ export default function VolunteerDashboard() {
   };
 
   const openAdminChat = async () => {
+    if (!user) return;
     if (unsubChat.current) closeChat();
   
     setAdminMessages([]);
@@ -427,14 +208,8 @@ export default function VolunteerDashboard() {
     setAdminNewMsg("");
   };
 
-  const closeAdminChat = () => {
-    setShowAdminChatPanel(false);
-    setAdminMessages([]);
-    setAdminNewMsg("");
-  };
-
   const sendAdminMessage = async () => {
-    if (!adminNewMsg.trim()) return;
+    if (!adminNewMsg.trim() || !user) return;
     const userDoc = await getDoc(doc(db, "Users", "Info", "Volunteers", user.uid));
     const convoId = userDoc.data().conversationsWithAdminId;
     if (!convoId) {
@@ -499,7 +274,7 @@ export default function VolunteerDashboard() {
     }
   };
 
-  if (!authChecked || loading) {
+  if (!authChecked || loading || !user) {
     return <LoadingSpinner />;
   }
 
