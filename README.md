@@ -439,6 +439,19 @@ Run `npm test -- --run src/components/ui/FlyingHearts.test.tsx` for component
 tests and `npm run test:e2e -- e2e/flying-hearts.spec.ts` for cross-browser
 integration coverage.
 
+### Emergency support migration (stage 19)
+
+The six components in [EmergencyButton](./src/components/EmergencyButton) now
+use TypeScript. Breathing phase state and timer logic live in
+[useBreathingTimer.ts](./src/components/EmergencyButton/useBreathingTimer.ts);
+the redundant phase-dependent count expression was simplified. Unit coverage
+checks the tab sections, contacts, journal, dialog interactions, and timer
+cleanup. The requester-dashboard E2E exercises all three sections in
+Chromium, Firefox, and WebKit.
+
+Run `npm test -- --run src/components/EmergencyButton` for component tests and
+`npm run test:e2e -- e2e/emergency-button.spec.ts` for cross-browser coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
 other shared UI components.
 
