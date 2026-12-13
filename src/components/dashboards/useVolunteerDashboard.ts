@@ -371,7 +371,6 @@ export function useVolunteerDashboard() {
     user,
     loading,
     volProfile,
-    userData: volProfile,
     personal,
     isAvailable,
     direct,

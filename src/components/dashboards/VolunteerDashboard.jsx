@@ -46,7 +46,6 @@ export default function VolunteerDashboard() {
     user,
     loading,
     volProfile,
-    userData,
     personal,
     isAvailable,
     direct,
@@ -61,6 +60,7 @@ export default function VolunteerDashboard() {
     toggleAvailability,
     handleRequestAction,
   } = useVolunteerDashboard();
+  const userData = volProfile;
 
   const [activeMatchId, setActiveMatchId] = useState(null);
   const [messages, setMessages] = useState([]);

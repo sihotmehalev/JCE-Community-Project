@@ -79,16 +79,6 @@ export interface VolunteerDashboardMessage {
   seenByOther?: boolean;
 }
 
-export interface VolunteerDashboardScheduleInput {
-  match: VolunteerDashboardMatch;
-  scheduledTime: string;
-  duration: number;
-  location: VolunteerSessionLocation;
-  notes: string;
-  onSuccess?: () => void;
-  onError?: (error: unknown) => void;
-}
-
 export interface VolunteerSessionGroups {
   upcomingSessions: VolunteerDashboardSession[];
   pastSessions: VolunteerDashboardSession[];
