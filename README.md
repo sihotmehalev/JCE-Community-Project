@@ -405,6 +405,18 @@ Run `npm test -- --run src/components/ui/DeleteUserModal.test.tsx src/components
 for component tests and the `admin-users` and `admin-match-supervision` specs
 for cross-browser integration coverage.
 
+### Shared UI migration (stage 16): HoverCard
+
+[HoverCard.tsx](./src/components/ui/HoverCard.tsx) now has typed user and
+custom-field props, safe formatting for dynamic field values, and unit coverage
+for portal visibility, value formatting, and viewport repositioning. An
+emulator-backed admin E2E verifies hover details and custom fields in
+Chromium, Firefox, and WebKit.
+
+Run `npm test -- --run src/components/ui/HoverCard.test.tsx` for component tests
+and `npm run test:e2e -- e2e/hover-card.spec.ts` for cross-browser integration
+coverage.
+
 Remaining JavaScript migration targets include the volunteer dashboard and
 other shared UI components.
 
