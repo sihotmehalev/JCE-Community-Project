@@ -1,9 +1,8 @@
 import { useSearchParams } from "react-router";
-import { Button } from "../ui/Button";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import ChatPanel from "../ui/ChatPanel";
 import CustomAlert from "../ui/CustomAlert";
-import ChatButton from "../ui/ChatButton";
+import VolunteerDashboardHeader from "./VolunteerDashboardHeader";
 import { useVolunteerDashboard } from "./useVolunteerDashboard";
 import { useVolunteerChat } from "./useVolunteerChat";
 import VolunteerDashboardTabs from "./VolunteerDashboardTabs";
@@ -32,7 +31,6 @@ export default function VolunteerDashboard() {
     handleRequestAction,
     handleScheduleSession,
   } = useVolunteerDashboard();
-  const userData = volProfile;
   const {
     activeMatchId,
     messages,
@@ -62,49 +60,15 @@ export default function VolunteerDashboard() {
 
   return (
     <div className="p-6">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
-        <h1 className="text-2xl sm:text-3xl font-bold text-orange-800 flex-grow">
-          שלום {userData?.fullName?.split(' ')[0] || ''} 👋
-        </h1>
-        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-          <Button
-            variant="outline"
-            className="w-full sm:w-auto"
-            onClick={() => window.location.href = '/profile'}
-          >
-            הפרופיל שלי
-          </Button>
-          <ChatButton
-            conversationId={volProfile?.conversationsWithAdminId}
-            onClick={openAdminChat}
-            currentUserId={volProfile?.id || user.uid}
-            otherUserId="1"
-            variant="outline"
-            className="w-full sm:w-auto"
-          >
-            צאט עם מנהל
-          </ChatButton>
-        </div>
-        <div className="flex-1 hidden sm:block" />
-        <div className="flex flex-col sm:flex-row items-center gap-4 mt-2 sm:mt-0 w-full sm:w-auto">
-        {/* Availability Toggle */}
-        <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-          <span className="text-sm text-orange-700">זמין</span>
-          <button onClick={toggleAvailability} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors outline-none ring-2 ring-orange-400 ring-offset-2 ${isAvailable ? 'bg-green-600 border-orange-400' : 'bg-gray-200 border-orange-400'}`}>
-            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform border-2 border-orange-400 ${isAvailable ? '-translate-x-1' : '-translate-x-6'}`} />
-          </button>
-          <span className="text-sm text-orange-700">לא זמין</span>
-        </div>
-        {/* Personal/Admin Toggle */}
-        <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-          <span className="text-sm text-orange-700">בחירה עצמית</span>
-          <button onClick={flipPersonal} className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors outline-none ring-2 ring-orange-400 ring-offset-2 ${personal ? 'bg-orange-600 border-orange-400' : 'bg-gray-200 border-orange-400'}`}>
-            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform border-2 border-orange-400 ${personal ? '-translate-x-1' : '-translate-x-6'}`} />
-          </button>
-          <span className="text-sm text-orange-700">שיוך ע״י מנהל</span>
-        </div>
-        </div>
-      </div>
+      <VolunteerDashboardHeader
+        profile={volProfile}
+        userId={user.uid}
+        isAvailable={isAvailable}
+        personal={personal}
+        onOpenAdminChat={openAdminChat}
+        onToggleAvailability={toggleAvailability}
+        onTogglePersonal={flipPersonal}
+      />
       <VolunteerDashboardTabs
         personal={personal}
         activeTab={activeTab}
@@ -126,7 +90,7 @@ export default function VolunteerDashboard() {
                   <VolunteerMatchCard
                     key={match.id}
                     match={match}
-                    onOpenChat={() => openChat(match.id)}
+                    onOpenChat={openChat}
                     onCloseChat={closeChat}
                     activeMatchId={activeMatchId}
                     handleScheduleSession={handleScheduleSession}

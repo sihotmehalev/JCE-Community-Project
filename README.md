@@ -43,7 +43,7 @@ Vite and Playwright run on the host; no local Java installation is needed.
    and seed the emulator data before each run. The fake Google sign-in popup
    loads its styles from unpkg.com, so it needs internet access.
 
-Playwright runs the login, requester-registration, protected-route, profile,
+Playwright runs the login, requester-registration, volunteer-dashboard, protected-route, profile,
 home-page, events-page, about-page, admin-matching, admin-approval,
 admin-match-supervision, and navigation scenarios
 in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
@@ -105,6 +105,8 @@ npm test -- --run src/components/admin/dashboard
 npm run test:e2e -- e2e/admin-dashboard.spec.ts
 npm run test:e2e -- e2e/admin-approvals.spec.ts
 npm run test:e2e -- e2e/admin-match-supervision.spec.ts
+npm test -- --run src/components/dashboards
+npm run test:e2e -- volunteer-dashboard.spec.ts
 ```
 
 The [login page](./src/components/auth/login/LoginPage.tsx) composes small
@@ -545,8 +547,45 @@ dashboard continues using the shared `ChatPanel` and `ChatButton` components.
 Run `npm test -- --run src/components/dashboards/useVolunteerChat.test.tsx`
 for stage 23e tests.
 
-Remaining JavaScript migration targets include `VolunteerDashboard.jsx` and
-the JavaScript maintenance scripts under `scripts`.
+### Volunteer dashboard migration (stage 23f): typed page and E2E
+
+[VolunteerDashboard.tsx](./src/components/dashboards/VolunteerDashboard.tsx)
+composes the typed hooks and panels. The [dashboard spec](./e2e/volunteer-dashboard.spec.ts)
+checks that volunteer preferences and a scheduled session survive a reload, using
+separate emulator accounts per test in Chromium, Firefox, and WebKit.
+
+### Maintenance scripts
+
+The Node entry points under `scripts` use `.mts`. Run them directly with the
+project's Node version; they are type-checked but never executed by the build.
+
+- `node scripts/Testers/generate_test_users.mts` creates fixture users and requests.
+- `node scripts/Testers/generateTestEvents.mts` adds ten events.
+- `node scripts/Testers/delete_test_users.mts` **deletes** matching test Auth accounts,
+  profiles, and associated requester requests.
+- `node scripts/migrate_requester_approved_status.mts` **bulk updates** requester
+  profiles, setting `approved` to the string `"true"`.
+
+For these four Admin SDK commands, prefer the local emulators (`npm run emulators`).
+Set **both** variables in PowerShell before running a command:
+
+```powershell
+$env:FIREBASE_AUTH_EMULATOR_HOST = "127.0.0.1:9099"
+$env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
+```
+
+For intentional non-emulator maintenance, unset both hosts and explicitly set
+`GOOGLE_APPLICATION_CREDENTIALS` to a service-account JSON file **outside the
+repository**. Verify the project before running: these commands write immediately.
+
+Two older client testers retain their original lowercase Firestore collections;
+use the E2E fixtures, not these testers, to exercise today's dashboard schema:
+
+- `node --env-file=.env.emulators scripts/Testers/createTestMatch.mts <volunteer-uid>`
+  uses the same sign-in and dev-project/emulator guard as `seed:demo-events`.
+- With `npm run dev:emulators` running, sign in as a volunteer and run
+  `await (await import("/scripts/Testers/createTestData.ts")).createTestData()`
+  in that page's browser console. Importing the module alone performs no writes.
 
 ## Deployment
 
@@ -573,11 +612,12 @@ You can deploy the application to Firebase Hosting in one of two ways:
 
 ## Tech Stack
 
-- React + Vite; TypeScript migration is in progress
+- React + Vite with TypeScript
 - React Router 7
 - Firebase (Auth + Firestore)
 - Tailwind CSS 3.4 (v4 would raise the minimum supported browser versions)
 - Motion for React (`motion/react`)
 
-TypeScript uses strict checking while existing JavaScript remains enabled for
-the staged migration. Linting uses ESLint 9's flat configuration.
+The app, tests and maintenance modules are strictly type-checked; JavaScript
+inputs are no longer enabled. ESLint's native `.mjs` configuration and the
+standalone legacy HTML tester are not application modules.

@@ -19,7 +19,7 @@ const db = getFirestore(app);
 const storage = getStorage(app);
 
 // Auth port must match firebase.json "emulators". Firestore goes through the
-// Vite dev server proxy (see vite.config.mjs), so it uses the page's own host.
+// Vite dev server proxy (see vite.config.mts), so it uses the page's own host.
 if (import.meta.env.REACT_APP_USE_FIREBASE_EMULATORS === "true") {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   connectFirestoreEmulator(db, location.hostname, Number(location.port));

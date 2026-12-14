@@ -13,7 +13,8 @@ export default tseslint.config(
     ],
   },
   {
-    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}"],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
     linterOptions: {
       reportUnusedDisableDirectives: "off",
     },
@@ -35,12 +36,6 @@ export default tseslint.config(
       react: {
         version: "detect",
       },
-      "import/extensions": [".js", ".jsx", ".ts", ".tsx"],
-      "import/resolver": {
-        node: {
-          extensions: [".js", ".jsx", ".ts", ".tsx"],
-        },
-      },
     },
     rules: {
       "react-hooks/rules-of-hooks": "error",
@@ -48,22 +43,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/**/*.{js,jsx}"],
-    extends: [js.configs.recommended],
-    rules: {
-      "no-unused-vars": "off",
-      "no-case-declarations": "off",
-      "no-empty": "off",
-      "no-prototype-builtins": "off",
-      "prefer-const": "off",
-    },
-  },
-  {
-    files: ["src/**/*.{ts,tsx}"],
+    files: ["scripts/Testers/*.ts"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: { globals: globals.browser },
   },
   {
-    files: ["e2e/**/*.ts", "playwright.config.ts", "scripts/**/*.mts"],
+    files: ["e2e/**/*.ts", "playwright.config.ts", "tailwind.config.ts", "vite.config.mts", "scripts/**/*.mts"],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       globals: globals.node,

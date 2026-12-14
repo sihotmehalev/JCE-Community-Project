@@ -1,16 +1,8 @@
-const { initializeApp, cert } = require('firebase-admin/app');
-const { getFirestore, Timestamp } = require('firebase-admin/firestore');
-const { faker } = require('@faker-js/faker');
+import { getFirestore, Timestamp } from "firebase-admin/firestore";
+import { faker } from "@faker-js/faker";
+import { maintenanceApp } from "../maintenanceApp.mts";
 
-// It's recommended to store your service account key securely
-// For local development, you can place it in the project root
-const serviceAccount = require('../../scripts/Testers/talksfromtheheartbeta-firebase-adminsdk-fbsvc-e0bbd8598c.json'); 
-
-initializeApp({
-  credential: cert(serviceAccount)
-});
-
-const db = getFirestore();
+const db = getFirestore(maintenanceApp);
 
 const hebrewEventNames = [
   "אירוע תמיכה קהילתי",
@@ -86,19 +78,8 @@ async function generateTestEvents(numEvents = 5) {
     batch.set(docRef, event);
   });
 
-  try {
-    await batch.commit();
-    console.log(`Successfully added ${numEvents} test events.`);
-  } catch (error) {
-    console.error('Error adding test events:', error);
-  }
+  await batch.commit();
+  console.log(`Successfully added ${numEvents} test events.`);
 }
 
-// Call the function to generate events
-generateTestEvents(10).then(() => {
-  console.log('Test event generation complete.');
-  process.exit(0);
-}).catch((error) => {
-  console.error('Unhandled error during test event generation:', error);
-  process.exit(1);
-}); 
+await generateTestEvents(10);

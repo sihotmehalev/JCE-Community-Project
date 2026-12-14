@@ -13,11 +13,9 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "allowJs": true,
-    "checkJs": false,
     "forceConsistentCasingInFileNames": true,
     "types": ["vite/client"]
   },
-  "include": ["src"],
+  "include": ["src", "scripts/Testers/*.ts", "tailwind.config.ts"],
   "exclude": ["node_modules", "build"]
 }

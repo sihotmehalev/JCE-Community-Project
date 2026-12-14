@@ -1,20 +1,15 @@
-const { initializeApp, cert } = require("firebase-admin/app");
-const { getAuth } = require("firebase-admin/auth");
-const { getFirestore } = require("firebase-admin/firestore");
-const serviceAccount = require("./talksfromtheheartbeta-firebase-adminsdk-fbsvc-e0bbd8598c.json");
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+import { maintenanceApp } from "../maintenanceApp.mts";
 
-initializeApp({
-  credential: cert(serviceAccount),
-});
+const auth = getAuth(maintenanceApp);
+const db = getFirestore(maintenanceApp);
 
-const auth = getAuth();
-const db = getFirestore();
-
-function isTestUser(email) {
-  return /^(req|vol)\d+t@test\.com$/.test(email);
+function isTestEmail(email: string | undefined): email is string {
+  return email !== undefined && /^(req|vol)\d+t@test\.com$/.test(email);
 }
 
-async function deleteFirestoreData(uid, isRequester) {
+async function deleteFirestoreData(uid: string, isRequester: boolean) {
   const userPath = isRequester
     ? `Users/Info/Requesters/${uid}`
     : `Users/Info/Volunteers/${uid}`;
@@ -38,13 +33,12 @@ async function deleteFirestoreData(uid, isRequester) {
 }
 
 async function deleteTestUsers() {
-  let nextPageToken;
+  let nextPageToken: string | undefined;
 
   do {
     const result = await auth.listUsers(1000, nextPageToken);
-    const testUsers = result.users.filter((user) => isTestUser(user.email));
-
-    for (const user of testUsers) {
+    for (const user of result.users) {
+      if (!isTestEmail(user.email)) continue;
       const isRequester = user.email.startsWith("req");
 
       console.log(`🔍 Deleting: ${user.email}`);
@@ -59,4 +53,4 @@ async function deleteTestUsers() {
   console.log("✅ All test users and related Firestore data deleted.");
 }
 
-deleteTestUsers().catch(console.error);
+await deleteTestUsers();

@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: "jsdom",
     // Playwright owns e2e/**/*.spec.ts.
-    include: ["src/**/*.test.{js,jsx,ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["./src/test/setup.ts"],
   },
 }));

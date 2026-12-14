@@ -5,23 +5,8 @@
 // Event dates are relative to today, so run it again to move them forward.
 // Firestore rules only let signed-in users write events, so it asks for the email and
 // password of your account in that project (or reads SEED_EMAIL and SEED_PASSWORD).
-import { stdin, stdout } from "node:process";
-import { createInterface } from "node:readline/promises";
-import { deleteApp, initializeApp } from "firebase/app";
-import {
-  connectAuthEmulator,
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-} from "firebase/auth";
-import {
-  connectFirestoreEmulator,
-  doc,
-  getFirestore,
-  terminate,
-  Timestamp,
-  writeBatch,
-} from "firebase/firestore";
+import { doc, Timestamp, writeBatch } from "firebase/firestore";
+import { withSeedFirestore } from "./withSeedFirestore.mts";
 
 interface EventFields {
   name: string;
@@ -184,72 +169,8 @@ function toEventData({ daysFromNow, hour, interestedCount, fields }: DemoEvent) 
   };
 }
 
-function askHidden(question: string): Promise<string> {
-  stdout.write(question);
-  stdin.setRawMode(true);
-  stdin.setEncoding("utf8");
-  stdin.resume();
-  let value = "";
-  return new Promise((resolve, reject) => {
-    const finish = (result: () => void) => {
-      stdin.off("data", onData);
-      stdin.setRawMode(false);
-      stdin.pause();
-      stdout.write("\n");
-      result();
-    };
-    const onData = (chunk: string) => {
-      for (const char of chunk) {
-        if (char === "\r" || char === "\n") return finish(() => resolve(value));
-        if (char === "\u0003") return finish(() => reject(new Error("Cancelled.")));
-        value = char === "\u007f" || char === "\b" ? value.slice(0, -1) : value + char;
-      }
-    };
-    stdin.on("data", onData);
-  });
-}
-
-async function askCredentials(): Promise<{ email: string; password: string }> {
-  const { SEED_EMAIL, SEED_PASSWORD } = process.env;
-  if (SEED_EMAIL && SEED_PASSWORD) return { email: SEED_EMAIL, password: SEED_PASSWORD };
-  if (!stdin.isTTY) throw new Error("Set SEED_EMAIL and SEED_PASSWORD, or run this in a terminal.");
-
-  const prompt = createInterface({ input: stdin, output: stdout });
-  const email = SEED_EMAIL ?? (await prompt.question("Email: "));
-  prompt.close();
-  return { email: email.trim(), password: SEED_PASSWORD ?? (await askHidden("Password: ")) };
-}
-
 const remove = process.argv.includes("--remove");
-const projectId = process.env.REACT_APP_FIREBASE_PROJECT_ID ?? "";
-const useEmulators = process.env.REACT_APP_USE_FIREBASE_EMULATORS === "true";
-
-// A guard against a production .env: demo data only goes to a dev project or the emulators.
-if (!projectId.endsWith("-dev") && !useEmulators) {
-  console.error(
-    `Refusing to write to "${projectId}": demo events are only for a "-dev" project or the emulators.`,
-  );
-  process.exit(1);
-}
-
-const app = initializeApp({
-  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
-  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
-  projectId,
-  appId: process.env.REACT_APP_FIREBASE_APP_ID,
-});
-const auth = getAuth(app);
-const db = getFirestore(app);
-if (useEmulators) {
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
-}
-
-try {
-  console.log(`Project: ${projectId}${useEmulators ? " (emulators)" : ""}`);
-  const { email, password } = await askCredentials();
-  await signInWithEmailAndPassword(auth, email, password);
-
+await withSeedFirestore(async (db) => {
   const batch = writeBatch(db);
   for (const event of DEMO_EVENTS) {
     const ref = doc(db, "Events", event.id);
@@ -257,7 +178,6 @@ try {
     else batch.set(ref, toEventData(event));
   }
   await batch.commit();
-  await signOut(auth);
 
   if (remove) {
     console.log(`Removed ${DEMO_EVENTS.length} demo events.`);
@@ -268,10 +188,7 @@ try {
   /events?eventId=demo-event-deleted    the message for a deleted event
 Remove them with: npm run seed:demo-events -- --remove`);
   }
-} catch (error) {
+}).catch((error: unknown) => {
   console.error(`Failed: ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 1;
-} finally {
-  await terminate(db);
-  await deleteApp(app);
-}
+});

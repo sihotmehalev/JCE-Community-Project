@@ -2,15 +2,13 @@
  *  GENERATE 10 REQUESTERS + 5 VOLUNTEERS (HEBREW, REAL SENTENCES)   *
  *********************************************************************/
 
-const { initializeApp, cert } = require("firebase-admin/app");
-const { getAuth } = require("firebase-admin/auth");
-const { getFirestore, FieldValue } = require("firebase-admin/firestore");
-const { faker } = require("@faker-js/faker");
-const serviceAccount = require("./talksfromtheheartbeta-firebase-adminsdk-fbsvc-e0bbd8598c.json"); 
+import { getAuth } from "firebase-admin/auth";
+import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { faker } from "@faker-js/faker";
+import { maintenanceApp } from "../maintenanceApp.mts";
 
-initializeApp({ credential: cert(serviceAccount) });
-const db   = getFirestore();
-const auth = getAuth();
+const db = getFirestore(maintenanceApp);
+const auth = getAuth(maintenanceApp);
 
 /*─────────────────────────────────────────────────────────────────────*
  |               1. מאגרי שמות פרטיים + משפחה (100+)                  |
@@ -171,14 +169,14 @@ const availableHoursPool = [
 /*─────────────────────────────────────────────────────────────────────*
  |               3. פונקציות שירות / יצירת אימיילים                   |
  *─────────────────────────────────────────────────────────────────────*/
-const rand       = (pool) => faker.helpers.arrayElement(pool);
+const rand       = (pool: string[]) => faker.helpers.arrayElement(pool);
 const randGender = ()   => faker.helpers.arrayElement(["זכר","נקבה"]);
 const randCity   = ()   => faker.helpers.arrayElement(["ירושלים","תל אביב","חיפה","רמת גן","באר שבע","פתח תקווה"]);
 
-const reqEmail = (i) => `req${i}T@test.com`;
-const reqPass  = (i) => `req${i}Ttest`;
-const volEmail = (i) => `vol${i}T@test.com`;
-const volPass  = (i) => `vol${i}Ttest`;
+const reqEmail = (i: number) => `req${i}T@test.com`;
+const reqPass  = (i: number) => `req${i}Ttest`;
+const volEmail = (i: number) => `vol${i}T@test.com`;
+const volPass  = (i: number) => `vol${i}Ttest`;
 
 const getRandomDateInLastMonth = () => {
   const now = new Date();
@@ -294,4 +292,4 @@ async function generate() {
   console.log("\n🎉  הסתיים יצירת כל משתמשי הבדיקה.\n");
 }
 
-generate().catch(console.error);
+await generate();
