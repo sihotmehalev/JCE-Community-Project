@@ -515,6 +515,17 @@ component for later sub-stages.
 Run `npm test -- --run src/components/dashboards/useVolunteerDashboard.test.tsx`
 for hook coverage.
 
+### Volunteer dashboard migration (stage 23c): request cards and tabs
+
+Volunteer request cards, request-list content, and dashboard tab navigation
+now live in typed TSX components. They preserve the direct-request, open-pool,
+admin-approval, and active-match tabs, including the preference-dependent
+visibility and each request action. Focused component tests cover shared
+requester fields, action dispatch, tab counts/visibility, and empty states.
+
+Run `npm test -- --run src/components/dashboards/VolunteerRequestCard.test.tsx src/components/dashboards/VolunteerRequestSections.test.tsx src/components/dashboards/VolunteerDashboardTabs.test.tsx`
+for stage 23c tests.
+
 Remaining JavaScript migration targets include `VolunteerDashboard.jsx` and
 the JavaScript maintenance scripts under `scripts`.
 

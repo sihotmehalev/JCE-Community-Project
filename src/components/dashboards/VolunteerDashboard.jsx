@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { User, Calendar, Clock, MessageCircle, Plus, X, Phone } from "lucide-react";
+import { User, Calendar, Clock, MessageCircle, Plus, X } from "lucide-react";
 import { db } from "../../config/firebaseConfig";
 import {
   createNotification,
@@ -8,7 +8,6 @@ import {
 } from "./volunteerDashboardApi";
 import {
   buildVolunteerGoogleCalendarLink,
-  formatVolunteerList,
   formatVolunteerSessionTime,
   getVolunteerSessionLocationIcon,
   getVolunteerSessionStatusClass,
@@ -30,13 +29,14 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { Button } from "../ui/Button";
-import { Card } from "../ui/card";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import ChatPanel from "../ui/ChatPanel";
 import CustomAlert from "../ui/CustomAlert";
 import ChatButton from "../ui/ChatButton";
 import { generateRandomId } from "../../utils/firebaseHelpers";
 import { useVolunteerDashboard } from "./useVolunteerDashboard";
+import VolunteerDashboardTabs from "./VolunteerDashboardTabs";
+import VolunteerRequestSections from "./VolunteerRequestSections";
 // Removed import SessionScheduler from "../modals/SessionScheduler"; 
 
 export default function VolunteerDashboard() {
@@ -278,21 +278,6 @@ export default function VolunteerDashboard() {
     return <LoadingSpinner />;
   }
 
-  const renderTabContent = () => {
-    switch (activeTab) {
-      case "directRequests":
-        return personal ? <Section title="בקשות ישירות" empty="אין בקשות ישירות">{direct.map((r) => <RequestCard key={r.id} req={r} variant="direct" onAction={handleRequestAction} />)}</Section> : null;
-      case "openRequests":
-        return personal ? <Section title="דפדוף בפונים פתוחים" empty="אין פונים זמינים">{pool.map((r) => <RequestCard key={r.id} req={r} variant="pool" onAction={handleRequestAction} />)}</Section> : null;
-      case "adminApproval":
-        return <Section title="בקשות ממתינות לאישור מנהל" empty="אין בקשות הממתינות לאישור">{adminApprovalRequests.map((r) => <RequestCard key={r.id} req={r} variant="admin_approval" onAction={handleRequestAction} />)}</Section>;
-      case "activeMatches":
-        return <Section title="שיבוצים פעילים" empty="אין שיבוצים פעילים">{matches.map((m) => <MatchCard key={m.id} match={m} onOpenChat={() => openChat(m.id)} onCloseChat={closeChat} onScheduleSession={() => openScheduleModal(m)} activeMatchId={activeMatchId} handleScheduleSession={handleScheduleSession} />)}</Section>;
-      default:
-        return null;
-    }
-  };
-
   return (
     <div className="p-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
@@ -338,19 +323,52 @@ export default function VolunteerDashboard() {
         </div>
         </div>
       </div>
-      <Card className="mb-6">
-        <div className="flex flex-wrap border-b border-gray-200">
-          {personal && (
-            <>
-              <button onClick={() => setActiveTab("directRequests")} className={`flex-1 p-2 sm:p-4 text-center font-medium text-xs sm:text-sm focus:outline-none ${activeTab === "directRequests" ? 'border-b-2 border-orange-500 text-orange-600' : 'text-gray-500 hover:text-gray-700'}`}>בקשות ישירות ({direct.length})</button>
-              <button onClick={() => setActiveTab("openRequests")} className={`flex-1 p-2 sm:p-4 text-center font-medium text-xs sm:text-sm focus:outline-none ${activeTab === "openRequests" ? 'border-b-2 border-orange-500 text-orange-600' : 'text-gray-500 hover:text-gray-700'}`}>דפדוף בפונים ({pool.length})</button>
-              <button onClick={() => setActiveTab("adminApproval")} className={`flex-1 p-2 sm:p-4 text-center font-medium text-xs sm:text-sm focus:outline-none ${activeTab === "adminApproval" ? 'border-b-2 border-orange-500 text-orange-600' : 'text-gray-500 hover:text-gray-700'}`}>בקשות ממתינות לאישור מנהל ({adminApprovalRequests.length})</button>
-            </>
-          )}
-          <button onClick={() => setActiveTab("activeMatches")} className={`${personal ? 'flex-1' : ''} p-2 sm:p-4 text-center font-medium text-xs sm:text-sm focus:outline-none ${activeTab === "activeMatches" ? 'border-b-2 border-orange-500 text-orange-600' : 'text-gray-500 hover:text-gray-700'}`}>שיבוצים פעילים ({matches.length})</button>
-        </div>
-      </Card>
-      <div className="mt-6">{renderTabContent()}</div>
+      <VolunteerDashboardTabs
+        personal={personal}
+        activeTab={activeTab}
+        directCount={direct.length}
+        poolCount={pool.length}
+        adminApprovalCount={adminApprovalRequests.length}
+        activeMatchCount={matches.length}
+        onTabChange={setActiveTab}
+      />
+      <div className="mt-6">
+        {activeTab === "activeMatches" ? (
+          <>
+            <h2 className="mb-2 text-xl font-semibold text-orange-800">
+              שיבוצים פעילים
+            </h2>
+            {matches.length > 0 ? (
+              <div className="space-y-4">
+                {matches.map((match) => (
+                  <MatchCard
+                    key={match.id}
+                    match={match}
+                    onOpenChat={() => openChat(match.id)}
+                    onCloseChat={closeChat}
+                    onScheduleSession={() => openScheduleModal(match)}
+                    activeMatchId={activeMatchId}
+                    handleScheduleSession={handleScheduleSession}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-lg border border-orange-100 bg-orange-100 px-6 py-4 text-orange-700">
+                אין שיבוצים פעילים
+              </p>
+            )}
+          </>
+        ) : (
+          <VolunteerRequestSections
+            personal={personal}
+            activeTab={activeTab}
+            directRequests={direct}
+            openRequests={pool}
+            adminApprovalRequests={adminApprovalRequests}
+            onAction={handleRequestAction}
+          />
+        )}
+      </div>
       <ChatPanel
         isOpen={!!activeMatchId}
         onClose={closeChat}
@@ -386,130 +404,6 @@ export default function VolunteerDashboard() {
         onClose={() => setAlertMessage(null)}
         type={alertMessage?.type}
       />
-    </div>
-  );
-}
-
-const Section = ({ title, empty, children }) => (
-  <>
-    <h2 className="text-xl font-semibold text-orange-800 mb-2">{title}</h2>
-    {React.Children.count(children) === 0 ? (<Empty text={empty} />) : (<div className="space-y-4">{children}</div>)}
-  </>
-);
-
-const Empty = ({ text }) => (<p className="bg-orange-100 border border-orange-100 rounded-lg py-4 px-6 text-orange-700">{text}</p>);
-
-function RequestCard({ req, variant, onAction }) {
-  const { requester } = req;
-  const [requesterAdminConfig, setRequesterAdminConfig] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchRequesterAdminConfig()
-      .then((config) => {
-        if (active) setRequesterAdminConfig(config);
-      })
-      .catch((error) => {
-        console.error("Error fetching requester admin config:", error);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-
-    return (
-    <div className="bg-orange-100 border border-orange-100 rounded-lg py-4 px-6 text-orange-700">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-orange-200 rounded-full flex items-center justify-center"><User className="w-6 h-6 text-orange-600" /></div>
-          <div>
-            <h3 className="font-bold text-orange-900 text-xl mb-1">{(() => { if (requester?.gender === "זכר") return "פונה אנונימי"; else if (requester?.gender === "נקבה") return "פונה אנונימית"; else return "פונה"; })()}</h3>
-            <div className="flex items-center gap-4 text-sm text-orange-700">
-              <span className="flex items-center gap-1"><span className="w-2 h-2 bg-orange-400 rounded-full"></span>גיל: {requester?.age ?? "—"}</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 bg-orange-400 rounded-full"></span>מגדר: {requester?.gender ?? "—"}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="mb-4"><div className="bg-white/60 rounded-lg p-3 border border-orange-100"><h4 className="font-semibold text-orange-800 text-sm mb-1">סיבת הפנייה</h4><p className="text-orange-700 leading-relaxed">{requester?.reason ?? "—"}</p></div></div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="bg-white/60 rounded-lg p-3 border border-orange-100">
-          <div className="flex items-center gap-2 mb-2">
-            <Calendar className="w-4 h-4 text-orange-600" />
-            <h4 className="font-semibold text-orange-800 text-sm">תדירות</h4>
-          </div>
-          <p className="text-orange-700 text-sm">
-            {formatVolunteerList(requester?.frequency)}
-          </p>
-        </div>
-
-        <div className="bg-white/60 rounded-lg p-3 border border-orange-100">
-          <div className="flex items-center gap-2 mb-2">
-            <Clock className="w-4 h-4 text-orange-600" />
-            <h4 className="font-semibold text-orange-800 text-sm">זמנים מועדפים</h4>
-          </div>
-          <p className="text-orange-700 text-sm">
-            {formatVolunteerList(requester?.preferredTimes)}
-          </p>
-        </div>
-
-        <div className="bg-white/60 rounded-lg p-3 border border-orange-100">
-          <div className="flex items-center gap-2 mb-2">
-            <Phone className="w-4 h-4 text-orange-600" />
-            <h4 className="font-semibold text-orange-800 text-sm">העדפת שיחה</h4>
-          </div>
-          <p className="text-orange-700 text-sm">
-            {formatVolunteerList(requester?.chatPref)}
-          </p>
-        </div>
-      </div>
-
-      {/* Shared Custom Fields from Requester */}
-      {requesterAdminConfig && requesterAdminConfig.customFields && requesterAdminConfig.customFields.length > 0 && requester &&
-      requesterAdminConfig.customFields.some(field => field.shareWithPartner === true && requester.hasOwnProperty(field.name)) && (
-        <div className="mt-4 pt-4 border-t border-orange-200">
-          <h4 className="font-semibold text-orange-800 text-md mb-2">מידע נוסף מהפונה:</h4>
-          <div className="space-y-1 text-sm">
-            {Object.entries(requester).map(([key, value]) => {
-              const fieldDef = requesterAdminConfig.customFields.find(
-                (f) => f.name === key && f.shareWithPartner === true
-              );
-              if (fieldDef) {
-                let displayValue = value;
-                if (Array.isArray(value)) {
-                  displayValue = value.join(", ");
-                } else if (typeof value === 'boolean') {
-                  displayValue = value ? "כן" : "לא";
-                }
-                return (
-                  <p key={key} className="text-orange-700">
-                    <strong className="text-orange-800">{fieldDef.label}:</strong> {displayValue}
-                  </p>
-                );
-              }
-              return null;
-            })}
-          </div>
-        </div>
-      )}
-
-      {variant === "direct" ? (
-        <div className="flex gap-2 mt-4 pt-4 border-t border-orange-200">
-          <Button onClick={() => onAction(req, "accept")}>אשר</Button>
-          <Button variant="outline" onClick={() => onAction(req, "decline")}>
-            דחה
-          </Button>
-        </div>
-      ) : variant === "admin_approval" ? (
-        <div className="flex gap-2 mt-4 pt-4 border-t border-orange-200">
-          <Button variant="destructive" onClick={() => onAction(req, "withdraw")}>בטל בקשה</Button>
-        </div>
-      ) : (
-        <div className="mt-4 pt-4 border-t border-orange-200">
-          <Button onClick={() => onAction(req, "take")}>קח פונה זה</Button>
-        </div>
-      )}
     </div>
   );
 }
