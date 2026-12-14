@@ -1,27 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { db } from "../../config/firebaseConfig";
-import { createNotification } from "./volunteerDashboardApi";
-import {
-  collection,
-  doc,
-  addDoc,
-  getDoc,
-  getDocs,
-  updateDoc,
-  onSnapshot,
-  query,
-  orderBy,
-  serverTimestamp,
-  writeBatch,
-} from "firebase/firestore";
 import { Button } from "../ui/Button";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import ChatPanel from "../ui/ChatPanel";
 import CustomAlert from "../ui/CustomAlert";
 import ChatButton from "../ui/ChatButton";
-import { generateRandomId } from "../../utils/firebaseHelpers";
 import { useVolunteerDashboard } from "./useVolunteerDashboard";
+import { useVolunteerChat } from "./useVolunteerChat";
 import VolunteerDashboardTabs from "./VolunteerDashboardTabs";
 import VolunteerMatchCard from "./VolunteerMatchCard";
 import VolunteerRequestSections from "./VolunteerRequestSections";
@@ -49,160 +33,29 @@ export default function VolunteerDashboard() {
     handleScheduleSession,
   } = useVolunteerDashboard();
   const userData = volProfile;
+  const {
+    activeMatchId,
+    messages,
+    newMsg,
+    setNewMsg,
+    showAdminChatPanel,
+    adminMessages,
+    adminNewMsg,
+    setAdminNewMsg,
+    closeAdminChat,
+    closeChat,
+    openChat,
+    sendMessage,
+    openAdminChat,
+    sendAdminMessage,
+  } = useVolunteerChat({
+    user,
+    matches,
+    volProfile,
+    requestedChatId: searchParams.get("chatWith"),
+    setAlertMessage,
+  });
 
-  const [activeMatchId, setActiveMatchId] = useState(null);
-  const [messages, setMessages] = useState([]);
-  const [newMsg, setNewMsg] = useState("");
-  const unsubChat = useRef(null);
-  const [showAdminChatPanel, setShowAdminChatPanel] = useState(false);
-  const [adminMessages, setAdminMessages] = useState([]);
-  const [adminNewMsg, setAdminNewMsg] = useState("");
-
-  const closeAdminChat = useCallback(() => {
-    setShowAdminChatPanel(false);
-    setAdminMessages([]);
-    setAdminNewMsg("");
-  }, []);
-
-  const openChat = useCallback(async (matchId) => {
-    if (!user) return;
-    closeAdminChat();
-    setActiveMatchId(matchId);
-    
-    // Mark all messages from requester as seen
-    const messagesRef = collection(db, "conversations", matchId, "messages");
-    const messagesSnapshot = await getDocs(messagesRef);
-    
-    const batch = writeBatch(db);
-    messagesSnapshot.docs.forEach(messageDoc => {
-      const messageData = messageDoc.data();
-      if (messageData.senderId !== user.uid && !messageData.seenByOther) {
-        // Mark messages from requester as seen by volunteer
-        batch.update(messageDoc.ref, { seenByOther: true });
-      }
-    });
-    await batch.commit();
-    
-    unsubChat.current?.();
-    unsubChat.current = onSnapshot(
-      query(collection(db, "conversations", matchId, "messages"), orderBy("createdAt", "asc")),
-      (snap) => setMessages(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
-    );
-  }, [closeAdminChat, user]);
-
-  const closeChat = () => {
-    setActiveMatchId(null);
-    unsubChat.current?.();
-    unsubChat.current = null;
-    setMessages([]);
-  };
-
-  useEffect(() => {
-    const chatWithMatchId = searchParams.get("chatWith");
-    if (
-      chatWithMatchId &&
-      matches.some((match) => match.id === chatWithMatchId) &&
-      activeMatchId !== chatWithMatchId
-    ) {
-      void openChat(chatWithMatchId);
-    }
-  }, [activeMatchId, matches, openChat, searchParams]);
-
-  const sendMessage = async () => {
-    if (!newMsg.trim() || !activeMatchId || !user) return;
-    const currentMatch = matches.find(m => m.id === activeMatchId);
-    if (!currentMatch) {
-      console.error("Could not find active match data to send notification.");
-      return;
-    }
-    try {
-      await addDoc(
-        collection(db, "conversations", activeMatchId, "messages"),
-        {
-          text: newMsg.trim(),
-          senderId: user.uid,
-          createdAt: serverTimestamp(),
-          seenByOther: false,
-        }
-      );
-      await createNotification(
-        currentMatch.requesterId,
-        `הודעה חדשה מ־${volProfile?.fullName || "מתנדב"}`,
-        `/requester-dashboard?chatWith=${activeMatchId}`
-      );
-      setNewMsg("");
-    } catch (error) {
-      console.error("Error sending message or notification:", error);
-      setAlertMessage({ message: "שגיאה בשליחת ההודעה", type: "error" });
-    }
-  };
-
-  const openAdminChat = async () => {
-    if (!user) return;
-    if (unsubChat.current) closeChat();
-  
-    setAdminMessages([]);
-    let convoId = "";
-    try {
-      const userDoc = await getDoc(doc(db, "Users", "Info", "Volunteers", user.uid));
-      convoId = userDoc.data().conversationsWithAdminId;
-      if (!convoId) {
-        convoId = generateRandomId();
-        await updateDoc(doc(db, "Users", "Info", "Volunteers", user.uid), {
-          conversationsWithAdminId: convoId,
-        });
-      }
-      
-      // Mark all messages from admin as seen
-      const messagesRef = collection(db, "conversations", convoId, "messages");
-      const messagesSnapshot = await getDocs(messagesRef);
-      
-      const batch = writeBatch(db);
-      messagesSnapshot.docs.forEach(messageDoc => {
-        const messageData = messageDoc.data();
-        if (messageData.senderId === "1" && !messageData.seenByOther) {
-          // Mark messages from admin as seen by volunteer
-          batch.update(messageDoc.ref, { seenByOther: true });
-        }
-      });
-      await batch.commit();
-      
-      const msgs = await getDocs(
-        query(
-          collection(db, "conversations", convoId, "messages"),
-          orderBy("timestamp")
-        )
-      );
-      setAdminMessages(msgs.docs.map((d) => ({ id: d.id, ...d.data() })));
-      
-    } catch (error) {
-      console.error("Error opening admin chat:", error);
-      setAlertMessage({message: "אירעה שגיאה בפתיחת הצ'אט. אנא נסה שוב", type: "error"});
-    }
-    setShowAdminChatPanel(true);
-    setAdminNewMsg("");
-  };
-
-  const sendAdminMessage = async () => {
-    if (!adminNewMsg.trim() || !user) return;
-    const userDoc = await getDoc(doc(db, "Users", "Info", "Volunteers", user.uid));
-    const convoId = userDoc.data().conversationsWithAdminId;
-    if (!convoId) {
-      setAlertMessage({message: "אירעה שגיאה בשליחת ההודעה. אנא נסה שוב", type: "error"});
-      return;
-    }
-    await addDoc(
-      collection(db, "conversations", convoId, "messages"),
-      {
-        text: adminNewMsg.trim(),
-        senderId: user.uid,
-        timestamp: serverTimestamp(),
-        seenByOther: false,
-      }
-    );
-    setAdminMessages(prev => [...prev, { text: adminNewMsg.trim(), senderId: user.uid, timestamp: serverTimestamp(), seenByOther: false }]);
-    setAdminNewMsg("");
-  };  
   if (!authChecked || loading || !user) {
     return <LoadingSpinner />;
   }

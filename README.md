@@ -536,6 +536,15 @@ counts, calendar links, and session status grouping.
 Run `npm test -- --run src/components/dashboards/VolunteerMatchCard.test.tsx src/components/dashboards/VolunteerSessionModal.test.tsx src/components/dashboards/VolunteerSessionScheduler.test.tsx src/components/dashboards/VolunteerSessionCompletionModal.test.tsx src/components/dashboards/volunteerDashboardApi.test.ts src/components/dashboards/useVolunteerDashboard.test.tsx`
 for stage 23d tests.
 
+### Volunteer dashboard migration (stage 23e): chat wiring
+
+Match and admin chat state, Firestore reads/writes, unread-message updates, and
+message notifications now live in the typed `useVolunteerChat.ts` hook. The
+dashboard continues using the shared `ChatPanel` and `ChatButton` components.
+
+Run `npm test -- --run src/components/dashboards/useVolunteerChat.test.tsx`
+for stage 23e tests.
+
 Remaining JavaScript migration targets include `VolunteerDashboard.jsx` and
 the JavaScript maintenance scripts under `scripts`.
 
