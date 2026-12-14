@@ -1,18 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { User, Calendar, Clock, MessageCircle, Plus, X } from "lucide-react";
 import { db } from "../../config/firebaseConfig";
-import {
-  createNotification,
-  fetchRequesterAdminConfig,
-} from "./volunteerDashboardApi";
-import {
-  buildVolunteerGoogleCalendarLink,
-  formatVolunteerSessionTime,
-  getVolunteerSessionLocationIcon,
-  getVolunteerSessionStatusClass,
-  groupVolunteerSessions,
-} from "./volunteerDashboardUtils";
+import { createNotification } from "./volunteerDashboardApi";
 import {
   collection,
   doc,
@@ -22,10 +11,8 @@ import {
   updateDoc,
   onSnapshot,
   query,
-  where,
   orderBy,
   serverTimestamp,
-  increment,
   writeBatch,
 } from "firebase/firestore";
 import { Button } from "../ui/Button";
@@ -36,8 +23,8 @@ import ChatButton from "../ui/ChatButton";
 import { generateRandomId } from "../../utils/firebaseHelpers";
 import { useVolunteerDashboard } from "./useVolunteerDashboard";
 import VolunteerDashboardTabs from "./VolunteerDashboardTabs";
+import VolunteerMatchCard from "./VolunteerMatchCard";
 import VolunteerRequestSections from "./VolunteerRequestSections";
-// Removed import SessionScheduler from "../modals/SessionScheduler"; 
 
 export default function VolunteerDashboard() {
   const [searchParams] = useSearchParams();
@@ -59,14 +46,13 @@ export default function VolunteerDashboard() {
     flipPersonal,
     toggleAvailability,
     handleRequestAction,
+    handleScheduleSession,
   } = useVolunteerDashboard();
   const userData = volProfile;
 
   const [activeMatchId, setActiveMatchId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState("");
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
-  const [selectedMatch, setSelectedMatch] = useState(null);
   const unsubChat = useRef(null);
   const [showAdminChatPanel, setShowAdminChatPanel] = useState(false);
   const [adminMessages, setAdminMessages] = useState([]);
@@ -151,17 +137,6 @@ export default function VolunteerDashboard() {
     }
   };
 
-  const openScheduleModal = (match) => {
-    setSelectedMatch(match);
-    setShowScheduleModal(true);
-  };
-
-  const closeScheduleModal = () => {
-    setShowAdminChatPanel(false);
-    setSelectedMatch(null);
-    setShowScheduleModal(false);
-  };
-
   const openAdminChat = async () => {
     if (!user) return;
     if (unsubChat.current) closeChat();
@@ -228,52 +203,6 @@ export default function VolunteerDashboard() {
     setAdminMessages(prev => [...prev, { text: adminNewMsg.trim(), senderId: user.uid, timestamp: serverTimestamp(), seenByOther: false }]);
     setAdminNewMsg("");
   };  
-
-
-  const handleScheduleSession = async ({ match, scheduledTime, duration, location, notes, onSuccess, onError }) => {
-    try {
-      const sessionData = {
-        matchId: match.id,
-        volunteerId: match.volunteerId,
-        requesterId: match.requesterId,
-        scheduledTime: new Date(scheduledTime),
-        status: "scheduled",
-        notes: notes,
-        durationMinutes: duration,
-        location: location,
-        createdAt: serverTimestamp(),
-      };
-      await addDoc(collection(db, "Sessions"), sessionData);
-      
-      // --- NOTIFICATION LOGIC ADDED HERE ---
-      const formattedDate = new Date(scheduledTime).toLocaleString('he-IL', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      await createNotification(
-        match.requesterId,
-        `${userData?.fullName || 'המתנדב/ת'} קבע/ה פגישה חדשה בתאריך ${formattedDate}`,
-        "/requester-dashboard"
-      );
-      // --- END OF NOTIFICATION LOGIC ---
-
-      // Update the match with the session reference AND increment totalSessions
-      await updateDoc(doc(db, "Matches", match.id), {
-        totalSessions: increment(1) // Increment totalSessions by 1
-      });
-      setAlertMessage({message: "המפגש נקבע בהצלחה!", type: "success"});
-      onSuccess?.();
-      return true;
-    } catch (error) {
-      console.error("Error scheduling session:", error);
-      onError?.(error);
-      return false;
-    }
-  };
-
   if (!authChecked || loading || !user) {
     return <LoadingSpinner />;
   }
@@ -341,12 +270,11 @@ export default function VolunteerDashboard() {
             {matches.length > 0 ? (
               <div className="space-y-4">
                 {matches.map((match) => (
-                  <MatchCard
+                  <VolunteerMatchCard
                     key={match.id}
                     match={match}
                     onOpenChat={() => openChat(match.id)}
                     onCloseChat={closeChat}
-                    onScheduleSession={() => openScheduleModal(match)}
                     activeMatchId={activeMatchId}
                     handleScheduleSession={handleScheduleSession}
                   />
@@ -391,455 +319,11 @@ export default function VolunteerDashboard() {
         currentUserId={user.uid}
       />
 
-      {/* Schedule Session Modal */}
-      {showScheduleModal && selectedMatch && (
-        <SessionScheduler
-          match={selectedMatch}
-          onClose={closeScheduleModal}
-          handleScheduleSession={handleScheduleSession}
-        />
-      )}
       <CustomAlert
         message={alertMessage?.message}
         onClose={() => setAlertMessage(null)}
         type={alertMessage?.type}
       />
-    </div>
-  );
-}
-
-function MatchCard({ match, onOpenChat, onCloseChat, onScheduleSession, activeMatchId, handleScheduleSession }) {
-  const { requester } = match;
-  const isChatOpen = activeMatchId === match.id;
-  const [sessions, setSessions] = useState([]);
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
-  const [showUpcomingSessionsModal, setShowUpcomingSessionsModal] = useState(false);
-  const [showPastSessionsModal, setShowPastSessionsModal] = useState(false);
-  const [showCompletedSessionsModal, setShowCompletedSessionsModal] = useState(false);
-  const [requesterAdminConfig, setRequesterAdminConfig] = useState(null); // State for requester's admin config
-
-  useEffect(() => {
-    const sessionsRef = collection(db, "Sessions");
-    const unsub = onSnapshot(query(sessionsRef, where("matchId", "==", match.id), orderBy("scheduledTime", "asc")), (snapshot) => {
-      setSessions(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), scheduledTime: doc.data().scheduledTime?.toDate() })));
-    });
-    return unsub;
-  }, [match.id]);
-
-  useEffect(() => {
-    if (!match?.requesterId) return undefined;
-    let active = true;
-    fetchRequesterAdminConfig()
-      .then((config) => {
-        if (active) setRequesterAdminConfig(config);
-      })
-      .catch((error) => {
-        console.error("[MatchCard - VolunteerDashboard] Error fetching requester admin config:", error);
-        if (active) setRequesterAdminConfig({ customFields: [] });
-      });
-    return () => {
-      active = false;
-    };
-  }, [match?.requesterId]);
-
-  // Split sessions into categories: upcoming, past (needing completion), and completed
-  const now = new Date();
-  const { upcomingSessions, pastSessions, completedSessions } = groupVolunteerSessions(sessions, now);
-
-  const pastSessionsNeedingCompletionCount = pastSessions.length;
-
-  return (
-    <div className="border border-orange-100 bg-orange-100 rounded-lg p-4">
-      {/* Header Section */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 bg-orange-200 rounded-full flex items-center justify-center">
-            <User className="w-6 h-6 text-orange-600" />
-          </div>
-          <div>
-            <h3 className="font-bold text-orange-900 text-xl mb-1">
-              {requester?.fullName || "פונה ללא שם"}
-            </h3>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-orange-700">
-              <span className="flex items-center gap-1">
-                <span className="w-2 h-2 bg-orange-400 rounded-full"></span>
-                גיל: {requester?.age ?? "—"}
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-2 h-2 bg-orange-400 rounded-full"></span>
-                מגדר: {requester?.gender ?? "—"}
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-2 h-2 bg-orange-400 rounded-full"></span>
-                טלפון: {requester?.phone ?? "—"}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Shared Custom Fields from Requester */}
-      {requester && requesterAdminConfig && Array.isArray(requesterAdminConfig.customFields) && 
-       requesterAdminConfig.customFields.some(field => field.shareWithPartner === true && requester.hasOwnProperty(field.name)) && (
-        <div className="mt-4 pt-4 border-t border-orange-200">
-          <h4 className="font-semibold text-orange-800 text-md mb-2">מידע נוסף מהפונה:</h4>
-          <div className="space-y-1 text-sm">
-            {requesterAdminConfig.customFields.map((fieldDef) => {
-              console.log("[MatchCard - VolunteerDashboard] Checking field:", fieldDef.shareWithPartner, "for requester:", requester);
-              // Check if this field should be shared and if the requester has a value for it
-              if (fieldDef.shareWithPartner === true && requester.hasOwnProperty(fieldDef.name)) {
-                const value = requester[fieldDef.name];
-
-                let displayValue = value;
-                if (Array.isArray(value)) {
-                  displayValue = value.join(", ");
-                } else if (typeof value === 'boolean') {
-                  displayValue = value ? "כן" : "לא";
-                } else if (value === null || value === undefined || value === '') {
-                  // Don't render empty fields
-                  return null;
-                }
-
-                return (
-                  <p key={fieldDef.name} className="text-orange-700">
-                    <strong className="text-orange-800">{fieldDef.label}:</strong> {String(displayValue)}
-                  </p>
-                );
-              }
-              return null;
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Chat and Schedule Buttons */}
-      <div className="flex gap-2 flex-wrap">
-        <ChatButton
-          conversationId={match.id}
-          onClick={isChatOpen ? onCloseChat : () => onOpenChat(match.id)}
-          currentUserId={match.volunteerId}
-          otherUserId={match.requesterId}
-          isAdminChat={false}
-          className="flex items-center gap-2"
-        >
-          {isChatOpen ? "סגור שיחה" : "💬 פתח שיחה"}
-        </ChatButton>
-        <Button
-          variant="outline"
-          onClick={() => setShowScheduleModal(true)}
-          className="flex items-center gap-2"
-        >
-          <Plus className="w-4 h-4" />
-          קבע מפגש
-        </Button>
-        {upcomingSessions.length > 0 && (
-          <Button
-            variant="outline"
-            onClick={() => setShowUpcomingSessionsModal(true)}
-            className="flex items-center gap-2"
-          >
-            מפגשים מתוכננים ({upcomingSessions.length})
-          </Button>
-        )}
-        {pastSessionsNeedingCompletionCount > 0 && (
-          <Button
-            variant="outline"
-            onClick={() => setShowPastSessionsModal(true)}
-            className="flex items-center gap-2 border-orange-500 text-orange-600 hover:bg-orange-50"
-          >
-            מפגשים להשלמה ({pastSessionsNeedingCompletionCount})
-          </Button>
-        )}
-        {completedSessions.length > 0 && (
-          <Button
-            variant="outline"
-            onClick={() => setShowCompletedSessionsModal(true)}
-            className="flex items-center gap-2"
-          >
-            מפגשים שהושלמו ({completedSessions.length})
-          </Button>
-        )}
-      </div>
-
-      {/* Modals */}
-      {showScheduleModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-            <SessionScheduler
-              match={match}
-              onClose={() => setShowScheduleModal(false)}
-              handleScheduleSession={handleScheduleSession}
-            />
-          </div>
-        )}
-      {showUpcomingSessionsModal && (
-        <SessionModal
-          title="מפגשים מתוכננים"
-          sessions={upcomingSessions}
-          onClose={() => setShowUpcomingSessionsModal(false)}
-          partnerName={requester?.fullName}
-        />
-      )}
-      {showPastSessionsModal && (
-        <SessionModal
-          title="מפגשים להשלמה"
-          sessions={pastSessions}
-          onClose={() => setShowPastSessionsModal(false)}
-          showCompletionButton={true}
-          partnerName={requester?.fullName}
-        />
-      )}
-      {showCompletedSessionsModal && (
-        <SessionModal
-          title="מפגשים שהושלמו"
-          sessions={completedSessions}
-          onClose={() => setShowCompletedSessionsModal(false)}
-          readOnly={true}
-          partnerName={requester?.fullName}
-        />
-      )}
-    </div>
-  );
-}
-
-function SessionModal({ title, sessions, onClose, showCompletionButton = false, readOnly = false, partnerName }) {
-  const [sessionToComplete, setSessionToComplete] = useState(null);
-  const now = new Date();
-
-  const handleSessionCompletion = () => {
-    setSessionToComplete(null);
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white p-4 rounded-lg border border-orange-200 max-w-md w-full">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold text-orange-800">{title}</h3>
-          <button 
-            onClick={onClose}
-            className="text-orange-400 hover:text-orange-600"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {sessions.length === 0 ? (
-          <p className="text-center text-orange-500 py-4">
-            אין מפגשים זמינים להצגה.
-          </p>
-        ) : (
-          <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
-            {sessions.map(session => (
-              <div 
-                key={session.id} 
-                className={`p-3 rounded-md text-sm transition-colors ${getVolunteerSessionStatusClass(session, now)}`}
-              >
-                <div className="font-medium text-orange-800 flex items-center justify-between">
-                  <span>{formatVolunteerSessionTime(session.scheduledTime)}</span>
-                  {session.status === 'completed' && (
-                    <span className="text-green-600 text-xs bg-green-100 px-2 py-1 rounded-full">
-                      הושלם
-                    </span>
-                  )}
-                </div>
-                
-                <div className="text-orange-600 mt-1">
-                  {getVolunteerSessionLocationIcon(session.location)}{' '}
-                  {session.location === 'video' ? 'שיחת וידאו' :
-                   session.location === 'phone' ? 'שיחת טלפון' : 'פגישה פיזית'}
-                  {' • '}{session.durationMinutes} דקות
-                </div>
-
-                {session.notes && (
-                  <div className="text-orange-500 mt-2 bg-white/50 p-2 rounded">
-                    <strong>הערות:</strong> {session.notes}
-                  </div>
-                )}
-
-                {session.sessionSummary && (
-                  <div className="text-orange-500 mt-2 bg-white/50 p-2 rounded">
-                    <strong>סיכום:</strong> {session.sessionSummary}
-                  </div>
-                )}
-
-                {!readOnly && session.scheduledTime > now && (
-                  <a
-                    href={buildVolunteerGoogleCalendarLink(session, partnerName)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 hover:bg-orange-100 hover:text-orange-900 h-9 px-4 py-2 border border-orange-200 bg-orange-50 text-orange-700"
-                  >
-                    🗓️ הוסף ליומן גוגל
-                  </a>
-                )}
-
-                {showCompletionButton && session.scheduledTime < now && session.status !== 'completed' && (
-                  <div className="mt-2">
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setSessionToComplete(session)}
-                      className="w-full border-orange-400 text-orange-600 hover:bg-orange-50"
-                    >
-                      סמן כהושלם והוסף סיכום
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Session Completion Modal */}
-        {sessionToComplete && (
-          <SessionCompletionModal
-            session={sessionToComplete}
-            onClose={() => setSessionToComplete(null)}
-            onSubmit={handleSessionCompletion}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
-
-function SessionCompletionModal({ session, onClose, onSubmit }) {
-  const [summary, setSummary] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState(null);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setError(null);
-
-    try {
-      const sessionRef = doc(db, "Sessions", session.id);
-      await updateDoc(sessionRef, {
-        status: "completed",
-        sessionSummary: summary,
-        completedAt: serverTimestamp(),
-      });
-      onSubmit(); // This will trigger handleSessionCompletion in the parent
-    } catch (err) {
-      console.error("Error completing session:", err);
-      setError("אירעה שגיאה בעדכון המפגש. אנא נסה שוב.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white p-6 rounded-lg border border-orange-200 shadow-lg max-w-md w-full">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-xl font-semibold text-orange-800">סיכום מפגש</h3>
-          <button
-            onClick={onClose}
-            className="text-orange-400 hover:text-orange-600"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {error && (
-          <div className="bg-red-50 text-red-600 p-2 rounded-md mb-4">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-orange-700 mb-1">
-              סיכום קצר של המפגש (יוצג למנהל בלבד)
-            </label>
-            <textarea
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              rows={4}
-              className="w-full rounded-md border border-orange-200 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
-              placeholder="מה עלה במפגש? האם יש דברים שחשוב שהמנהל יידע?"
-            />
-          </div>
-
-          <div className="flex gap-2 pt-2">
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className={isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}
-            >
-              {isSubmitting ? 'מעדכן...' : 'שמור סיכום וסמן כהושלם'}
-            </Button>
-            <Button type="button" variant="outline" onClick={onClose}>
-              ביטול
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function SessionScheduler({ match, onClose, handleScheduleSession }) {
-  const [scheduledTime, setScheduledTime] = useState("");
-  const [duration, setDuration] = useState(60);
-  const [location, setLocation] = useState("video");
-  const [notes, setNotes] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState(null);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!scheduledTime) {
-      setError("נא לבחור זמן למפגש");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setError(null);
-    await handleScheduleSession({
-      match,
-      scheduledTime,
-      duration,
-      location,
-      notes,
-      onSuccess: () => {
-        onClose();
-      },
-      onError: (error) => {
-        setError("אירעה שגיאה בקביעת המפגש. נא לנסות שוב.");
-        console.error(error);
-      }
-    });
-    setIsSubmitting(false);
-  };
-
-  const durationOptions = [{ value: 30, label: "30 דקות" }, { value: 45, label: "45 דקות" }, { value: 60, label: "שעה" }, { value: 90, label: "שעה וחצי" }];
-  const locationOptions = [{ value: "video", label: "שיחת וידאו" }, { value: "phone", label: "שיחת טלפון" }, { value: "in_person", label: "פגישה פיזית" }];
-
-  return (
-    <div className="bg-white p-6 rounded-lg border border-orange-200 shadow-lg max-w-md w-full">
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-xl font-semibold text-orange-800">קביעת מפגש חדש</h3>
-        <button
-          onClick={onClose}
-          className="text-orange-400 hover:text-orange-600"
-        >
-          <X className="w-5 h-5" />
-        </button>
-      </div>
-
-      {error && (
-        <div className="bg-red-50 text-red-600 p-2 rounded-md mb-4">
-          {error}
-        </div>
-      )}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div><label className="block text-sm font-medium text-orange-700 mb-1"><Calendar className="inline-block w-4 h-4 ml-1" />תאריך ושעה</label><input type="datetime-local" value={scheduledTime} onChange={(e) => setScheduledTime(e.target.value)} className="w-full rounded-md border border-orange-200 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-orange-400" required /></div>
-        <div><label className="block text-sm font-medium text-orange-700 mb-1"><Clock className="inline-block w-4 h-4 ml-1" />משך המפגש</label><select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="w-full rounded-md border border-orange-200 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-orange-400">{durationOptions.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
-        <div><label className="block text-sm font-medium text-orange-700 mb-1"><MessageCircle className="inline-block w-4 h-4 ml-1" />אופן המפגש</label><select value={location} onChange={(e) => setLocation(e.target.value)} className="w-full rounded-md border border-orange-200 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-orange-400">{locationOptions.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
-        <div><label className="block text-sm font-medium text-orange-700 mb-1"><MessageCircle className="inline-block w-4 h-4 ml-1" />הערות למפגש</label><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className="w-full rounded-md border border-orange-200 py-2 px-3 focus:outline-none focus:ring-2 focus:ring-orange-400" placeholder="הערות או נושאים לדיון..." /></div>
-        <div className="flex gap-2 pt-2"><Button type="submit" disabled={isSubmitting} className={isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}>{isSubmitting ? 'מעדכן...' : 'קבע מפגש'}</Button><Button type="button" variant="outline" onClick={onClose}>ביטול</Button></div>
-      </form>
     </div>
   );
 }

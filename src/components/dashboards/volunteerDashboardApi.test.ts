@@ -5,8 +5,10 @@ import {
   doc,
   getDoc,
   serverTimestamp,
+  updateDoc,
 } from "firebase/firestore";
 import {
+  completeVolunteerSession,
   createNotification,
   fetchRequester,
   fetchRequesterAdminConfig,
@@ -18,6 +20,7 @@ const firestoreMocks = vi.hoisted(() => ({
   doc: vi.fn(() => "document"),
   getDoc: vi.fn(),
   serverTimestamp: vi.fn(() => "server-time"),
+  updateDoc: vi.fn(),
 }));
 
 vi.mock("../../config/firebaseConfig", () => ({ db: "test-db" }));
@@ -73,5 +76,16 @@ describe("volunteer dashboard API", () => {
       read: false,
     });
     expect(serverTimestamp).toHaveBeenCalledOnce();
+  });
+
+  test("marks a session completed with its summary and server timestamp", async () => {
+    await completeVolunteerSession("session-1", "Conversation summary");
+
+    expect(doc).toHaveBeenCalledWith("test-db", "Sessions", "session-1");
+    expect(updateDoc).toHaveBeenCalledWith("document", {
+      status: "completed",
+      sessionSummary: "Conversation summary",
+      completedAt: "server-time",
+    });
   });
 });

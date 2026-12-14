@@ -70,6 +70,20 @@ export interface VolunteerDashboardSession extends Record<string, unknown> {
   sessionSummary?: string;
 }
 
+export interface VolunteerDashboardScheduleInput {
+  match: VolunteerDashboardMatch;
+  scheduledTime: string;
+  duration: number;
+  location: VolunteerSessionLocation;
+  notes: string;
+  onSuccess?: () => void;
+  onError?: (error: unknown) => void;
+}
+
+export type ScheduleVolunteerSession = (
+  input: VolunteerDashboardScheduleInput,
+) => Promise<boolean>;
+
 export interface VolunteerDashboardMessage {
   id?: string;
   text?: string;

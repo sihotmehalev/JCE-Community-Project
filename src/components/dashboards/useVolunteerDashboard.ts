@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  addDoc,
   arrayUnion,
   collection,
   doc,
+  increment,
   onSnapshot,
   query,
+  serverTimestamp,
   setDoc,
   updateDoc,
   where,
@@ -12,12 +15,16 @@ import {
 } from "firebase/firestore";
 import { useAuth } from "../../hooks/useAuth";
 import { db } from "../../config/firebaseConfig";
-import { fetchRequester } from "./volunteerDashboardApi";
+import {
+  createNotification,
+  fetchRequester,
+} from "./volunteerDashboardApi";
 import type {
   VolunteerDashboardAlert,
   VolunteerDashboardMatch,
   VolunteerDashboardProfile,
   VolunteerDashboardRequest,
+  VolunteerDashboardScheduleInput,
   VolunteerDashboardTab,
   VolunteerRequestAction,
 } from "./volunteerDashboardTypes";
@@ -366,6 +373,54 @@ export function useVolunteerDashboard() {
     }
   }, [user]);
 
+  const handleScheduleSession = useCallback(async ({
+    match,
+    scheduledTime,
+    duration,
+    location,
+    notes,
+    onSuccess,
+    onError,
+  }: VolunteerDashboardScheduleInput): Promise<boolean> => {
+    try {
+      await addDoc(collection(db, "Sessions"), {
+        matchId: match.id,
+        volunteerId: match.volunteerId,
+        requesterId: match.requesterId,
+        scheduledTime: new Date(scheduledTime),
+        status: "scheduled",
+        notes,
+        durationMinutes: duration,
+        location,
+        createdAt: serverTimestamp(),
+      });
+
+      const formattedDate = new Date(scheduledTime).toLocaleString("he-IL", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      await createNotification(
+        match.requesterId,
+        `${volProfile.fullName || "המתנדב/ת"} קבע/ה פגישה חדשה בתאריך ${formattedDate}`,
+        "/requester-dashboard",
+      );
+      await updateDoc(doc(db, "Matches", match.id), {
+        totalSessions: increment(1),
+      });
+
+      setAlertMessage({ message: "המפגש נקבע בהצלחה!", type: "success" });
+      onSuccess?.();
+      return true;
+    } catch (error) {
+      console.error("Error scheduling session:", error);
+      onError?.(error);
+      return false;
+    }
+  }, [volProfile.fullName]);
+
   return {
     authChecked,
     user,
@@ -384,5 +439,6 @@ export function useVolunteerDashboard() {
     flipPersonal,
     toggleAvailability,
     handleRequestAction,
+    handleScheduleSession,
   };
 }

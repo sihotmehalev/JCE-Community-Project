@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   serverTimestamp,
+  updateDoc,
 } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
 import { parseSharedProfileConfig } from "./volunteerDashboardUtils";
@@ -58,4 +59,15 @@ export async function fetchRequesterAdminConfig(): Promise<SharedProfileConfig> 
   return snapshot.exists()
     ? parseSharedProfileConfig(snapshot.data())
     : { customFields: [] };
+}
+
+export async function completeVolunteerSession(
+  sessionId: string,
+  summary: string,
+): Promise<void> {
+  await updateDoc(doc(db, "Sessions", sessionId), {
+    status: "completed",
+    sessionSummary: summary,
+    completedAt: serverTimestamp(),
+  });
 }

@@ -509,8 +509,8 @@ for the data-foundation unit tests.
 now owns the shared-auth state, volunteer profile and request/match listeners,
 availability and preference toggles, and request actions. It uses `useAuth`
 instead of creating another Firebase auth subscription; the existing route
-guards handle login redirection. Chat and session UI logic remains in the JSX
-component for later sub-stages.
+guards handle login redirection. Chat UI logic remains in the JSX component
+for a later sub-stage; match and session UI are documented in stage 23d.
 
 Run `npm test -- --run src/components/dashboards/useVolunteerDashboard.test.tsx`
 for hook coverage.
@@ -525,6 +525,16 @@ requester fields, action dispatch, tab counts/visibility, and empty states.
 
 Run `npm test -- --run src/components/dashboards/VolunteerRequestCard.test.tsx src/components/dashboards/VolunteerRequestSections.test.tsx src/components/dashboards/VolunteerDashboardTabs.test.tsx`
 for stage 23c tests.
+
+### Volunteer dashboard migration (stage 23d): match cards and sessions
+
+Active match cards, session lists, scheduling, and completion forms now live in
+typed TSX components. Session scheduling and completion writes use the
+dashboard API/hook, while preserving requester notifications, match session
+counts, calendar links, and session status grouping.
+
+Run `npm test -- --run src/components/dashboards/VolunteerMatchCard.test.tsx src/components/dashboards/VolunteerSessionModal.test.tsx src/components/dashboards/VolunteerSessionScheduler.test.tsx src/components/dashboards/VolunteerSessionCompletionModal.test.tsx src/components/dashboards/volunteerDashboardApi.test.ts src/components/dashboards/useVolunteerDashboard.test.tsx`
+for stage 23d tests.
 
 Remaining JavaScript migration targets include `VolunteerDashboard.jsx` and
 the JavaScript maintenance scripts under `scripts`.
