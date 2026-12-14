@@ -17,7 +17,7 @@ function EventSlide({ event, index, position, onSelect }: EventSlideProps) {
   if (position === "current") {
     return (
       <div className={className}>
-        <EventCard event={event} />
+        <EventCard event={event} stretch />
       </div>
     );
   }
@@ -25,7 +25,7 @@ function EventSlide({ event, index, position, onSelect }: EventSlideProps) {
   if (position === "hidden") {
     return (
       <div className={className} aria-hidden="true" inert>
-        <EventCard event={event} />
+        <EventCard event={event} stretch />
       </div>
     );
   }
@@ -46,7 +46,7 @@ function EventSlide({ event, index, position, onSelect }: EventSlideProps) {
       onClick={select}
       onKeyDown={handleKeyDown}
     >
-      <EventCard event={event}  />
+      <EventCard event={event} stretch />
     </div>
   );
 }

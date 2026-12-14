@@ -85,6 +85,26 @@ test("moves the slider when a neighbouring event is clicked or chosen with the k
   await expect(homePage.slideButton(FIRST.name)).toHaveCount(0);
 });
 
+test("keeps slider cards equally tall when an event has no phone number", async ({ page }) => {
+  await homePage.goto();
+  // THIRD has no phone number, so its card has one detail row fewer than FIRST.
+  await expect(homePage.eventCard(THIRD.name)).not.toContainText("📞");
+
+  for (const width of [1280, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    // offsetHeight ignores the scale transform applied to the side slides.
+    const heights = await Promise.all(
+      [FIRST, SECOND, THIRD].map((event) =>
+        homePage.eventCard(event.name).evaluate((card: HTMLElement) => card.offsetHeight),
+      ),
+    );
+    expect(
+      Math.max(...heights) - Math.min(...heights),
+      `slider card heights at ${width}px`,
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
 test("shows a message passed through navigation until it is dismissed", async ({ page }) => {
   await homePage.openWithNavigationState({ message: REGISTERED, type: "success" });
   await expect(homePage.alert(REGISTERED)).toBeVisible();
