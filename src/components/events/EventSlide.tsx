@@ -16,17 +16,17 @@ function EventSlide({ event, index, position, onSelect }: EventSlideProps) {
 
   if (position === "current") {
     return (
-      <div className={className}>
+      <li className={className}>
         <EventCard event={event} stretch />
-      </div>
+      </li>
     );
   }
 
   if (position === "hidden") {
     return (
-      <div className={className} aria-hidden="true" inert>
+      <li className={className} aria-hidden="true" inert>
         <EventCard event={event} stretch />
-      </div>
+      </li>
     );
   }
 
@@ -37,17 +37,20 @@ function EventSlide({ event, index, position, onSelect }: EventSlideProps) {
     select();
   };
 
+  // The button sits inside the <li> so the carousel list keeps its list items.
   return (
-    <div
-      className={className}
-      role="button"
-      tabIndex={0}
-      aria-label={`הצג את האירוע ${event.name || EVENT_FALLBACKS.name}`}
-      onClick={select}
-      onKeyDown={handleKeyDown}
-    >
-      <EventCard event={event} stretch />
-    </div>
+    <li className={className}>
+      <div
+        className="h-full"
+        role="button"
+        tabIndex={0}
+        aria-label={`הצג את האירוע ${event.name || EVENT_FALLBACKS.name}`}
+        onClick={select}
+        onKeyDown={handleKeyDown}
+      >
+        <EventCard event={event} stretch />
+      </div>
+    </li>
   );
 }
 
