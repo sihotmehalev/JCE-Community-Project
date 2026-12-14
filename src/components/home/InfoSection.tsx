@@ -1,8 +1,11 @@
-import type { ReactNode } from "react";
 import * as m from "motion/react-m";
+
 import InfoCard from "./InfoCard";
+
 import { containerVariants } from "./homeMotion";
+
 import type { InfoItem } from "./homeContent";
+import type { ReactNode } from "react";
 
 const VIEWPORT = { once: true, amount: 0.2 };
 

@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Calendar, Clock, MessageCircle, X } from "lucide-react";
-import { Button } from "../ui/Button";
+import  Button  from "../ui/Button";
 import type {
   ScheduleVolunteerSession,
   VolunteerDashboardMatch,
@@ -41,7 +41,7 @@ export default function VolunteerSessionScheduler({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!scheduledTime) {
       setError("נא לבחור זמן למפגש");

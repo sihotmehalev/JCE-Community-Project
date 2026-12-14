@@ -13,7 +13,7 @@ export default function EventCarousel({ events }: EventCarouselProps) {
 
   return (
     <div className="relative flex items-center justify-center h-[500px] perspective-1000 z-0">
-      <div className="relative w-full h-full">
+      <ul className="relative w-full min-h-44">
         {events.map((event, index) => (
           <EventSlide
             key={event.id}
@@ -23,7 +23,7 @@ export default function EventCarousel({ events }: EventCarouselProps) {
             onSelect={setCurrentIndex}
           />
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

@@ -14,7 +14,7 @@ function EventCard({ event, stretch = false }: EventCardProps) {
   const titleId = useId();
 
   return (
-    <div className={`flex justify-center w-full h-full ${stretch ? "items-stretch" : "items-center"}`}>
+    <li className={`flex justify-center w-full h-full ${stretch ? "items-stretch" : "items-center"}`}>
       <article
         aria-labelledby={titleId}
         className="w-full lg:w-[450px] rounded-xl overflow-hidden shadow-lg transform transition-transform duration-200 bg-gradient-to-br from-white to-orange-50"
@@ -27,13 +27,13 @@ function EventCard({ event, stretch = false }: EventCardProps) {
           <h2 id={titleId} className="text-xl font-bold text-orange-800 mb-2">
             {event.name || EVENT_FALLBACKS.name}
           </h2>
-          <p className="text-base text-orange-700 mb-3">
+          <p className="text-base text-orange-700 mb-3 truncate">
             {event.description || EVENT_FALLBACKS.description}
           </p>
           <EventDetails event={event} />
         </div>
       </article>
-    </div>
+    </li>
   );
 }
 

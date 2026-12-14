@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import { Dropdown } from "./Dropdown";
+import  Dropdown  from "./Dropdown";
 
 describe("Dropdown", () => {
   test("opens the menu, selects an item, and closes it", async () => {

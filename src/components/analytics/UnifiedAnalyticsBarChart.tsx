@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Button } from "../ui/Button";
+import Button from "../ui/Button";
 import { aggregateAnalyticsData, formatAnalyticsRange } from "./analyticsUtils";
 import {
   DATA_OPTIONS,
@@ -45,8 +45,14 @@ export default function UnifiedAnalyticsBarChart() {
   if (analytics.status === "error") {
     return (
       <div className="space-y-4 text-center">
-        <p role="alert" className="text-red-600">שגיאה בטעינת הנתונים</p>
-        <Button type="button" variant="outline" onClick={() => void analytics.reload()}>
+        <p role="alert" className="text-red-600">
+          שגיאה בטעינת הנתונים
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void analytics.reload()}
+        >
           נסה שוב
         </Button>
       </div>
@@ -55,12 +61,18 @@ export default function UnifiedAnalyticsBarChart() {
 
   return (
     <div className="flex w-full flex-col space-y-4">
-      <section aria-labelledby="analytics-heading" className="rounded-lg bg-white p-6 shadow">
-        <h3 id="analytics-heading" className="mb-4 font-semibold text-orange-700">
+      <section
+        aria-labelledby="analytics-heading"
+        className="rounded-lg bg-white p-6 shadow"
+      >
+        <h3
+          id="analytics-heading"
+          className="mb-4 font-semibold text-orange-700"
+        >
           סטטיסטיקה
         </h3>
         <div className="flex flex-wrap items-center gap-2">
-          {TIME_OPTIONS.map(option => (
+          {TIME_OPTIONS.map((option) => (
             <Button
               key={option.value}
               type="button"
@@ -80,7 +92,7 @@ export default function UnifiedAnalyticsBarChart() {
             </Button>
           ))}
           <span className="mx-2" aria-hidden="true" />
-          {DATA_OPTIONS.map(option => (
+          {DATA_OPTIONS.map((option) => (
             <Button
               key={option.value}
               type="button"
@@ -107,7 +119,11 @@ export default function UnifiedAnalyticsBarChart() {
               tickMargin={10}
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 12, textAnchor: "end", dominantBaseline: "middle" }}
+              tick={{
+                fontSize: 12,
+                textAnchor: "end",
+                dominantBaseline: "middle",
+              }}
               width={40}
             />
             <Tooltip />
@@ -119,7 +135,7 @@ export default function UnifiedAnalyticsBarChart() {
           <Button
             type="button"
             variant="unstyled"
-            onClick={() => setTimeOffset(offset => offset + 1)}
+            onClick={() => setTimeOffset((offset) => offset + 1)}
             className="min-w-[90px] rounded border border-orange-300 bg-white px-4 py-2 text-base text-orange-700 transition-all duration-150 hover:bg-orange-700 hover:text-white sm:px-6 sm:py-3 sm:text-lg"
           >
             הבא
@@ -130,7 +146,7 @@ export default function UnifiedAnalyticsBarChart() {
           <Button
             type="button"
             variant="unstyled"
-            onClick={() => setTimeOffset(offset => offset - 1)}
+            onClick={() => setTimeOffset((offset) => offset - 1)}
             className="min-w-[90px] rounded border border-orange-300 bg-white px-4 py-2 text-base text-orange-700 transition-all duration-150 hover:bg-orange-700 hover:text-white sm:px-6 sm:py-3 sm:text-lg"
           >
             הקודם

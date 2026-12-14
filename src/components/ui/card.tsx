@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef } from "react";
 
-export function Card({ children, ...props }: ComponentPropsWithoutRef<"div">) {
+export default function Card({ children, ...props }: ComponentPropsWithoutRef<"div">) {
   return (
     <div
       {...props}

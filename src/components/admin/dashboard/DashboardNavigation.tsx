@@ -1,6 +1,6 @@
 import { memo } from "react";
-import { Button } from "../../ui/Button";
-import { Dropdown } from "../../ui/Dropdown";
+import Button  from "../../ui/Button";
+import Dropdown  from "../../ui/Dropdown";
 import type { AdminDashboardData, AdminTab } from "./types";
 
 interface DashboardNavigationProps {

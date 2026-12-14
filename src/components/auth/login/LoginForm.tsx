@@ -12,7 +12,7 @@ interface LoginFormProps {
 }
 
 // Memoized so showing or dismissing an alert does not re-render the form.
-export const LoginForm = memo(function LoginForm({
+const LoginForm = memo(function LoginForm({
   loading,
   onLogin,
   onResetPassword,
@@ -40,3 +40,5 @@ export const LoginForm = memo(function LoginForm({
     </form>
   );
 });
+
+export default LoginForm;

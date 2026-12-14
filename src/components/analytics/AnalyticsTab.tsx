@@ -1,5 +1,5 @@
 import UnifiedAnalyticsBarChart from "./UnifiedAnalyticsBarChart";
 
-export function AdminAnalyticsTab() {
+export default function AdminAnalyticsTab() {
   return <UnifiedAnalyticsBarChart />;
 }

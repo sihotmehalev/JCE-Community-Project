@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
-import { Button } from "./Button";
+import Button from "./Button";
 import type { ButtonVariant } from "./buttonStyles";
 
 interface ChatButtonProps {

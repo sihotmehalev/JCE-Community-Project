@@ -1,9 +1,9 @@
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/card";
-import { CardContent } from "../../ui/CardContent";
+import Button from "../../ui/Button";
+import Card from "../../ui/card";
+import CardContent from "../../ui/CardContent";
 import CustomAlert from "../../ui/CustomAlert";
-import { HoverCard } from "../../ui/HoverCard";
-import { CancelMatchModal } from "../../ui/CancelMatchModal";
+import HoverCard from "../../ui/HoverCard";
+import CancelMatchModal from "../../ui/CancelMatchModal";
 import ApprovalPagination from "./ApprovalPagination";
 import SessionSummaryModal from "./SessionSummaryModal";
 import { useMatchSupervision } from "./useMatchSupervision";

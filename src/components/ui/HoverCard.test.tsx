@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
-import { HoverCard } from "./HoverCard";
+import  HoverCard  from "./HoverCard";
 
 describe("HoverCard", () => {
   test("opens on focus in a portal and formats user and custom field values", () => {

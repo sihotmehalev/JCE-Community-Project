@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
-import { Card } from "../../ui/card";
-import { CardContent } from "../../ui/CardContent";
-import { Button } from "../../ui/Button";
+import Card from "../../ui/card";
+import CardContent from "../../ui/CardContent";
+import Button from "../../ui/Button";
 import PortalAlert from "../../ui/PortalAlert";
 import AISuggestionModal from "../../modals/AISuggestionModal";
 import MatchingCandidateList from "./MatchingCandidateList";

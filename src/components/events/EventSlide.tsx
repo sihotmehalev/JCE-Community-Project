@@ -46,7 +46,7 @@ function EventSlide({ event, index, position, onSelect }: EventSlideProps) {
       onClick={select}
       onKeyDown={handleKeyDown}
     >
-      <EventCard event={event} />
+      <EventCard event={event}  />
     </div>
   );
 }

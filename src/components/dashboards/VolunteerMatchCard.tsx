@@ -8,7 +8,7 @@ import {
 } from "firebase/firestore";
 import { Plus, User } from "lucide-react";
 import { db } from "../../config/firebaseConfig";
-import { Button } from "../ui/Button";
+import  Button  from "../ui/Button";
 import ChatButton from "../ui/ChatButton";
 import {
   fetchRequesterAdminConfig,

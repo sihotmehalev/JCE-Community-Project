@@ -1,6 +1,6 @@
 import * as m from "motion/react-m";
-import { Card } from "../ui/card";
-import { CardContent } from "../ui/CardContent";
+import Card from "../ui/card";
+import CardContent from "../ui/CardContent";
 import { itemVariants } from "./homeMotion";
 import type { InfoItem } from "./homeContent";
 

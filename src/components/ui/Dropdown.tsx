@@ -20,7 +20,7 @@ interface DropdownProps {
   tabsInDropdown?: readonly string[];
 }
 
-export function Dropdown({
+export default function Dropdown({
   title,
   children,
   customButton,

@@ -6,7 +6,7 @@ interface GoogleSignInButtonProps {
   onSignIn: () => void;
 }
 
-export const GoogleSignInButton = memo(function GoogleSignInButton({
+const GoogleSignInButton = memo(function GoogleSignInButton({
   disabled,
   onSignIn,
 }: GoogleSignInButtonProps) {
@@ -24,3 +24,4 @@ export const GoogleSignInButton = memo(function GoogleSignInButton({
     </div>
   );
 });
+export default GoogleSignInButton;

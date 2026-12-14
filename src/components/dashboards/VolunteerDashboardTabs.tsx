@@ -1,5 +1,5 @@
 import type { VolunteerDashboardTab } from "./volunteerDashboardTypes";
-import { Card } from "../ui/card";
+import Card from "../ui/card";
 
 interface VolunteerDashboardTabsProps {
   personal: boolean;

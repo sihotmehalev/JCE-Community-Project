@@ -1,5 +1,5 @@
 import { Modal } from "./Modal";
-import { Button } from "../ui/Button";
+import Button from "../ui/Button";
 import { formatAdminValue } from "../admin/dashboard/matchingFormat";
 import type { AdminPerson, AdminRecord } from "../admin/dashboard/types";
 import { useAISuggestions } from "./useAISuggestions";

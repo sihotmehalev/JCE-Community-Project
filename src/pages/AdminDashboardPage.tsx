@@ -7,11 +7,11 @@ import MatchApprovalsTab from "../components/admin/dashboard/MatchApprovalsTab";
 import VolunteerApprovalsTab from "../components/admin/dashboard/VolunteerApprovalsTab";
 import UserManagementTab from "../components/admin/dashboard/UserManagementTab";
 import EventCreation from "../components/admin/event-management/AdminAddEvent";
-import { AdminEventList } from "../components/admin/event-management/AdminEventList";
-import { AdminAnalyticsTab } from "../components/analytics/AnalyticsTab";
+import AdminEventList from "../components/admin/event-management/AdminEventList";
+import AdminAnalyticsTab from "../components/analytics/AnalyticsTab";
 import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
 import type { AdminTab } from "../components/admin/dashboard/types";
-import { Button } from "../components/ui/Button";
+import Button from "../components/ui/Button";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 
 export default function AdminDashboardPage() {

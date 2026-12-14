@@ -1,6 +1,6 @@
-import { Card } from "../../../components/ui/card";
-import { CardContent } from "../../../components/ui/CardContent";
-import { Button } from "../../ui/Button";
+import Card from "../../../components/ui/card";
+import CardContent from "../../../components/ui/CardContent";
+import Button from "../../ui/Button";
 import CustomAlert from "../../ui/CustomAlert";
 import { formatAdminEventDate } from "./adminEventListUtils";
 import AdminEventEditModal from "./AdminEventEditModal";
@@ -16,7 +16,7 @@ const SORTABLE_COLUMNS: Array<{ key: AdminEventSortColumn; label: string; classN
   { key: "status", label: "סטטוס" },
 ];
 
-export function AdminEventList() {
+export default function AdminEventList() {
   const eventList = useAdminEventList();
 
   return (

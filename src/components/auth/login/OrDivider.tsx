@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-export const OrDivider = memo(function OrDivider() {
+const OrDivider = memo(function OrDivider() {
   return (
     <div className="relative flex py-5 items-center">
       <div className="flex-grow border-t border-orange-200"></div>
@@ -9,3 +9,5 @@ export const OrDivider = memo(function OrDivider() {
     </div>
   );
 });
+
+export default OrDivider;

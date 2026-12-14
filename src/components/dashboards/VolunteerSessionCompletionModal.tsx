@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { X } from "lucide-react";
-import { Button } from "../ui/Button";
+import Button from "../ui/Button";
 import { completeVolunteerSession } from "./volunteerDashboardApi";
 import type { VolunteerDashboardSession } from "./volunteerDashboardTypes";
 
@@ -19,7 +19,7 @@ export default function VolunteerSessionCompletionModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
     setError(null);
@@ -56,12 +56,18 @@ export default function VolunteerSessionCompletionModal({
         </div>
 
         {error && (
-          <div role="alert" className="mb-4 rounded-md bg-red-50 p-2 text-red-600">
+          <div
+            role="alert"
+            className="mb-4 rounded-md bg-red-50 p-2 text-red-600"
+          >
             {error}
           </div>
         )}
 
-        <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
+        <form
+          onSubmit={(event) => void handleSubmit(event)}
+          className="space-y-4"
+        >
           <div>
             <label
               htmlFor="volunteer-session-summary"

@@ -38,7 +38,7 @@ function formatDate(timestamp: unknown): string {
   }
 }
 
-export function CancelMatchModal({
+export default function CancelMatchModal({
   isOpen,
   onClose,
   match,

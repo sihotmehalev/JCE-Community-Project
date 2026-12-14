@@ -1,8 +1,8 @@
 import { Sparkles } from "lucide-react";
-import { Button } from "../ui/Button";
+import Button from "../ui/Button";
 import EmergencyButton from "../EmergencyButton/EmergencyButton";
 import LoadingSpinner from "../ui/LoadingSpinner";
-import { Card } from "../ui/card";
+import Card from "../ui/card";
 import ChatPanel from "../ui/ChatPanel";
 import CustomAlert from "../ui/CustomAlert";
 import ChatButton from "../ui/ChatButton";

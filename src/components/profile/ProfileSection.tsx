@@ -1,6 +1,6 @@
 import { memo, useId } from "react";
-import { Card } from "../ui/card";
-import { CardContent } from "../ui/CardContent";
+import Card from "../ui/card";
+import CardContent from "../ui/CardContent";
 import ProfileField from "./ProfileField";
 import type { ProfileData, ProfileSectionView } from "./types";
 

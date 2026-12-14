@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import { CancelMatchModal } from "./CancelMatchModal";
+import CancelMatchModal from "./CancelMatchModal";
 
 describe("CancelMatchModal", () => {
   test("does not render while closed", () => {

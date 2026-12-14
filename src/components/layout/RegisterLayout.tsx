@@ -1,6 +1,6 @@
 import type { SubmitEventHandler, ReactNode } from "react";
-import { Card } from "../ui/card";
-import { CardContent } from "../ui/CardContent";
+import Card from "../ui/card";
+import CardContent from "../ui/CardContent";
 
 interface RegisterLayoutProps {
   title: string;

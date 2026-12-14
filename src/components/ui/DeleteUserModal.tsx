@@ -13,7 +13,7 @@ interface DeleteUserModalProps {
   isDeleting?: boolean;
 }
 
-export function DeleteUserModal({
+export default function DeleteUserModal({
   isOpen,
   onClose,
   user,

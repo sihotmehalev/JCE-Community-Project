@@ -1,5 +1,5 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { Button } from "../ui/Button";
+import { useEffect, useState, type ChangeEvent,type SubmitEvent } from "react";
+import Button from "../ui/Button";
 import type { AdminCustomField } from "./dashboard/types";
 
 interface CustomFieldDraft extends AdminCustomField {
@@ -86,7 +86,7 @@ export default function CustomFieldEditor({
     }));
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!currentField.label.trim()) {
       window.alert("יש להזין תווית לשדה.");

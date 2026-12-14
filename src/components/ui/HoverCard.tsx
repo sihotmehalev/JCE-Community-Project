@@ -75,7 +75,7 @@ function DisplayListField({
   );
 }
 
-export function HoverCard({ user, children, adminConfig }: HoverCardProps) {
+export default function HoverCard({ user, children, adminConfig }: HoverCardProps) {
   const [show, setShow] = useState(false);
   const targetRef = useRef<HTMLSpanElement>(null);
   const [position, setPosition] = useState({ top: 0, left: 0 });

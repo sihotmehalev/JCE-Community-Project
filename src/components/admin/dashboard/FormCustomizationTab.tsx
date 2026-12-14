@@ -1,6 +1,6 @@
-import { Button } from "../../ui/Button";
-import { Card } from "../../ui/card";
-import { CardContent } from "../../ui/CardContent";
+import Button from "../../ui/Button";
+import  Card from "../../ui/card";
+import  CardContent  from "../../ui/CardContent";
 import CustomAlert from "../../ui/CustomAlert";
 import CustomFieldEditor from "../CustomFieldEditor";
 import { useFormCustomization } from "./useFormCustomization";

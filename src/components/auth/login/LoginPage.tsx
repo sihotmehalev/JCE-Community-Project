@@ -1,10 +1,10 @@
-import { Card } from "../../ui/card";
-import { CardContent } from "../../ui/CardContent";
+import Card from "../../ui/card";
+import CardContent from "../../ui/CardContent";
 import CustomAlert from "../../ui/CustomAlert";
-import { GoogleSignInButton } from "./GoogleSignInButton";
-import { LoginForm } from "./LoginForm";
-import { OrDivider } from "./OrDivider";
-import { RegisterLinks } from "./RegisterLinks";
+import GoogleSignInButton from "./GoogleSignInButton";
+import LoginForm from "./LoginForm";
+import  OrDivider  from "./OrDivider";
+import  RegisterLinks  from "./RegisterLinks";
 import { useLogin } from "./useLogin";
 
 export default function LoginPage() {

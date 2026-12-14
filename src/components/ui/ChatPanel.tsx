@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { Button } from "./Button";
+import  Button  from "./Button";
 
 interface ChatMessage {
   id?: string;

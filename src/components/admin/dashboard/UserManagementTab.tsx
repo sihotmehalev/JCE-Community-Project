@@ -1,13 +1,13 @@
 import { useCallback, useState } from "react";
-import { Card } from "../../ui/card";
-import { CardContent } from "../../ui/CardContent";
-import { Button } from "../../ui/Button";
-import { DeleteUserModal } from "../../ui/DeleteUserModal";
+import Card from "../../ui/card";
+import CardContent from "../../ui/CardContent";
+import Button from "../../ui/Button";
+import DeleteUserModal from "../../ui/DeleteUserModal";
 import ChatPanel from "../../ui/ChatPanel";
 import CustomAlert from "../../ui/CustomAlert";
 import AdminChatButton from "../../ui/AdminChatButton";
 import type { CustomAlertType } from "../../ui/CustomAlert";
-import { HoverCard } from "../../ui/HoverCard";
+import HoverCard from "../../ui/HoverCard";
 import { approveVolunteer } from "./adminApprovalApi";
 import { deleteAdminUser } from "./adminUserApi";
 import { useAdminChat } from "./useAdminChat";

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import { DeleteUserModal } from "./DeleteUserModal";
+import DeleteUserModal from "./DeleteUserModal";
 
 const userInfo = {
   fullName: "Dana Requester",
