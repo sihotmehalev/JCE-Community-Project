@@ -3,15 +3,13 @@ import LoadingSpinner from "../components/ui/LoadingSpinner";
 import PortalAlert from "../components/ui/PortalAlert";
 
 import { EVENT_SECTIONS, EVENTS_PAGE_TEXT } from "../consts/eventsPageContent";
-
-import { useEventHighlight } from "../components/events/page/useEventHighlight";
-import { useEventsFeed } from "../components/events/page/useEventsFeed";
+import { useEventsFeed } from "../hooks/useEventsFeed";
+import { useEventHighlight } from "../hooks/useEventHighlight";
 
 export default function EventsPage() {
   const feed = useEventsFeed();
-  const { highlightedId, missingEvent, dismissMissingEvent } = useEventHighlight(
-    feed.status === "ready" ? feed : null,
-  );
+  const { highlightedId, missingEvent, dismissMissingEvent } =
+    useEventHighlight(feed.status === "ready" ? feed : null);
 
   return (
     <div className="container mx-auto p-4 md:p-8">

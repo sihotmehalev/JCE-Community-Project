@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getSlidePosition } from "./slidePosition";
+import { getSlidePosition } from "../utils/slidePosition";
 
 const positionsFor = (current: number, count: number) =>
   Array.from({ length: count }, (_, index) => getSlidePosition(index, current, count));

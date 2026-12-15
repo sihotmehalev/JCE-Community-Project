@@ -4,7 +4,7 @@ import {
   formatEventDate,
   getEventDetails,
   getEventStatusStyle,
-} from "./eventFormat";
+} from "../utils/eventFormat";
 
 // Local-time components keep the expected output independent of the machine's time zone.
 const EVENING = new Date(2099, 0, 10, 18, 0);
@@ -27,8 +27,14 @@ describe("formatEventDate", () => {
 
 describe("getEventStatusStyle", () => {
   test("uses the admin list's Hebrew labels", () => {
-    expect(getEventStatusStyle("scheduled")).toMatchObject({ label: "מתוכנן", icon: { symbol: "✓" } });
-    expect(getEventStatusStyle("cancelled")).toMatchObject({ label: "מבוטל", icon: { symbol: "✕" } });
+    expect(getEventStatusStyle("scheduled")).toMatchObject({
+      label: "מתוכנן",
+      icon: { symbol: "✓" },
+    });
+    expect(getEventStatusStyle("cancelled")).toMatchObject({
+      label: "מבוטל",
+      icon: { symbol: "✕" },
+    });
     expect(getEventStatusStyle("Passed")).toEqual({
       label: "אירוע שהסתיים",
       className: "bg-orange-100 text-orange-800",
@@ -53,8 +59,11 @@ describe("getEventDetails", () => {
   });
 
   test("prefers Contact_info, then phoneNumber, then phone", () => {
-    const phoneOf = (event: object) => getEventDetails({ id: "e1", ...event })[3]?.text;
-    expect(phoneOf({ Contact_info: "1", phoneNumber: "2", phone: "3" })).toBe("1");
+    const phoneOf = (event: object) =>
+      getEventDetails({ id: "e1", ...event })[3]?.text;
+    expect(phoneOf({ Contact_info: "1", phoneNumber: "2", phone: "3" })).toBe(
+      "1",
+    );
     expect(phoneOf({ phoneNumber: "2", phone: "3" })).toBe("2");
     expect(phoneOf({ phone: "3" })).toBe("3");
   });

@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
-import { subscribeToEvents } from "../eventsApi";
-import { splitEventsByTime, type EventLists } from "../../../utils/eventLists";
+
+import { splitEventsByTime } from "../utils/eventLists";
+
+import { subscribeToEvents } from "../api/eventsApi";
+
+import type { EventLists } from "../utils/eventLists";
 
 export type EventsFeed =
   | { status: "loading" }
@@ -14,7 +18,11 @@ export function useEventsFeed(): EventsFeed {
   useEffect(
     () =>
       subscribeToEvents(
-        (events) => setFeed({ status: "ready", ...splitEventsByTime(events, new Date()) }),
+        (events) =>
+          setFeed({
+            status: "ready",
+            ...splitEventsByTime(events, new Date()),
+          }),
         (error) => {
           console.error("Error fetching events in real-time:", error);
           setFeed({ status: "error" });

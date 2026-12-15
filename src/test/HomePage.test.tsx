@@ -2,10 +2,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import HomePage from "../../pages/HomePage";
-import EventSlider from "../events/EventSlider";
+import HomePage from "../pages/HomePage";
+import EventSlider from "../components/events/EventSlider";
 
-vi.mock("../events/EventSlider", () => ({ default: vi.fn(() => null) }));
+
+vi.mock("../components/events/EventSlider", () => ({ default: vi.fn(() => null) }));
 
 // jsdom has no IntersectionObserver, which motion's whileInView needs.
 class IntersectionObserverStub {

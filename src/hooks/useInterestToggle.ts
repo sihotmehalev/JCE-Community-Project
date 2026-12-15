@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { setEventInterest } from "../eventsApi";
+
+import { setEventInterest } from "../api/eventsApi";
 
 interface InterestToggle {
   pending: boolean;
