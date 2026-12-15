@@ -1,7 +1,8 @@
 import ContactDetails from "../components/about/ContactDetails";
 import ParticipationLinks from "../components/about/ParticipationLinks";
 import ProjectOverview from "../components/about/ProjectOverview";
-import { ABOUT_TITLE } from "../components/about/aboutContent";
+
+import { ABOUT_TITLE } from "../consts/aboutContent";
 
 export default function AboutPage() {
   return (

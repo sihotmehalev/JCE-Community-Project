@@ -1,5 +1,6 @@
 import AboutPanel from "./AboutPanel";
-import { CONTACT_DETAILS } from "./aboutContent";
+
+import { CONTACT_DETAILS } from "../../consts/aboutContent";
 
 export default function ContactDetails() {
   return (

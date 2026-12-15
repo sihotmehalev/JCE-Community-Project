@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import DashboardNavigation from "../components/admin/dashboard/DashboardNavigation";
 import FormCustomizationTab from "../components/admin/dashboard/FormCustomizationTab";
 import ManualMatchingTab from "../components/admin/dashboard/ManualMatchingTab";
@@ -9,33 +10,52 @@ import UserManagementTab from "../components/admin/dashboard/UserManagementTab";
 import EventCreation from "../components/admin/event-management/AdminAddEvent";
 import AdminEventList from "../components/admin/event-management/AdminEventList";
 import AdminAnalyticsTab from "../components/analytics/AnalyticsTab";
-import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
-import type { AdminTab } from "../components/admin/dashboard/types";
 import Button from "../components/ui/Button";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
+
+import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
+
+import type { AdminTab } from "../components/admin/dashboard/types";
 
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("matching");
   const { status, data, retry } = useAdminDashboardData();
   if (status === "loading") return <LoadingSpinner />;
+  
   if (status === "error") {
     return (
       <div className="p-6 text-center">
-        <p role="alert" className="text-red-600 mb-4">שגיאה בטעינת המידע</p>
+        <p role="alert" className="text-red-600 mb-4">
+          שגיאה בטעינת המידע
+        </p>
         <Button onClick={retry}>נסה שוב</Button>
       </div>
     );
   }
   return (
     <div className="p-4 sm:p-6 space-y-6 mt-[-1rem] sm:mt-[-2rem]">
-      <h2 className="text-2xl sm:text-3xl font-bold text-orange-800 text-center">לוח ניהול</h2>
-      <DashboardNavigation activeTab={activeTab} onSelect={setActiveTab} data={data} />
+      <h2 className="text-2xl sm:text-3xl font-bold text-orange-800 text-center">
+        לוח ניהול
+      </h2>
+      <DashboardNavigation
+        activeTab={activeTab}
+        onSelect={setActiveTab}
+        data={data}
+      />
       {/* Keep filters and selections when visiting another tab, without lifting their state. */}
       <div hidden={activeTab !== "matching"}>
-        <ManualMatchingTab requesters={data.requesters} volunteers={data.volunteers} requesterFormConfig={data.requesterFormConfig} volunteerFormConfig={data.volunteerFormConfig} />
+        <ManualMatchingTab
+          requesters={data.requesters}
+          volunteers={data.volunteers}
+          requesterFormConfig={data.requesterFormConfig}
+          volunteerFormConfig={data.volunteerFormConfig}
+        />
       </div>
       <div hidden={activeTab !== "volunteers"}>
-        <VolunteerApprovalsTab volunteers={data.volunteers} formConfig={data.volunteerFormConfig} />
+        <VolunteerApprovalsTab
+          volunteers={data.volunteers}
+          formConfig={data.volunteerFormConfig}
+        />
       </div>
       <div hidden={activeTab !== "approvals"}>
         <MatchApprovalsTab

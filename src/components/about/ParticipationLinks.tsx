@@ -1,12 +1,13 @@
 import AboutPanel from "./AboutPanel";
-import { PARTICIPATION_LINKS } from "./aboutContent";
+
+import { PARTICIPATION_LINKS } from "../../consts/aboutContent";
 
 export default function ParticipationLinks() {
   return (
     <AboutPanel>
-      <div className="space-y-4">
+      <ul className="space-y-4">
         {PARTICIPATION_LINKS.map(({ title, href, note }) => (
-          <div key={href}>
+          <li key={href}>
             <h2 className="text-xl font-semibold mb-2 text-orange-800">{title}</h2>
             <a
               href={href}
@@ -17,9 +18,9 @@ export default function ParticipationLinks() {
               {href}
             </a>
             {note && <p className="text-sm mt-2">{note}</p>}
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     </AboutPanel>
   );
 }

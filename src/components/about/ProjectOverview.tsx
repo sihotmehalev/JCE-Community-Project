@@ -1,5 +1,6 @@
 import AboutPanel from "./AboutPanel";
-import { PROJECT_OVERVIEW } from "./aboutContent";
+
+import { PROJECT_OVERVIEW } from "../../consts/aboutContent";
 
 export default function ProjectOverview() {
   return (
