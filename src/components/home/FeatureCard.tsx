@@ -2,8 +2,10 @@ import * as m from "motion/react-m";
 
 import Card from "../ui/card";
 import CardContent from "../ui/CardContent";
-import { itemVariants } from "./homeMotion";
-import type { InfoItem } from "./homeContent";
+
+import { itemVariants } from "../../consts/homeMotion";
+
+import type { InfoItem } from "../../consts/homeContent";
 
 interface FeatureCardProps {
   feature: InfoItem;

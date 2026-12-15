@@ -139,3 +139,4 @@ export const COMMUNITY_ITEMS: readonly InfoItem[] = [
       "מלבד שיחות אישיות, ישנן דרכים נוספות להתנדב ולתרום לפרויקט. כל עזרה מבורכת!",
   },
 ];
+

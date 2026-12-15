@@ -1,7 +1,8 @@
 import InfoSection from "./InfoSection";
-import { ButtonLink } from "../ui/ButtonLink";
+import ButtonLink from "../ui/ButtonLink";
+
 import { ROUTES_STORE } from "../../consts/routes.const";
-import { COMMUNITY_ITEMS } from "./homeContent";
+import { COMMUNITY_ITEMS } from "../../consts/homeContent";
 
 export default function CommunitySection() {
   return (

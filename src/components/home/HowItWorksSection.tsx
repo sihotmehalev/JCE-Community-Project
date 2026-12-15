@@ -1,7 +1,9 @@
 import * as m from "motion/react-m";
+
 import StepCard from "./StepCard";
-import { HOW_IT_WORKS_STEPS } from "./homeContent";
-import { containerVariants } from "./homeMotion";
+
+import { HOW_IT_WORKS_STEPS } from "../../consts/homeContent";
+import { containerVariants } from "../../consts/homeMotion";
 
 export default function HowItWorksSection() {
   return (

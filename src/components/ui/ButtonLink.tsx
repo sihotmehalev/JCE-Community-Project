@@ -6,7 +6,7 @@ interface ButtonLinkProps extends LinkProps {
 }
 
 // Looks like Button, but is a real link (middle-click, open in a new tab).
-export function ButtonLink({
+export default function ButtonLink({
   variant = "default",
   className,
   ...props

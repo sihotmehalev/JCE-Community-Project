@@ -1,6 +1,8 @@
 import * as m from "motion/react-m";
-import { itemVariants } from "./homeMotion";
-import type { HowItWorksStep } from "./homeContent";
+
+import { itemVariants } from "../../consts/homeMotion";
+
+import type { HowItWorksStep } from "../../consts/homeContent";
 
 interface StepCardProps {
   step: HowItWorksStep;

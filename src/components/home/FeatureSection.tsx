@@ -1,7 +1,7 @@
 import * as m from "motion/react-m";
 import FeatureCard from "./FeatureCard";
-import { FEATURES } from "./homeContent";
-import { containerVariants } from "./homeMotion";
+import { FEATURES } from "../../consts/homeContent";
+import { containerVariants } from "../../consts/homeMotion";
 
 const VIEWPORT = { once: true, amount: 0.3 };
 

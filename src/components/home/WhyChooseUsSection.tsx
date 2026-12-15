@@ -1,5 +1,6 @@
 import InfoSection from "./InfoSection";
-import { WHY_CHOOSE_US_ITEMS } from "./homeContent";
+
+import { WHY_CHOOSE_US_ITEMS } from "../../consts/homeContent";
 
 export default function WhyChooseUsSection() {
   return (

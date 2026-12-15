@@ -1,7 +1,9 @@
 import * as m from "motion/react-m";
-import { ButtonLink } from "../ui/ButtonLink";
+
+import ButtonLink from "../ui/ButtonLink";
+
 import { ROUTES_STORE } from "../../consts/routes.const";
-import { heroAnimation } from "./homeMotion";
+import { heroAnimation } from "../../consts/homeMotion";
 
 const SECONDARY_LINK_CLASSES = "text-lg px-8 py-3 sm:py-4 rounded-xl w-full sm:w-auto";
 
