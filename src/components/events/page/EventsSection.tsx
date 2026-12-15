@@ -1,7 +1,10 @@
 import { useId } from "react";
-import type { CommunityEvent } from "../types";
+
 import EventListItem from "./EventListItem";
-import { acceptsInterest } from "./eventLists";
+
+import { acceptsInterest } from "../../../utils/eventLists";
+
+import type { CommunityEvent } from "../../../types/events.types";
 
 interface EventsSectionProps {
   title: string;

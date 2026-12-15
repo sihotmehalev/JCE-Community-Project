@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { subscribeToEvents } from "../eventsApi";
-import { splitEventsByTime, type EventLists } from "./eventLists";
+import { splitEventsByTime, type EventLists } from "../../../utils/eventLists";
 
 export type EventsFeed =
   | { status: "loading" }

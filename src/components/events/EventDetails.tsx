@@ -1,5 +1,6 @@
-import { getEventDetails } from "./eventFormat";
-import type { CommunityEvent } from "./types";
+import { getEventDetails } from "../../utils/eventFormat";
+
+import type { CommunityEvent } from "../../types/events.types";
 
 interface EventDetailsProps {
   event: CommunityEvent;

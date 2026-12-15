@@ -1,6 +1,7 @@
 import { Link } from "react-router";
+
 import { ROUTES_STORE } from "../../../consts/routes.const";
-import { INTEREST_TEXT } from "./eventsPageContent";
+import { INTEREST_TEXT } from "../../../consts/eventsPageContent";
 
 interface SignInHintProps {
   id: string;

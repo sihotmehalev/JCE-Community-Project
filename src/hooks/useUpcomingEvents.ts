@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { fetchUpcomingEvents } from "./eventsApi";
-import type { CommunityEvent } from "./types";
+import { fetchUpcomingEvents } from "../api/eventsApi";
+import type { CommunityEvent } from "../types/events.types";
 
 interface UpcomingEventsState {
   status: "loading" | "ready" | "error";

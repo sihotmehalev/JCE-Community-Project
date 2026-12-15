@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
+
 import { describe, expect, test } from "vitest";
-import AboutPage from "../../pages/AboutPage";
+
+import AboutPage from "../pages/AboutPage";
 
 describe("AboutPage", () => {
   test("shows the project overview, support disclaimer and contact details without providers", () => {

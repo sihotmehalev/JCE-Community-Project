@@ -1,8 +1,10 @@
 import { useId } from "react";
-import { useAuth } from "../../../hooks/useAuth";
+
 import InterestButton from "./InterestButton";
 import InterestCount from "./InterestCount";
 import SignInHint from "./SignInHint";
+
+import { useAuth } from "../../../hooks/useAuth";
 
 interface EventInterestProps {
   eventId: string;

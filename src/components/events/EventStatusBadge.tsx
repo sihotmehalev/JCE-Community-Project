@@ -1,4 +1,4 @@
-import { getEventStatusStyle } from "./eventFormat";
+import { getEventStatusStyle } from "../../utils/eventFormat";
 
 interface EventStatusBadgeProps {
   status: string;

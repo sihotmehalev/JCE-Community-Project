@@ -1,7 +1,10 @@
 import { Heart } from "lucide-react";
+
 import PortalAlert from "../../ui/PortalAlert";
-import { INTEREST_TEXT } from "./eventsPageContent";
-import { useInterestToggle } from "./useInterestToggle";
+
+import { useInterestToggle } from "../../../hooks/useInterestToggle";
+
+import { INTEREST_TEXT } from "../../../consts/eventsPageContent";
 
 interface InterestButtonProps {
   eventId: string;
@@ -44,11 +47,18 @@ export default function InterestButton({
           ${pending ? "animate-pulse" : ""}
         `}
       >
-        <Heart aria-hidden="true" className={`w-4 h-4 ${interested ? "fill-current" : ""}`} />
+        <Heart
+          aria-hidden="true"
+          className={`w-4 h-4 ${interested ? "fill-current" : ""}`}
+        />
         {getLabel(pending, interested)}
       </button>
       {failed && (
-        <PortalAlert message={INTEREST_TEXT.saveError} type="error" onClose={dismissError} />
+        <PortalAlert
+          message={INTEREST_TEXT.saveError}
+          type="error"
+          onClose={dismissError}
+        />
       )}
     </>
   );

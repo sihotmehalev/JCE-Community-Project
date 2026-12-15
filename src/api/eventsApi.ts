@@ -9,18 +9,24 @@ import {
   query,
   updateDoc,
   where,
-  type FirestoreError,
-  type QueryDocumentSnapshot,
-  type Unsubscribe,
 } from "firebase/firestore";
-import { db } from "../../config/firebaseConfig";
-import type { CommunityEvent } from "./types";
+
+import { db } from "../config/firebaseConfig";
+
+import type { CommunityEvent } from "../types/events.types";
+import type {
+  FirestoreError,
+  QueryDocumentSnapshot,
+  Unsubscribe,
+} from "firebase/firestore";
 
 function toEvent(snapshot: QueryDocumentSnapshot): CommunityEvent {
   return { id: snapshot.id, ...snapshot.data() } as CommunityEvent;
 }
 
-export async function fetchUpcomingEvents(now = new Date()): Promise<CommunityEvent[]> {
+export async function fetchUpcomingEvents(
+  now = new Date(),
+): Promise<CommunityEvent[]> {
   const upcoming = query(
     collection(db, "Events"),
     where("scheduled_time", ">=", now),

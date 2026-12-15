@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
-import EventCard from "./EventCard";
-import { DEFAULT_EVENT_IMAGE } from "./eventFormat";
+import EventCard from "../components/events/EventCard";
+import { DEFAULT_EVENT_IMAGE } from "../utils/eventFormat";
 
 describe("EventCard", () => {
   test("shows the event details with a Hebrew date and status", () => {

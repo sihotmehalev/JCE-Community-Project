@@ -1,9 +1,12 @@
 import { memo, useId } from "react";
+
 import EventDetails from "./EventDetails";
 import EventImage from "./EventImage";
 import EventStatusBadge from "./EventStatusBadge";
-import { EVENT_FALLBACKS } from "./eventFormat";
-import type { CommunityEvent } from "./types";
+
+import { EVENT_FALLBACKS } from "../../utils/eventFormat";
+
+import type { CommunityEvent } from "../../types/events.types";
 
 interface EventCardProps {
   event: CommunityEvent;

@@ -1,5 +1,5 @@
-import { getEventDate } from "../eventFormat";
-import type { CommunityEvent } from "../types";
+import { getEventDate } from "./eventFormat";
+import type { CommunityEvent } from "../types/events.types";
 
 export interface EventLists {
   upcoming: CommunityEvent[];

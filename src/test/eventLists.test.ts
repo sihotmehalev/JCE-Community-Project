@@ -1,6 +1,8 @@
 import { expect, test } from "vitest";
-import type { CommunityEvent } from "../types";
-import { splitEventsByTime } from "./eventLists";
+
+import { CommunityEvent } from "../types/events.types";
+import { splitEventsByTime } from "../utils/eventLists";
+
 
 test("lists upcoming events soonest first and past events latest first, leaving out undated ones", () => {
   const now = new Date("2030-01-01T12:00:00Z");

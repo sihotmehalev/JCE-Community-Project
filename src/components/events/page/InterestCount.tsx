@@ -1,4 +1,4 @@
-import { INTEREST_TEXT } from "./eventsPageContent";
+import { INTEREST_TEXT } from "../../../consts/eventsPageContent";
 
 interface InterestCountProps {
   count: number;

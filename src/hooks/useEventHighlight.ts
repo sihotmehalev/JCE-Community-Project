@@ -1,6 +1,9 @@
 import { useCallback, useEffect } from "react";
 import { useSearchParams } from "react-router";
-import { hasEvent, type EventLists } from "./eventLists";
+
+import { hasEvent } from "../../../utils/eventLists";
+
+import type { EventLists } from "../../../utils/eventLists";
 
 export const EVENT_ID_PARAM = "eventId";
 export const HIGHLIGHT_DURATION_MS = 3000;

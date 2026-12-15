@@ -1,5 +1,6 @@
+import { DEFAULT_EVENT_IMAGE } from "../../utils/eventFormat";
+
 import type { SyntheticEvent } from "react";
-import { DEFAULT_EVENT_IMAGE } from "./eventFormat";
 
 function showDefaultImage(event: SyntheticEvent<HTMLImageElement>) {
   const image = event.currentTarget;

@@ -1,6 +1,8 @@
 import { format, isValid } from "date-fns";
+
 import { he } from "date-fns/locale/he";
-import type { CommunityEvent, EventTime } from "./types";
+
+import type { CommunityEvent, EventTime } from "../types/events.types";
 
 export const DEFAULT_EVENT_IMAGE = "/images/Event_default_image.jpg";
 export const NO_EVENTS_MESSAGE = "אין אירועים להצגה";
@@ -18,6 +20,10 @@ export interface EventStatusStyle {
   label: string;
   className: string;
   icon?: { symbol: string; className: string };
+}
+export interface EventDetail {
+  icon: string;
+  text: string;
 }
 
 const OTHER_STATUS_CLASSES = "bg-orange-100 text-orange-800";
@@ -44,7 +50,12 @@ const STATUS_STYLES = new Map<string, EventStatusStyle>([
 ]);
 
 export function getEventStatusStyle(status: string): EventStatusStyle {
-  return STATUS_STYLES.get(status) ?? { label: status, className: OTHER_STATUS_CLASSES };
+  return (
+    STATUS_STYLES.get(status) ?? {
+      label: status,
+      className: OTHER_STATUS_CLASSES,
+    }
+  );
 }
 
 function toDate(value: NonNullable<EventTime>): Date {
@@ -63,12 +74,9 @@ export function getEventDate(value: EventTime): Date | null {
 export function formatEventDate(value: EventTime): string {
   if (!value) return EVENT_FALLBACKS.date;
   const date = toDate(value);
-  return isValid(date) ? format(date, "PPPp", { locale: he }) : EVENT_FALLBACKS.invalidDate;
-}
-
-export interface EventDetail {
-  icon: string;
-  text: string;
+  return isValid(date)
+    ? format(date, "PPPp", { locale: he })
+    : EVENT_FALLBACKS.invalidDate;
 }
 
 export function getEventDetails(event: CommunityEvent): EventDetail[] {

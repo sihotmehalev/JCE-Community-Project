@@ -3,16 +3,17 @@ import userEvent from "@testing-library/user-event";
 import type { User } from "firebase/auth";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { AuthContext, type AuthContextValue } from "../../../context/auth/AuthContext";
-import EventsPage from "../../../pages/EventsPage";
-import { setEventInterest, subscribeToEvents } from "../eventsApi";
-import type { CommunityEvent } from "../types";
-import EventInterest from "./EventInterest";
-import { HIGHLIGHT_DURATION_MS } from "./useEventHighlight";
+import { CommunityEvent } from "../types/events.types";
+import { AuthContext, AuthContextValue } from "../context/auth/AuthContext";
+import EventsPage from "../pages/EventsPage";
+import { setEventInterest, subscribeToEvents } from "../api/eventsApi";
+import EventInterest from "../components/events/page/EventInterest";
+import { HIGHLIGHT_DURATION_MS } from "../components/events/page/useEventHighlight";
 
-vi.mock("../eventsApi", () => ({ subscribeToEvents: vi.fn(), setEventInterest: vi.fn() }));
-vi.mock("./EventInterest", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./EventInterest")>();
+
+vi.mock("../components/events/eventsApi", () => ({ subscribeToEvents: vi.fn(), setEventInterest: vi.fn() }));
+vi.mock("../components/events/page/EventInterest", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../components/events/page/EventInterest")>();
   return { default: vi.fn(actual.default) };
 });
 

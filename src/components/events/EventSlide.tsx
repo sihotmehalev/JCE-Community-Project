@@ -1,8 +1,11 @@
 import { memo, type KeyboardEvent } from "react";
+
 import EventCard from "./EventCard";
-import { EVENT_FALLBACKS } from "./eventFormat";
-import { getSlideClassName, type SlidePosition } from "./slidePosition";
-import type { CommunityEvent } from "./types";
+
+import { EVENT_FALLBACKS } from "../../utils/eventFormat";
+import { getSlideClassName, type SlidePosition } from "../../utils/slidePosition";
+
+import type { CommunityEvent } from "../../types/events.types";
 
 interface EventSlideProps {
   event: CommunityEvent;

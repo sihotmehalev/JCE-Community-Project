@@ -1,9 +1,11 @@
 import EventsSection from "../components/events/page/EventsSection";
-import { EVENT_SECTIONS, EVENTS_PAGE_TEXT } from "../components/events/page/eventsPageContent";
-import { useEventHighlight } from "../components/events/page/useEventHighlight";
-import { useEventsFeed } from "../components/events/page/useEventsFeed";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 import PortalAlert from "../components/ui/PortalAlert";
+
+import { EVENT_SECTIONS, EVENTS_PAGE_TEXT } from "../consts/eventsPageContent";
+
+import { useEventHighlight } from "../components/events/page/useEventHighlight";
+import { useEventsFeed } from "../components/events/page/useEventsFeed";
 
 export default function EventsPage() {
   const feed = useEventsFeed();

@@ -1,7 +1,10 @@
 import { useState } from "react";
+
 import EventSlide from "./EventSlide";
-import { getSlidePosition } from "./slidePosition";
-import type { CommunityEvent } from "./types";
+
+import { getSlidePosition } from "../../utils/slidePosition";
+
+import type { CommunityEvent } from "../../types/events.types";
 
 interface EventCarouselProps {
   events: CommunityEvent[];

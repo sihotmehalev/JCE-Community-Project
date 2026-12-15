@@ -1,7 +1,9 @@
 import { memo, useEffect, useRef } from "react";
+
 import EventCard from "../EventCard";
-import type { CommunityEvent } from "../types";
 import EventInterest from "./EventInterest";
+
+import type { CommunityEvent } from "../../../types/events.types";
 
 interface EventListItemProps {
   event: CommunityEvent;
@@ -9,18 +11,28 @@ interface EventListItemProps {
   acceptsInterest: boolean;
 }
 
-const HIGHLIGHT_CLASSES = "ring-4 ring-orange-500 shadow-2xl scale-[1.02] bg-orange-50/20";
+const HIGHLIGHT_CLASSES =
+  "ring-4 ring-orange-500 shadow-2xl scale-[1.02] bg-orange-50/20";
 
 function scrollBehavior(): ScrollBehavior {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
 }
 
-function EventListItem({ event, highlighted, acceptsInterest }: EventListItemProps) {
+function EventListItem({
+  event,
+  highlighted,
+  acceptsInterest,
+}: EventListItemProps) {
   const itemRef = useRef<HTMLLIElement>(null);
 
   useEffect(() => {
     if (highlighted) {
-      itemRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+      itemRef.current?.scrollIntoView({
+        behavior: scrollBehavior(),
+        block: "center",
+      });
     }
   }, [highlighted]);
 
