@@ -1,10 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import {
-  IDLE_TIMEOUT_MS,
-  IDLE_WARNING_MS,
-  useIdleLogout,
-} from "./useIdleLogout";
+import { IDLE_TIMEOUT_MS, IDLE_WARNING_MS, useIdleLogout } from "../hooks/useIdleLogout";
+
 
 const WARN_AFTER_MS = IDLE_TIMEOUT_MS - IDLE_WARNING_MS;
 

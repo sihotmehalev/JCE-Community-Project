@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { INPUT_CLASS_NAME } from "../requester-registration/requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 interface VolunteerOtherOptionSelectProps {
   name: "gender" | "maritalStatus" | "profession" | "experience";

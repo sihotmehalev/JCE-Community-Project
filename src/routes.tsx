@@ -6,8 +6,7 @@ import AboutPage from "./pages/AboutPage";
 import EventsPage from "./pages/EventsPage";
 import ProfilePage from "./pages/ProfilePage";
 import RequesterRegistrationPage from "./pages/RequesterRegistrationPage";
-import LoginPage from "./components/auth/login/LoginPage";
-import RegisterVolunteerPage from "./components/auth/RegisterVolunteerPage";
+import LoginPage from "./pages/LoginPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import RequesterDashboard from "./components/dashboards/RequesterDashboard";
 import VolunteerDashboard from "./components/dashboards/VolunteerDashboard";
@@ -19,6 +18,7 @@ import { ROUTES_STORE } from "./consts/routes.const";
 //Types
 import type { ReactNode } from "react";
 import type { UserRole } from "./utils/userRole";
+import RegisterVolunteerPage from "./pages/RegisterVolunteerPage";
 
 export interface RouteConfig {
   // Layout routes, such as guards, have no path and render children in an <Outlet />.

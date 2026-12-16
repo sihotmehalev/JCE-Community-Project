@@ -18,9 +18,9 @@ import {
   vi,
   type MockInstance,
 } from "vitest";
-import { auth } from "../../../config/firebaseConfig";
-import { findUserRole, type UserRoleInfo } from "../../../utils/userRole";
-import { LOGIN_ALERTS, useLogin } from "./useLogin";
+import { auth } from "../config/firebaseConfig";
+import { findUserRole, type UserRoleInfo } from "../utils/userRole";
+import { LOGIN_ALERTS, useLogin } from "../hooks/useLogin";
 
 const navigate = vi.hoisted(() => vi.fn());
 
@@ -37,7 +37,7 @@ vi.mock("firebase/firestore", () => ({
   serverTimestamp: () => "SERVER_TIMESTAMP",
   updateDoc: vi.fn(),
 }));
-vi.mock(import("../../../utils/userRole"), async (importOriginal) => ({
+vi.mock(import("../utils/userRole"), async (importOriginal) => ({
   ...(await importOriginal()),
   findUserRole: vi.fn(),
 }));

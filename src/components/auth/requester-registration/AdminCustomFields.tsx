@@ -1,6 +1,6 @@
 import { memo } from "react";
 
-import { INPUT_CLASS_NAME } from "./requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 import type { AdminFieldDefinition } from "./types";
 

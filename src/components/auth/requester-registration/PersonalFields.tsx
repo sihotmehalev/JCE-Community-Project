@@ -1,7 +1,7 @@
 import OnBehalfOfFields from "./OnBehalfOfFields";
 import OtherOptionSelect from "./OtherOptionSelect";
 
-import { INPUT_CLASS_NAME } from "./requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 const GENDER_OPTIONS = ["זכר", "נקבה", "אחר"];
 const MARITAL_STATUS_OPTIONS = ["רווק/ה", "נשוי/אה", "גרוש/ה", "אלמן/ה", "אחר"];

@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { LOGIN_FIELDS, readFormField } from "./loginFields";
+import { LOGIN_FIELDS, readFormField } from "../../../consts/loginFields";
 
 interface ForgotPasswordButtonProps {
   disabled: boolean;

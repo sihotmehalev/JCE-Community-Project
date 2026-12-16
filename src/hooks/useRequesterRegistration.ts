@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+import { useNavigate } from "react-router";
 import {
   createUserWithEmailAndPassword,
   deleteUser,
@@ -12,17 +14,19 @@ import {
   serverTimestamp,
   writeBatch,
 } from "firebase/firestore";
-import { useNavigate } from "react-router";
-import { auth, db } from "../../../config/firebaseConfig";
-import { getFirebaseErrorMessage } from "../../../utils/firebaseErrors";
+
+import { auth, db } from "../config/firebaseConfig";
+
+import { getFirebaseErrorMessage } from "../utils/firebaseErrors";
+
 import {
   buildRequesterProfileData,
   getRegistrationValidationMessage,
   parseRequesterFormConfig,
   readRequesterRegistrationForm,
-} from "./requesterFormData";
+} from "../utils/requesterFormData";
 
-import type { RequesterAlert, RequesterFormConfig } from "./types";
+import type { RequesterAlert, RequesterFormConfig } from "../components/auth/requester-registration/types";
 import type { SubmitEvent } from "react";
 
 interface UseRequesterRegistrationResultprops {
@@ -75,12 +79,13 @@ export function useRequesterRegistration(): UseRequesterRegistrationResultprops 
   }, []);
 
   const handleSubmit = useCallback(
-    async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
       event.preventDefault();
       const values = readRequesterRegistrationForm(
         event.currentTarget,
         adminConfig,
       );
+      
       setLoading(true);
       setAlert(null);
 

@@ -1,4 +1,4 @@
-import { INPUT_CLASS_NAME } from "../requester-registration/requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 import VolunteerOtherOptionSelect from "./VolunteerOtherOptionSelect";
 
 const GENDER_OPTIONS = ["זכר", "נקבה", "אחר"];

@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
+
 import {
   deleteUser,
   GoogleAuthProvider,
@@ -8,67 +9,23 @@ import {
   signInWithPopup,
 } from "firebase/auth";
 import { serverTimestamp, updateDoc } from "firebase/firestore";
-import { auth } from "../../../config/firebaseConfig";
-import { getFirebaseErrorMessage } from "../../../utils/firebaseErrors";
+import { auth } from "../config/firebaseConfig";
+import { getFirebaseErrorMessage } from "../utils/firebaseErrors";
+
 import {
   DASHBOARD_PATHS,
   findUserRole,
   isAwaitingApproval,
-  type UserRoleInfo,
-} from "../../../utils/userRole";
+} from "../utils/userRole";
 
-export type LoginAlertType = "info" | "error" | "success";
+import type { LoginAlert, UseLoginResult } from "../types/login.types";
+import type { UserRoleInfo } from "../types/userRole.types";
 
-export interface LoginAlert {
-  message: string;
-  type: LoginAlertType;
-}
-
-interface FlowFailure {
-  logMessage: string;
-  fallbackMessage: string;
-}
-
-export interface UseLoginResult {
-  loading: boolean;
-  alert: LoginAlert | null;
-  loginWithEmail: (email: string, password: string) => Promise<void>;
-  loginWithGoogle: () => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
-  dismissAlert: () => void;
-}
-
-export const LOGIN_ALERTS = {
-  noProfile: { message: "לא נמצאו נתוני משתמש במערכת.", type: "error" },
-  pendingApproval: {
-    message: "הבקשה שלך עדיין ממתינה לאישור מנהל.",
-    type: "info",
-  },
-  resetNeedsEmail: {
-    message: "אנא הזן את כתובת האימייל שלך בשדה האימייל כדי לאפס סיסמה.",
-    type: "error",
-  },
-  resetSent: {
-    message:
-      "נשלח אליך אימייל לאיפוס סיסמה. יש לבדוק את תיבת הדואר הנכנס (וגם את תיבת הספאם).",
-    type: "success",
-  },
-} as const satisfies Record<string, LoginAlert>;
-
-export const LOGIN_FAILURES = {
-  email: {
-    logMessage: "Login error:",
-    fallbackMessage: "אירעה שגיאה בהתחברות. נסה שוב.",
-  },
-  google: {
-    logMessage: "Google Sign-In Error:",
-    fallbackMessage: "אירעה שגיאה בכניסה עם גוגל. נסה שוב.",
-  },
-  resetPassword: {
-    logMessage: "Error sending password reset email:",
-    fallbackMessage: "אירעה שגיאה בתהליך איפוס הסיסמה. נסה שוב.",
-  },
-} as const satisfies Record<string, FlowFailure>;
+import {
+  FlowFailure,
+  LOGIN_ALERTS,
+  LOGIN_FAILURES,
+} from "../consts/login.const";
 
 export function useLogin(): UseLoginResult {
   const navigate = useNavigate();

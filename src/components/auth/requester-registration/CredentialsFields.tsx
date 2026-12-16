@@ -1,4 +1,4 @@
-import { INPUT_CLASS_NAME } from "./requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 import PasswordField from "../login/PasswordField";
 
 export default function CredentialsFields() {
@@ -16,6 +16,7 @@ export default function CredentialsFields() {
           name="email"
           id="email"
           required
+          autoComplete="email"
           className={INPUT_CLASS_NAME}
         />
       </div>

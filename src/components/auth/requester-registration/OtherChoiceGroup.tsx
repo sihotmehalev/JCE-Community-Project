@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { INPUT_CLASS_NAME } from "./requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 import type { ChangeEvent } from "react";
 

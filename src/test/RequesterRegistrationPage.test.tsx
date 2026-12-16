@@ -14,9 +14,9 @@ import {
 import { getDoc } from "firebase/firestore";
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { auth } from "../../../config/firebaseConfig";
-import RequesterRegistrationPage from "../../../pages/RequesterRegistrationPage";
-import * as otherOptionSelect from "./OtherOptionSelect";
+import { auth } from "../config/firebaseConfig";
+import RequesterRegistrationPage from "../pages/RequesterRegistrationPage";
+import * as otherOptionSelect from "../components/auth/requester-registration/OtherOptionSelect";
 
 const navigate = vi.hoisted(() => vi.fn());
 const batch = vi.hoisted(() => ({

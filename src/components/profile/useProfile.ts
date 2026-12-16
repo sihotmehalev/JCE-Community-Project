@@ -3,7 +3,7 @@ import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
 import { useAuth } from "../../hooks/useAuth";
 import { getProfileRef, type UserRole } from "../../utils/userRole";
-import { parseRequesterFormConfig } from "../auth/requester-registration/requesterFormData";
+import { parseRequesterFormConfig } from "../../utils/requesterFormData";
 import { getProfileSections } from "./profileFields";
 import {
   getProfileChanges,

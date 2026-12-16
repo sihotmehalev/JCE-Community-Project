@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { CommunityEvent } from "../types/events.types";
 import { subscribeToEvents } from "../api/eventsApi";
 
-vi.mock("../../config/firebaseConfig", () => ({ db: {} }));
+vi.mock("../config/firebaseConfig", () => ({ db: {} }));
 vi.mock("firebase/firestore", () => ({
   collection: vi.fn(() => "events-collection"),
   onSnapshot: vi.fn(() => vi.fn()),

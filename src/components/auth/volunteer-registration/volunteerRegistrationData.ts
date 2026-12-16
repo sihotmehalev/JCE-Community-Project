@@ -1,4 +1,4 @@
-import { parseAdminCustomFields } from "../requester-registration/requesterFormData";
+import { parseAdminCustomFields } from "../../../utils/requesterFormData";
 import type {
   VolunteerFormConfig,
   VolunteerRegistrationValues,

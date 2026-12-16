@@ -1,10 +1,14 @@
-import { memo, type FormEvent } from "react";
+import { memo } from "react";
+
 import { EmailField } from "./EmailField";
 import { ForgotPasswordButton } from "./ForgotPasswordButton";
-import { LOGIN_FIELDS, readFormField } from "./loginFields";
-import { LoginSubmitButton } from "./LoginSubmitButton";
-import { PasswordField } from "./PasswordField";
 
+import { LOGIN_FIELDS, readFormField } from "../../../consts/loginFields";
+
+import LoginSubmitButton from "./LoginSubmitButton";
+import PasswordField from "./PasswordField";
+
+import type { SubmitEvent } from "react";
 interface LoginFormProps {
   loading: boolean;
   onLogin: (email: string, password: string) => void;
@@ -17,7 +21,7 @@ const LoginForm = memo(function LoginForm({
   onLogin,
   onResetPassword,
 }: LoginFormProps) {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const form = event.currentTarget;
     onLogin(

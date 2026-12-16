@@ -1,18 +1,7 @@
 import { doc, getDoc, type DocumentReference } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 import { ROUTES_STORE } from "../consts/routes.const";
-
-export type UserRole =
-  | "admin-first"
-  | "admin-second"
-  | "volunteer"
-  | "requester";
-
-export interface UserRoleInfo {
-  role: UserRole;
-  ref: DocumentReference;
-  data: { approved?: unknown };
-}
+import type { UserRole, UserRoleInfo } from "../types/userRole.types";
 
 // Path segments under Users/Info, before the uid.
 const ROLE_SEGMENTS: Readonly<Record<UserRole, readonly string[]>> = {
@@ -62,3 +51,4 @@ export function isAwaitingApproval({
   // Volunteers store their approval as the string "true".
   return role === "volunteer" && data.approved !== "true";
 }
+export { UserRole };

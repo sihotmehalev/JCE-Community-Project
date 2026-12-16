@@ -4,8 +4,8 @@ import {
   getRegistrationValidationMessage,
   parseRequesterFormConfig,
   readRequesterRegistrationForm,
-} from "./requesterFormData";
-import type { RequesterRegistrationValues } from "./types";
+} from "../utils/requesterFormData";
+import type { RequesterRegistrationValues } from "../components/auth/requester-registration/types";
 
 function formFromEntries(entries: Array<[string, string]>): HTMLFormElement {
   const form = document.createElement("form");

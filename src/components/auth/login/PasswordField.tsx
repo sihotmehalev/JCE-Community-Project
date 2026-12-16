@@ -1,6 +1,8 @@
 import { memo, useState } from "react";
+
 import { Eye, EyeOff } from "lucide-react";
-import { INPUT_CLASS_NAME, LOGIN_FIELDS } from "./loginFields";
+
+import { INPUT_CLASS_NAME, LOGIN_FIELDS } from "../../../consts/loginFields";
 
 const PASSWORD_INPUT_CLASS_NAME = `${INPUT_CLASS_NAME} pl-10`;
 
@@ -20,6 +22,7 @@ export const PasswordField = memo(function PasswordField() {
         placeholder="סיסמה"
         required
         className={PASSWORD_INPUT_CLASS_NAME}
+        autoComplete="current-password"
       />
       <button
         type="button"

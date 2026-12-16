@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { INPUT_CLASS_NAME, LOGIN_FIELDS } from "./loginFields";
+import { INPUT_CLASS_NAME, LOGIN_FIELDS } from "../../../consts/loginFields";
 
 // Uncontrolled and memoized: typing never re-renders React components.
 export const EmailField = memo(function EmailField() {

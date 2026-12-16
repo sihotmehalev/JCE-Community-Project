@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { INPUT_CLASS_NAME } from "../requester-registration/requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 export default function VolunteerCredentialsFields() {
   const [showPassword, setShowPassword] = useState(false);

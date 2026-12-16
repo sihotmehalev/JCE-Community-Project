@@ -2,7 +2,7 @@ interface LoginSubmitButtonProps {
   loading: boolean;
 }
 
-export function LoginSubmitButton({ loading }: LoginSubmitButtonProps) {
+export default function LoginSubmitButton({ loading }: LoginSubmitButtonProps) {
   return (
     <div className="max-w-[300px] mx-auto pt-2">
       <button

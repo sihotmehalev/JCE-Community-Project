@@ -1,11 +1,13 @@
-import Card from "../../ui/card";
-import CardContent from "../../ui/CardContent";
-import CustomAlert from "../../ui/CustomAlert";
-import GoogleSignInButton from "./GoogleSignInButton";
-import LoginForm from "./LoginForm";
-import  OrDivider  from "./OrDivider";
-import  RegisterLinks  from "./RegisterLinks";
-import { useLogin } from "./useLogin";
+import Card from "../components/ui/card";
+import CardContent from "../components/ui/CardContent";
+import CustomAlert from "../components/ui/CustomAlert";
+
+import GoogleSignInButton from "../components/auth/login/GoogleSignInButton";
+import LoginForm from "../components/auth/login/LoginForm";
+import  OrDivider  from "../components/auth/login/OrDivider";
+import  RegisterLinks  from "../components/auth/login/RegisterLinks";
+
+import { useLogin } from "../hooks/useLogin";
 
 export default function LoginPage() {
   const {

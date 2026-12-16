@@ -3,7 +3,7 @@ import { memo } from "react";
 import OtherOptionSelect from "./OtherOptionSelect";
 import OtherChoiceGroup from "./OtherChoiceGroup";
 
-import { INPUT_CLASS_NAME } from "./requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 export const PreferencesFields = memo(function PreferencesFields() {
   return (

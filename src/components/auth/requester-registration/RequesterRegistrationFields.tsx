@@ -7,7 +7,7 @@ import PersonalFields from "./PersonalFields";
 import PreferencesFields from "./PreferencesFields";
 import SupportFields from "./SupportFields";
 
-import { INPUT_CLASS_NAME } from "./requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 import type { RequesterFormConfig } from "./types";
 

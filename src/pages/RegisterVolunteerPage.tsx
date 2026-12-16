@@ -1,7 +1,8 @@
-import CustomAlert from "../ui/CustomAlert";
-import RegisterLayout from "../layout/RegisterLayout";
-import VolunteerRegistrationFields from "./volunteer-registration/VolunteerRegistrationFields";
-import { useVolunteerRegistration } from "./volunteer-registration/useVolunteerRegistration";
+import { useVolunteerRegistration } from "../components/auth/volunteer-registration/useVolunteerRegistration";
+import VolunteerRegistrationFields from "../components/auth/volunteer-registration/VolunteerRegistrationFields";
+import RegisterLayout from "../components/layout/RegisterLayout";
+import CustomAlert from "../components/ui/CustomAlert";
+
 
 export default function RegisterVolunteerPage() {
   const {

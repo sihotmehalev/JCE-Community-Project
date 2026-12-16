@@ -1,7 +1,9 @@
 import CustomAlert from "../components/ui/CustomAlert";
+
 import RegisterLayout from "../components/layout/RegisterLayout";
+
 import { RequesterRegistrationFields } from "../components/auth/requester-registration/RequesterRegistrationFields";
-import { useRequesterRegistration } from "../components/auth/requester-registration/useRequesterRegistration";
+import { useRequesterRegistration } from "../hooks/useRequesterRegistration";
 
 export default function RequesterRegistrationPage() {
   const {

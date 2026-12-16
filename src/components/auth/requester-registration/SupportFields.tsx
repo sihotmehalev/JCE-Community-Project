@@ -1,4 +1,4 @@
-import { INPUT_CLASS_NAME } from "./requesterFormData";
+import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
 export default function SupportFields() {
   return (
