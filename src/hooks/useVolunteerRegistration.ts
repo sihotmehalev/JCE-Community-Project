@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+
 import { FirebaseError } from "firebase/app";
-import {
-  createUserWithEmailAndPassword,
-  signOut,
-} from "firebase/auth";
+import { createUserWithEmailAndPassword, signOut } from "firebase/auth";
 import {
   doc,
   getDoc,
@@ -11,25 +10,28 @@ import {
   serverTimestamp,
   writeBatch,
 } from "firebase/firestore";
-import { useNavigate } from "react-router";
-import { auth, db } from "../../../config/firebaseConfig";
-import type {
-  VolunteerFormConfig,
-  VolunteerRegistrationAlert,
-} from "./types";
+
+import { db, auth } from "../config/firebaseConfig";
+
 import {
-  buildVolunteerProfileData,
-  getVolunteerRegistrationValidationMessage,
   parseVolunteerFormConfig,
   readVolunteerRegistrationForm,
-} from "./volunteerRegistrationData";
+  getVolunteerRegistrationValidationMessage,
+  buildVolunteerProfileData,
+} from "../utils/volunteerRegistrationData";
+
+import {
+  VolunteerRegistrationAlert,
+  VolunteerFormConfig,
+} from "../types/volunteerRegistration.types";
+import type { SubmitEvent } from "react";
 
 interface UseVolunteerRegistrationResult {
   alert: VolunteerRegistrationAlert | null;
   adminConfig: VolunteerFormConfig;
   adminConfigLoading: boolean;
   loading: boolean;
-  handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
+  handleSubmit: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
   dismissAlert: () => void;
 }
 
@@ -92,7 +94,7 @@ export function useVolunteerRegistration(): UseVolunteerRegistrationResult {
   }, [registrationCompletedAndReadyToSignOut]);
 
   const handleSubmit = useCallback(
-    async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
       event.preventDefault();
       setLoading(true);
       setAlert(null);
@@ -120,13 +122,7 @@ export function useVolunteerRegistration(): UseVolunteerRegistrationResult {
         );
         const batch = writeBatch(db);
         batch.set(
-          doc(
-            db,
-            "Users",
-            "Info",
-            "Volunteers",
-            userCredential.user.uid,
-          ),
+          doc(db, "Users", "Info", "Volunteers", userCredential.user.uid),
           {
             ...buildVolunteerProfileData(values, adminConfig),
             createdAt: serverTimestamp(),

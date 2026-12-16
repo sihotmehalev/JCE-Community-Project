@@ -8,8 +8,9 @@ import { getDoc } from "firebase/firestore";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { auth } from "../../../config/firebaseConfig";
-import RegisterVolunteerPage from "../RegisterVolunteerPage";
+import RegisterVolunteerPage from "../pages/RegisterVolunteerPage";
+import { auth } from "../config/firebaseConfig";
+
 
 const navigate = vi.hoisted(() => vi.fn());
 const batch = vi.hoisted(() => ({

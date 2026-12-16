@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { readNavigationAlert } from "./useNavigationAlert";
+
+import { readNavigationAlert } from "../hooks/useNavigationAlert";
 
 describe("readNavigationAlert", () => {
   test("reads the message and type passed through navigation state", () => {

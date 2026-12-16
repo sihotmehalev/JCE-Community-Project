@@ -1,7 +1,9 @@
-import { useVolunteerRegistration } from "../components/auth/volunteer-registration/useVolunteerRegistration";
 import VolunteerRegistrationFields from "../components/auth/volunteer-registration/VolunteerRegistrationFields";
 import RegisterLayout from "../components/layout/RegisterLayout";
 import CustomAlert from "../components/ui/CustomAlert";
+
+import { useVolunteerRegistration } from "../hooks/useVolunteerRegistration";
+
 
 
 export default function RegisterVolunteerPage() {

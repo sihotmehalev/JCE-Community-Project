@@ -4,7 +4,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import {
   findUserRole,
   isAwaitingApproval,
-} from "./userRole";
+} from "../utils/userRole";
 
 vi.mock("../config/firebaseConfig", () => ({ db: { name: "test-db" } }));
 vi.mock("firebase/firestore", () => ({ doc: vi.fn(), getDoc: vi.fn() }));

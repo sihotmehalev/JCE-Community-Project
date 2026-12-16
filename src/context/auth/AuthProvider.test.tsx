@@ -4,8 +4,9 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { auth } from "../../config/firebaseConfig";
 import { useAuth } from "../../hooks/useAuth";
-import { findUserRole, type UserRoleInfo } from "../../utils/userRole";
 import AuthProvider from "./AuthProvider";
+import { UserRoleInfo } from "../../types/userRole.types";
+import { findUserRole } from "../../utils/userRole";
 
 vi.mock("../../config/firebaseConfig", () => ({
   auth: { currentUser: null },

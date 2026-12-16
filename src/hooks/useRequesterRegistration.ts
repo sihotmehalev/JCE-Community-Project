@@ -26,7 +26,7 @@ import {
   readRequesterRegistrationForm,
 } from "../utils/requesterFormData";
 
-import type { RequesterAlert, RequesterFormConfig } from "../components/auth/requester-registration/types";
+import type { RequesterAlert, RequesterFormConfig } from "../types/requesterRegistration.types";
 import type { SubmitEvent } from "react";
 
 interface UseRequesterRegistrationResultprops {

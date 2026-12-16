@@ -1,4 +1,5 @@
 import { memo } from "react";
+
 import AdminCustomFields from "../requester-registration/AdminCustomFields";
 import VolunteerAgreementFields from "./VolunteerAgreementFields";
 import VolunteerAvailabilityFields from "./VolunteerAvailabilityFields";
@@ -6,7 +7,7 @@ import VolunteerCredentialsFields from "./VolunteerCredentialsFields";
 import VolunteerMotivationFields from "./VolunteerMotivationFields";
 import VolunteerPersonalFields from "./VolunteerPersonalFields";
 
-import type { VolunteerFormConfig } from "./types";
+import type { VolunteerFormConfig } from "../../../types/volunteerRegistration.types";
 
 interface VolunteerRegistrationFieldsProps {
   adminConfig: VolunteerFormConfig;

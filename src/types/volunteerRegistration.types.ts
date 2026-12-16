@@ -1,4 +1,4 @@
-import type { AdminFieldDefinition } from "../requester-registration/types";
+import type { AdminFieldDefinition } from "./requesterRegistration.types";
 
 export type VolunteerRegistrationAlertType = "error" | "info";
 

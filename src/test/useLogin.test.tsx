@@ -19,8 +19,11 @@ import {
   type MockInstance,
 } from "vitest";
 import { auth } from "../config/firebaseConfig";
-import { findUserRole, type UserRoleInfo } from "../utils/userRole";
-import { LOGIN_ALERTS, useLogin } from "../hooks/useLogin";
+import { LOGIN_ALERTS } from "../consts/login.const";
+import { useLogin } from "../hooks/useLogin";
+import { UserRoleInfo } from "../types/userRole.types";
+import { findUserRole } from "../utils/userRole";
+
 
 const navigate = vi.hoisted(() => vi.fn());
 

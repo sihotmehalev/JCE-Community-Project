@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import LoginPage from "../pages/LoginPage";
-import { useLogin, type UseLoginResult } from "../hooks/useLogin";
+import { useLogin } from "../hooks/useLogin";
+import { UseLoginResult } from "../types/login.types";
 
 vi.mock("./useLogin", () => ({ useLogin: vi.fn() }));
 

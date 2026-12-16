@@ -9,7 +9,7 @@ import SupportFields from "./SupportFields";
 
 import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
-import type { RequesterFormConfig } from "./types";
+import type { RequesterFormConfig } from "../../../types/requesterRegistration.types";
 
 interface RequesterRegistrationFieldsProps {
   adminConfig: RequesterFormConfig;

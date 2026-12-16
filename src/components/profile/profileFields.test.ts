@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { getProfileSections } from "./profileFields";
-import type { AdminFieldDefinition } from "../auth/requester-registration/types";
+import type { AdminFieldDefinition } from "../../types/requesterRegistration.types";
 
 function customField(
   overrides: Pick<AdminFieldDefinition, "name" | "label" | "type"> &

@@ -1,10 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
 import {
-  buildVolunteerProfileData,
-  getVolunteerRegistrationValidationMessage,
   parseVolunteerFormConfig,
   readVolunteerRegistrationForm,
-} from "./volunteerRegistrationData";
+  buildVolunteerProfileData,
+  getVolunteerRegistrationValidationMessage,
+} from "../utils/volunteerRegistrationData";
 
 function formFromEntries(entries: Array<[string, string]>): HTMLFormElement {
   const form = document.createElement("form");
@@ -193,9 +193,7 @@ describe("getVolunteerRegistrationValidationMessage", () => {
       message: "יש להזין מספר טלפון תקין בעל 10 ספרות.",
       type: "error",
     });
-    expect(
-      getVolunteerRegistrationValidationMessage(values, true),
-    ).toEqual({
+    expect(getVolunteerRegistrationValidationMessage(values, true)).toEqual({
       message: "עדיין טוען הגדרות טופס, אנא המתן...",
       type: "info",
     });

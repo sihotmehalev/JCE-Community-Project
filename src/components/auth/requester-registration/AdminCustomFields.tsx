@@ -2,7 +2,7 @@ import { memo } from "react";
 
 import { INPUT_CLASS_NAME } from "../../../utils/requesterFormData";
 
-import type { AdminFieldDefinition } from "./types";
+import type { AdminFieldDefinition } from "../../../types/requesterRegistration.types";
 
 const getDefaultValue = (value: unknown): string | number | undefined => {
   if (typeof value === "string" || typeof value === "number") return value;

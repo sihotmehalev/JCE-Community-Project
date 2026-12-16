@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { FirebaseError } from "firebase/app";
 import { expect, test } from "vitest";
-import { getFirebaseErrorMessage } from "./firebaseErrors";
+import { getFirebaseErrorMessage } from "../utils/firebaseErrors";
 
 const FALLBACK = "fallback message";
 

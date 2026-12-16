@@ -12,7 +12,7 @@ import {
   SAVED_MESSAGE,
 } from "./profileForm";
 
-import type { AdminFieldDefinition } from "../auth/requester-registration/types";
+import type { AdminFieldDefinition } from "../../types/requesterRegistration.types";
 import type { ProfileData, ProfileMessage, ProfileSectionView } from "./types";
 
 type ProfileState =

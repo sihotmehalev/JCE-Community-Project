@@ -11,7 +11,7 @@ import {
   User,
 } from "lucide-react";
 import type { UserRole } from "../../utils/userRole";
-import type { AdminFieldDefinition } from "../auth/requester-registration/types";
+import type { AdminFieldDefinition } from "../../types/requesterRegistration.types";
 import type {
   ProfileData,
   ProfileFieldDefinition,

@@ -1,8 +1,8 @@
-import { parseAdminCustomFields } from "../../../utils/requesterFormData";
+import { parseAdminCustomFields } from "./requesterFormData";
 import type {
   VolunteerFormConfig,
   VolunteerRegistrationValues,
-} from "./types";
+} from "../types/volunteerRegistration.types";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

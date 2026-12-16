@@ -3,7 +3,7 @@ import type {
   AdminFieldDefinition,
   RequesterFormConfig,
   RequesterRegistrationValues,
-} from "../components/auth/requester-registration/types";
+} from "../types/requesterRegistration.types";
 
 export const INPUT_CLASS_NAME =
   "w-full px-4 py-3 border-2 border-orange-200 rounded-lg focus:border-orange-400 focus:ring-2 focus:ring-orange-400/20 outline-none text-sm transition-all duration-200 bg-white/70 backdrop-blur-sm hover:border-orange-300";
