@@ -29,7 +29,7 @@ vi.mock("react-router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-router")>()),
   useNavigate: () => navigate,
 }));
-vi.mock("../../../config/firebaseConfig", () => ({
+vi.mock("../config/firebaseConfig", () => ({
   auth: { name: "auth", currentUser: null },
   db: { name: "db" },
 }));

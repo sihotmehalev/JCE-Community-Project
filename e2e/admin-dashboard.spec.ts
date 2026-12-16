@@ -67,6 +67,7 @@ for (const withRequest of [false, true]) {
     await expect.poll(() => emails.length).toBe(2);
     await page.reload();
     await dashboard.openTab("התאמות", /^פיקוח התאמות/);
+    await dashboard.matchSearch.fill(pair.requesterName);
     const row = page.getByRole("row").filter({ hasText: pair.requesterName });
     await expect(row).toContainText(pair.volunteerName);
   });

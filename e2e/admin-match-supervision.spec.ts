@@ -23,6 +23,8 @@ test("admin can inspect sessions and cancel a supervised match", async ({ page }
   const dashboard = new AdminDashboardPage(page);
   await dashboard.goto();
   await dashboard.openTab("התאמות", /^פיקוח התאמות/);
+  // Parallel specs share the emulator, so this match may not be on the first page of the table.
+  await dashboard.matchSearch.fill(requesterName);
   const matchRow = page.getByRole("row").filter({ hasText: requesterName });
   await expect(matchRow).toContainText(volunteerName);
   await matchRow.getByRole("button", { name: `צפייה בפגישות עבור ${requesterName}` }).click();

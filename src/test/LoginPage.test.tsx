@@ -7,7 +7,7 @@ import LoginPage from "../pages/LoginPage";
 import { useLogin } from "../hooks/useLogin";
 import { UseLoginResult } from "../types/login.types";
 
-vi.mock("./useLogin", () => ({ useLogin: vi.fn() }));
+vi.mock("../hooks/useLogin", () => ({ useLogin: vi.fn() }));
 
 const EMAIL = "user@example.com";
 const PASSWORD = "Passw0rd!";

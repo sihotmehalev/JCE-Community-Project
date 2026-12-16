@@ -15,7 +15,7 @@ test("initializes the Firebase clients with the configured project, without a ne
   vi.stubEnv("REACT_APP_FIREBASE_STORAGE_BUCKET", "demo-vite-test.appspot.com");
   vi.stubEnv("REACT_APP_USE_FIREBASE_EMULATORS", "false");
 
-  const { auth, db, storage } = await import("./firebaseConfig");
+  const { auth, db, storage } = await import("../config/firebaseConfig");
 
   expect(auth.app.options.apiKey).toBe("local-test-key");
   expect(db.app.options.projectId).toBe("demo-vite-test");
@@ -29,7 +29,7 @@ test("connects Auth to its emulator and Firestore to the dev server proxy when t
   vi.stubEnv("REACT_APP_USE_FIREBASE_EMULATORS", "true");
   vi.stubGlobal("location", new URL("http://127.0.0.1:5199/login"));
 
-  const { auth, db } = await import("./firebaseConfig");
+  const { auth, db } = await import("../config/firebaseConfig");
 
   expect(auth.emulatorConfig).toMatchObject({ host: "127.0.0.1", port: 9099 });
   expect(db.toJSON()).toMatchObject({

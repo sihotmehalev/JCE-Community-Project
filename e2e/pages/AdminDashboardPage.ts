@@ -7,12 +7,14 @@ export class AdminDashboardPage {
   readonly requesters: Locator;
   readonly volunteers: Locator;
   readonly createButton: Locator;
+  readonly matchSearch: Locator;
 
   constructor(private readonly page: Page) {
     this.navigation = page.getByRole("navigation", { name: "לשוניות ניהול" });
     this.requesters = page.getByRole("region", { name: "פונים", exact: true });
     this.volunteers = page.getByRole("region", { name: "מתנדבים", exact: true });
     this.createButton = page.getByRole("button", { name: "צור התאמה", exact: true });
+    this.matchSearch = page.getByRole("textbox", { name: "חיפוש התאמה לפי שם פונה או מתנדב" });
   }
 
   async goto(): Promise<void> {

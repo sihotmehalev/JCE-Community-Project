@@ -11,8 +11,8 @@ import {
   type AuthContextValue,
 } from "../context/auth/AuthContext";
 import { renderRoutes, type RouteConfig } from "../routes";
-import AuthGuard from "./AuthGuard";
-import RoleGuard from "./RoleGuard";
+import AuthGuard from "../guards/AuthGuard";
+import RoleGuard from "../guards/RoleGuard";
 
 const idleLogout = vi.hoisted(() => ({ mounts: 0 }));
 

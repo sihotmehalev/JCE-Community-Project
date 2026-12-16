@@ -28,7 +28,7 @@ import { findUserRole } from "../utils/userRole";
 const navigate = vi.hoisted(() => vi.fn());
 
 vi.mock("react-router", () => ({ useNavigate: () => navigate }));
-vi.mock("../../../config/firebaseConfig", () => ({ auth: { name: "auth" } }));
+vi.mock("../config/firebaseConfig", () => ({ auth: { name: "auth" } }));
 vi.mock("firebase/auth", () => ({
   deleteUser: vi.fn(),
   GoogleAuthProvider: vi.fn(),
