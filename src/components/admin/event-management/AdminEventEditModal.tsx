@@ -1,9 +1,9 @@
-import { adminEventDateTimeInputValue } from "./adminEventListUtils";
+import { adminEventDateTimeInputValue } from "../../../utils/adminEventListUtils";
 import type {
   AdminEventEditField,
   AdminEventEditForm,
   AdminEventValidationErrors,
-} from "./types";
+} from "../../../types/adminEvent.types";
 
 interface AdminEventEditModalProps {
   form: AdminEventEditForm;

@@ -2,9 +2,9 @@ import { memo, useId } from "react";
 
 import ProfileFieldInput from "./ProfileFieldInput";
 
-import { formatProfileValue } from "./profileForm";
+import { formatProfileValue } from "../../consts/profileForm";
 
-import type { ProfileFieldDefinition } from "./types";
+import type { ProfileFieldDefinition } from "../../types/profile.types";
 
 interface ProfileFieldProps {
   field: ProfileFieldDefinition;

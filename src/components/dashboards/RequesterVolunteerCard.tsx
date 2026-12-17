@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import   Button  from "../ui/Button";
-import { fetchVolunteerFormConfig } from "./requesterDashboardApi";
-import { getShareableProfileFields } from "./requesterDashboardUtils";
+import { fetchVolunteerFormConfig } from "../../api/requesterDashboardApi";
+import { getShareableProfileFields } from "../../utils/requesterDashboardUtils";
 import type {
   DashboardVolunteer,
   RequestVolunteerRequest,
   SharedProfileConfig,
-} from "./requesterDashboardTypes";
+} from "../../types/requesterDashboard.types";
 
 interface RequesterVolunteerCardProps {
   volunteer: DashboardVolunteer;

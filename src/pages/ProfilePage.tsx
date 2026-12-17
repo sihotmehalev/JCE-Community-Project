@@ -3,8 +3,8 @@ import ProfileActions from "../components/profile/ProfileActions";
 import ProfileAlert from "../components/profile/ProfileAlert";
 import ProfileHeader from "../components/profile/ProfileHeader";
 import ProfileSection from "../components/profile/ProfileSection";
-import { LOAD_ERROR_MESSAGE } from "../components/profile/profileForm";
-import { useProfile } from "../components/profile/useProfile";
+import { LOAD_ERROR_MESSAGE } from "../consts/profileForm";
+import { useProfile } from "../hooks/useProfile";
 
 export default function ProfilePage() {
   const {

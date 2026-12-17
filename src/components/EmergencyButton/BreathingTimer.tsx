@@ -1,4 +1,4 @@
-import { useBreathingTimer } from "./useBreathingTimer";
+import { useBreathingTimer } from "../../hooks/useBreathingTimer";
 
 const PHASE_LABELS = {
   inhale: "שאיפה",

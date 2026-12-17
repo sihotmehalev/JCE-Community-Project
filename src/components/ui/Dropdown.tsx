@@ -5,17 +5,19 @@ import {
   useEffect,
   useRef,
   useState,
-  type ButtonHTMLAttributes,
-  type HTMLAttributes,
-  type ReactElement,
-  type ReactNode,
+} from "react";
+
+import type {
+  ButtonHTMLAttributes,
+  HTMLAttributes,
+  ReactElement,
+  ReactNode,
 } from "react";
 
 interface DropdownProps {
   title: string;
   children: ReactNode;
   customButton?: ReactElement<ButtonHTMLAttributes<HTMLButtonElement>>;
-  icon?: ReactNode;
   activeTab?: string;
   tabsInDropdown?: readonly string[];
 }
@@ -30,9 +32,7 @@ export default function Dropdown({
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const isActive = Boolean(
-    activeTab && tabsInDropdown?.includes(activeTab),
-  );
+  const isActive = Boolean(activeTab && tabsInDropdown?.includes(activeTab));
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -51,17 +51,14 @@ export default function Dropdown({
   }, []);
 
   const handleItemClick = () => setIsOpen(false);
-  const toggleOpen = () => setIsOpen(open => !open);
+  const toggleOpen = () => setIsOpen((open) => !open);
   const buttonClasses = `rounded transition-all duration-200 flex items-center justify-between h-12 sm:h-14 px-4
         ${isActive ? "bg-orange-600 text-white hover:bg-orange-700 border-2 border-transparent" : "border-2 border-orange-600 text-orange-700 hover:bg-orange-600 hover:text-white"}
         text-sm sm:text-base
     `;
 
   return (
-    <div
-      className="relative inline-block text-right mb-2"
-      ref={dropdownRef}
-    >
+    <div className="relative inline-block text-right mb-2" ref={dropdownRef}>
       <div>
         {customButton ? (
           cloneElement(customButton, { onClick: toggleOpen })
@@ -99,7 +96,7 @@ export default function Dropdown({
           aria-labelledby="options-menu"
         >
           <div className="py-1" role="none">
-            {Children.map(children, child => {
+            {Children.map(children, (child) => {
               if (!isValidElement<HTMLAttributes<HTMLElement>>(child)) {
                 return child;
               }
@@ -107,7 +104,7 @@ export default function Dropdown({
               const originalOnClick = child.props.onClick;
               return cloneElement(child, {
                 className: `w-full text-right ${child.props.className || ""}`,
-                onClick: event => {
+                onClick: (event) => {
                   handleItemClick();
                   originalOnClick?.(event);
                 },

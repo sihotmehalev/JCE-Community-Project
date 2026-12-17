@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { CandidateFilters as FilterValues } from "./useCandidateSearch";
+import type { CandidateFilters as FilterValues } from "../../../hooks/useCandidateSearch";
 
 interface CandidateFiltersProps {
   filters: FilterValues;

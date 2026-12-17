@@ -13,9 +13,9 @@ import AdminAnalyticsTab from "../components/analytics/AnalyticsTab";
 import Button from "../components/ui/Button";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 
-import { useAdminDashboardData } from "../components/admin/dashboard/useAdminDashboardData";
+import { useAdminDashboardData } from "../hooks/useAdminDashboardData";
 
-import type { AdminTab } from "../components/admin/dashboard/types";
+import type { AdminTab } from "../types/admin.types";
 
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("matching");

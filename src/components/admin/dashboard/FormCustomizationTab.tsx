@@ -3,8 +3,8 @@ import  Card from "../../ui/card";
 import  CardContent  from "../../ui/CardContent";
 import CustomAlert from "../../ui/CustomAlert";
 import CustomFieldEditor from "../CustomFieldEditor";
-import { useFormCustomization } from "./useFormCustomization";
-import type { AdminCustomField, AdminFormConfig, PersonRole } from "./types";
+import { useFormCustomization } from "../../../hooks/useFormCustomization";
+import type { AdminCustomField, AdminFormConfig, PersonRole } from "../../../types/admin.types";
 
 interface FormCustomizationTabProps {
   requesterFormConfig: AdminFormConfig;

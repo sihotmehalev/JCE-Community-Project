@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import type { DashboardSession } from "./requesterDashboardTypes";
+import type { DashboardSession } from "../../types/requesterDashboard.types";
 
 interface RequesterSessionModalProps {
   title: string;

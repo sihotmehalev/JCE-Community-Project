@@ -1,6 +1,6 @@
-import { toInputText, withStoredOptions } from "./profileForm";
-import { PROFILE_INPUT_CLASS_NAME } from "./profileStyles";
-import type { ProfileFieldDefinition } from "./types";
+import { toInputText, withStoredOptions } from "../../consts/profileForm";
+import { PROFILE_INPUT_CLASS_NAME } from "../../consts/profileStyles";
+import type { ProfileFieldDefinition } from "../../types/profile.types";
 
 interface ProfileSelectProps {
   id: string;

@@ -12,18 +12,18 @@ import  Button  from "../ui/Button";
 import ChatButton from "../ui/ChatButton";
 import {
   fetchRequesterAdminConfig,
-} from "./volunteerDashboardApi";
-import { getShareableProfileFields } from "./requesterDashboardUtils";
+} from "../../api/volunteerDashboardApi";
+import { getShareableProfileFields } from "../../utils/requesterDashboardUtils";
 import { VolunteerSessionModal } from "./VolunteerSessionModal";
 import VolunteerSessionScheduler from "./VolunteerSessionScheduler";
 import type {
   SharedProfileConfig,
-} from "./requesterDashboardTypes";
+} from "../../types/requesterDashboard.types";
 import type {
   ScheduleVolunteerSession,
   VolunteerDashboardMatch,
   VolunteerDashboardSession,
-} from "./volunteerDashboardTypes";
+} from "../../types/volunteerDashboard.types";
 
 interface VolunteerMatchCardProps {
   match: VolunteerDashboardMatch;

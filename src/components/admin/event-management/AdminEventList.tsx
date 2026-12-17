@@ -2,10 +2,10 @@ import Card from "../../../components/ui/card";
 import CardContent from "../../../components/ui/CardContent";
 import Button from "../../ui/Button";
 import CustomAlert from "../../ui/CustomAlert";
-import { formatAdminEventDate } from "./adminEventListUtils";
+import { formatAdminEventDate } from "../../../utils/adminEventListUtils";
 import AdminEventEditModal from "./AdminEventEditModal";
-import { useAdminEventList } from "./useAdminEventList";
-import type { AdminEventFilter, AdminEventSortColumn } from "./types";
+import { useAdminEventList } from "../../../hooks/useAdminEventList";
+import type { AdminEventFilter, AdminEventSortColumn } from "../../../types/adminEvent.types";
 
 const SORTABLE_COLUMNS: Array<{ key: AdminEventSortColumn; label: string; className?: string }> = [
   { key: "name", label: "שם האירוע" },

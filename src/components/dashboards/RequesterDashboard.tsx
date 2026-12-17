@@ -11,7 +11,7 @@ import RequesterAdminApprovalCard from "./RequesterAdminApprovalCard";
 import RequesterEmptyState from "./RequesterEmptyState";
 import RequesterMatchCard from "./RequesterMatchCard";
 import RequesterVolunteerCard from "./RequesterVolunteerCard";
-import { useRequesterDashboard } from "./useRequesterDashboard";
+import { useRequesterDashboard } from "../../hooks/useRequesterDashboard";
 
 export default function RequesterDashboard() {
   const dashboard = useRequesterDashboard();

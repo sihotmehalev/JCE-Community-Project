@@ -1,8 +1,8 @@
-import { toStringList, withStoredOptions } from "./profileForm";
+import { toStringList, withStoredOptions } from "../../consts/profileForm";
 
-import { PROFILE_CHECKBOX_CLASS_NAME } from "./profileStyles";
+import { PROFILE_CHECKBOX_CLASS_NAME } from "../../consts/profileStyles";
 
-import type { ProfileFieldDefinition } from "./types";
+import type { ProfileFieldDefinition } from "../../types/profile.types";
 
 interface ProfileCheckboxGroupProps {
   labelId: string;

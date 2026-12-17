@@ -2,8 +2,8 @@ import Button from "../../ui/Button";
 import Card from "../../../components/ui/card";
 import CardContent   from "../../../components/ui/CardContent";
 import CustomAlert from "../../ui/CustomAlert";
-import { useAdminEventCreation } from "./useAdminEventCreation";
-import type { AdminEventField } from "./types";
+import { useAdminEventCreation } from "../../../hooks/useAdminEventCreation";
+import type { AdminEventField } from "../../../types/adminEvent.types";
 
 interface AdminAddEventProps {
   onEventAdded?: () => void;

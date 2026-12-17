@@ -5,11 +5,11 @@ import Button from "../../ui/Button";
 import CustomAlert from "../../ui/CustomAlert";
 import AdminCustomDetails from "./AdminCustomDetails";
 import ApprovalPagination from "./ApprovalPagination";
-import { approveVolunteer, declineVolunteer } from "./adminApprovalApi";
-import { formatAdminValue } from "./matchingFormat";
-import { useApprovalAction } from "./useApprovalAction";
-import { usePagination } from "./usePagination";
-import type { AdminFormConfig, AdminPerson } from "./types";
+import { approveVolunteer, declineVolunteer } from "../../../api/adminApprovalApi";
+import { formatAdminValue } from "../../../utils/matchingFormat";
+import { useApprovalAction } from "../../../hooks/useApprovalAction";
+import { usePagination } from "../../../hooks/usePagination";
+import type { AdminFormConfig, AdminPerson } from "../../../types/admin.types";
 
 interface VolunteerApprovalsTabProps {
   volunteers: readonly AdminPerson[];

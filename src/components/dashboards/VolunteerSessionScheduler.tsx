@@ -5,7 +5,7 @@ import type {
   ScheduleVolunteerSession,
   VolunteerDashboardMatch,
   VolunteerSessionLocation,
-} from "./volunteerDashboardTypes";
+} from "../../types/volunteerDashboard.types";
 
 interface VolunteerSessionSchedulerProps {
   match: VolunteerDashboardMatch;

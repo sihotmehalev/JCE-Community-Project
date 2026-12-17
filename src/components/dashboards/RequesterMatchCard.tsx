@@ -10,14 +10,14 @@ import { User } from "lucide-react";
 import { db } from "../../config/firebaseConfig";
 import Button  from "../ui/Button";
 import ChatButton from "../ui/ChatButton";
-import { fetchVolunteerFormConfig } from "./requesterDashboardApi";
-import { getShareableProfileFields } from "./requesterDashboardUtils";
+import { fetchVolunteerFormConfig } from "../../api/requesterDashboardApi";
+import { getShareableProfileFields } from "../../utils/requesterDashboardUtils";
 import RequesterSessionModal from "./RequesterSessionModal";
 import type {
   DashboardMatch,
   DashboardSession,
   SharedProfileConfig,
-} from "./requesterDashboardTypes";
+} from "../../types/requesterDashboard.types";
 
 interface RequesterMatchCardProps {
   match: DashboardMatch;

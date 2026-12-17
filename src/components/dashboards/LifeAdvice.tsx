@@ -1,9 +1,9 @@
 import Button from "../ui/Button";
 import { lifeAdviceTopics } from "../../utils/LifeAdviceTopics";
-import type { AdminFormConfig } from "../admin/dashboard/types";
+import type { AdminFormConfig } from "../../types/admin.types";
 import CustomAlert from "../ui/CustomAlert";
 import LoadingSpinner from "../ui/LoadingSpinner";
-import { useLifeAdvice } from "./useLifeAdvice";
+import { useLifeAdvice } from "../../hooks/useLifeAdvice";
 
 interface LifeAdviceProps {
   userData: Record<string, unknown> | null | undefined;

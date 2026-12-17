@@ -1,8 +1,8 @@
 import { useState, type SubmitEvent } from "react";
 import { X } from "lucide-react";
 import Button from "../ui/Button";
-import { completeVolunteerSession } from "./volunteerDashboardApi";
-import type { VolunteerDashboardSession } from "./volunteerDashboardTypes";
+import { completeVolunteerSession } from "../../api/volunteerDashboardApi";
+import type { VolunteerDashboardSession } from "../../types/volunteerDashboard.types";
 
 interface VolunteerSessionCompletionModalProps {
   session: VolunteerDashboardSession;

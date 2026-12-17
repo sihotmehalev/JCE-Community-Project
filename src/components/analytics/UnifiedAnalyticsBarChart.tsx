@@ -9,15 +9,15 @@ import {
   YAxis,
 } from "recharts";
 import Button from "../ui/Button";
-import { aggregateAnalyticsData, formatAnalyticsRange } from "./analyticsUtils";
+import { aggregateAnalyticsData, formatAnalyticsRange } from "../../utils/analyticsUtils";
 import {
   DATA_OPTIONS,
   TIME_OPTIONS,
   type AnalyticsDataType,
   type AnalyticsDatasets,
   type AnalyticsTimeType,
-} from "./analyticsTypes";
-import { useAnalyticsData } from "./useAnalyticsData";
+} from "../../types/analytics.types";
+import { useAnalyticsData } from "../../hooks/useAnalyticsData";
 
 const EMPTY_DATASETS: AnalyticsDatasets = {
   matches: [],

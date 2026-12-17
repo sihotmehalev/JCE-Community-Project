@@ -1,13 +1,13 @@
 import ProfileCheckboxGroup from "./ProfileCheckboxGroup";
 import ProfileSelect from "./ProfileSelect";
-import { toDateInputValue, toInputText } from "./profileForm";
+import { toDateInputValue, toInputText } from "../../consts/profileForm";
 
 import {
   PROFILE_CHECKBOX_CLASS_NAME,
   PROFILE_INPUT_CLASS_NAME,
-} from "./profileStyles";
+} from "../../consts/profileStyles";
 
-import type { ProfileFieldDefinition } from "./types";
+import type { ProfileFieldDefinition } from "../../types/profile.types";
 
 interface ProfileFieldInputProps {
   id: string;

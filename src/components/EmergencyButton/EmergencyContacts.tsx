@@ -1,4 +1,4 @@
-import type { DashboardMatch } from "../dashboards/requesterDashboardTypes";
+import type { DashboardMatch } from "../../types/requesterDashboard.types";
 
 const EMERGENCY_CONTACTS = [
   {

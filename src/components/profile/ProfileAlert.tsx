@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { ProfileMessage } from "./types";
+import type { ProfileMessage } from "../../types/profile.types";
 
 interface ProfileAlertProps {
   message: ProfileMessage | null;

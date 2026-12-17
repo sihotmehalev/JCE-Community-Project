@@ -1,4 +1,4 @@
-import type { VolunteerDashboardTab } from "./volunteerDashboardTypes";
+import type { VolunteerDashboardTab } from "../../types/volunteerDashboard.types";
 import Card from "../ui/card";
 
 interface VolunteerDashboardTabsProps {

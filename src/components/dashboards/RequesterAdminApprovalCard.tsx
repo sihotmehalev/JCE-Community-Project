@@ -1,4 +1,4 @@
-import type { RequestVolunteerRequest } from "./requesterDashboardTypes";
+import type { RequestVolunteerRequest } from "../../types/requesterDashboard.types";
 
 interface RequesterAdminApprovalCardProps {
   request: RequestVolunteerRequest;

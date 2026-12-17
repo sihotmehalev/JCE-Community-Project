@@ -4,7 +4,7 @@ import type {
   VolunteerDashboardRequest,
   VolunteerDashboardTab,
   VolunteerRequestAction,
-} from "./volunteerDashboardTypes";
+} from "../../types/volunteerDashboard.types";
 
 interface VolunteerRequestSectionsProps {
   personal: boolean;

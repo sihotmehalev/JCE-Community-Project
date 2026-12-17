@@ -2,7 +2,7 @@ import { memo, useId } from "react";
 import Card from "../ui/card";
 import CardContent from "../ui/CardContent";
 import ProfileField from "./ProfileField";
-import type { ProfileData, ProfileSectionView } from "./types";
+import type { ProfileData, ProfileSectionView } from "../../types/profile.types";
 
 interface ProfileSectionProps {
   view: ProfileSectionView;

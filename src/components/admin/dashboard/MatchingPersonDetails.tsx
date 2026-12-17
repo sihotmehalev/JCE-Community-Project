@@ -1,7 +1,7 @@
 import { memo } from "react";
 import AdminCustomDetails from "./AdminCustomDetails";
-import { formatAdminValue, getRequesterDisplayName } from "./matchingFormat";
-import type { AdminFormConfig, AdminPerson, PersonRole } from "./types";
+import { formatAdminValue, getRequesterDisplayName } from "../../../utils/matchingFormat";
+import type { AdminFormConfig, AdminPerson, PersonRole } from "../../../types/admin.types";
 
 interface MatchingPersonDetailsProps {
   role: PersonRole;

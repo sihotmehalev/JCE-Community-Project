@@ -1,8 +1,8 @@
 import { memo } from "react";
 import CandidateFilters from "./CandidateFilters";
-import { getRequesterDisplayName } from "./matchingFormat";
-import { useCandidateSearch } from "./useCandidateSearch";
-import type { AdminPerson, PersonRole } from "./types";
+import { getRequesterDisplayName } from "../../../utils/matchingFormat";
+import { useCandidateSearch } from "../../../hooks/useCandidateSearch";
+import type { AdminPerson, PersonRole } from "../../../types/admin.types";
 
 interface MatchingCandidateListProps {
   role: PersonRole;

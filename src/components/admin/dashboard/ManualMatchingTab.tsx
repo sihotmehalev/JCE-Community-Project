@@ -6,8 +6,8 @@ import PortalAlert from "../../ui/PortalAlert";
 import AISuggestionModal from "../../modals/AISuggestionModal";
 import MatchingCandidateList from "./MatchingCandidateList";
 import MatchingPersonDetails from "./MatchingPersonDetails";
-import { useManualMatching } from "./useManualMatching";
-import type { AdminSources } from "./types";
+import { useManualMatching } from "../../../hooks/useManualMatching";
+import type { AdminSources } from "../../../types/admin.types";
 
 type ManualMatchingTabProps = Pick<AdminSources, "requesters" | "volunteers" | "requesterFormConfig" | "volunteerFormConfig">;
 

@@ -1,7 +1,7 @@
 import { memo } from "react";
 import  Button  from "../ui/Button";
 import ChatButton from "../ui/ChatButton";
-import type { VolunteerDashboardProfile } from "./volunteerDashboardTypes";
+import type { VolunteerDashboardProfile } from "../../types/volunteerDashboard.types";
 
 interface VolunteerDashboardHeaderProps {
   profile: VolunteerDashboardProfile;

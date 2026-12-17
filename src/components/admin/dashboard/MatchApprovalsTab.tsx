@@ -5,11 +5,11 @@ import Button from "../../ui/Button";
 import CustomAlert from "../../ui/CustomAlert";
 import AdminCustomDetails from "./AdminCustomDetails";
 import ApprovalPagination from "./ApprovalPagination";
-import { approveMatchRequest, declineMatchRequest } from "./adminApprovalApi";
-import { formatAdminValue, getRequesterDisplayName } from "./matchingFormat";
-import { useApprovalAction } from "./useApprovalAction";
-import { usePagination } from "./usePagination";
-import type { AdminFormConfig, AdminPerson, AdminRecord } from "./types";
+import { approveMatchRequest, declineMatchRequest } from "../../../api/adminApprovalApi";
+import { formatAdminValue, getRequesterDisplayName } from "../../../utils/matchingFormat";
+import { useApprovalAction } from "../../../hooks/useApprovalAction";
+import { usePagination } from "../../../hooks/usePagination";
+import type { AdminFormConfig, AdminPerson, AdminRecord } from "../../../types/admin.types";
 
 interface MatchApprovalsTabProps {
   requests: readonly AdminRecord[];

@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import type { NavbarNotification } from "./useNavbarNotifications";
+import type { NavbarNotification } from "../../../hooks/useNavbarNotifications";
 import { Bell } from "lucide-react";
 
 interface NotificationMenuProps {

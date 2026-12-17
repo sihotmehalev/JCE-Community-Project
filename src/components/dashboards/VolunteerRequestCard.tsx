@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { Calendar, Clock, Phone, User } from "lucide-react";
 import   Button  from "../ui/Button";
-import { fetchRequesterAdminConfig } from "./volunteerDashboardApi";
-import { formatVolunteerList } from "./volunteerDashboardUtils";
+import { fetchRequesterAdminConfig } from "../../api/volunteerDashboardApi";
+import { formatVolunteerList } from "../../utils/volunteerDashboardUtils";
 import type {
   SharedProfileConfig,
-} from "./requesterDashboardTypes";
+} from "../../types/requesterDashboard.types";
 import type {
   VolunteerDashboardRequest,
   VolunteerRequestAction,
   VolunteerRequestVariant,
-} from "./volunteerDashboardTypes";
+} from "../../types/volunteerDashboard.types";
 
 interface VolunteerRequestCardProps {
   request: VolunteerDashboardRequest;

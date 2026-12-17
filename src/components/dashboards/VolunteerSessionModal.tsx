@@ -6,9 +6,9 @@ import {
   formatVolunteerSessionTime,
   getVolunteerSessionLocationIcon,
   getVolunteerSessionStatusClass,
-} from "./volunteerDashboardUtils";
+} from "../../utils/volunteerDashboardUtils";
 import VolunteerSessionCompletionModal from "./VolunteerSessionCompletionModal";
-import type { VolunteerDashboardSession } from "./volunteerDashboardTypes";
+import type { VolunteerDashboardSession } from "../../types/volunteerDashboard.types";
 
 interface VolunteerSessionModalProps {
   title: string;

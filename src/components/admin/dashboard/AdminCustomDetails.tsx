@@ -1,5 +1,5 @@
-import { formatAdminValue } from "./matchingFormat";
-import type { AdminFormConfig, AdminPerson } from "./types";
+import { formatAdminValue } from "../../../utils/matchingFormat";
+import type { AdminFormConfig, AdminPerson } from "../../../types/admin.types";
 
 interface AdminCustomDetailsProps {
   user: AdminPerson | undefined;

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import type { DashboardMatch } from "../dashboards/requesterDashboardTypes";
+import type { DashboardMatch } from "../../types/requesterDashboard.types";
 import { Dialog } from "./Dialog";
 import { SafeSpace } from "./SafeSpace";
 import { EmergencyContacts } from "./EmergencyContacts";

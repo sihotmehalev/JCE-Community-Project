@@ -1,4 +1,4 @@
-import { ROLE_BADGE_CLASS_NAMES, ROLE_LABELS } from "./profileFields";
+import { ROLE_BADGE_CLASS_NAMES, ROLE_LABELS } from "../../consts/profileFields";
 import type { UserRole } from "../../utils/userRole";
 
 interface RoleBadgeProps {

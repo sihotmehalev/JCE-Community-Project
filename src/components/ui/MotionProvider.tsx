@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 
-const loadFeatures = () => import("./motionFeatures").then((mod) => mod.default);
+const loadFeatures = () => import("../../utils/motionFeatures").then((mod) => mod.default);
 
 // Children must use the lightweight `m.*` components; `strict` makes `motion.*` throw here.
 // reducedMotion="user" drops movement for users who ask their OS to reduce motion.

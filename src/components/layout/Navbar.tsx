@@ -4,8 +4,8 @@ import { Menu, X } from "lucide-react";
 import DesktopNavigation from "./navbar/DesktopNavigation";
 import MobileNavigation from "./navbar/MobileNavigation";
 import NotificationMenu from "./navbar/NotificationMenu";
-import { useNavbarAuth } from "./navbar/useNavbarAuth";
-import { useNavbarNotifications } from "./navbar/useNavbarNotifications";
+import { useNavbarAuth } from "../../hooks/useNavbarAuth";
+import { useNavbarNotifications } from "../../hooks/useNavbarNotifications";
 import { DASHBOARD_PATHS } from "../../utils/userRole";
 
 export default function Navbar() {

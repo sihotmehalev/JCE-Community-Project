@@ -6,8 +6,8 @@ import HoverCard from "../../ui/HoverCard";
 import CancelMatchModal from "../../ui/CancelMatchModal";
 import ApprovalPagination from "./ApprovalPagination";
 import SessionSummaryModal from "./SessionSummaryModal";
-import { useMatchSupervision } from "./useMatchSupervision";
-import type { AdminFormConfig, AdminRecord } from "./types";
+import { useMatchSupervision } from "../../../hooks/useMatchSupervision";
+import type { AdminFormConfig, AdminRecord } from "../../../types/admin.types";
 
 interface MatchSupervisionTabProps {
   matches: readonly AdminRecord[];

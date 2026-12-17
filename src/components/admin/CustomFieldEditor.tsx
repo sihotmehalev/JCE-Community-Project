@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent,type SubmitEvent } from "react";
 import Button from "../ui/Button";
-import type { AdminCustomField } from "./dashboard/types";
+import type { AdminCustomField } from "../../types/admin.types";
 
 interface CustomFieldDraft extends AdminCustomField {
   placeholder: string;
