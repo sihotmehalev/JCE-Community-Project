@@ -65,6 +65,19 @@ test("waits for all six sources and joins current people without per-record read
   expect(stop).toHaveBeenCalledTimes(6);
 });
 
+test("keeps joined lists stable when unrelated sources update", () => {
+  const { result } = renderHook(useAdminDashboardData);
+  emitAll();
+  const { activeMatches } = result.current.data;
+  emit(paths[2], { docs: [] });
+  expect(result.current.data.activeMatches).toBe(activeMatches);
+  const { pendingRequests } = result.current.data;
+  emit(paths[3], { docs: [] });
+  emit(paths[5], { data: () => ({ hideNoteField: true }) });
+  expect(result.current.data.pendingRequests).toBe(pendingRequests);
+  expect(result.current.data.activeMatches).not.toBe(activeMatches);
+});
+
 test("surfaces listener errors and retries without leaking subscriptions", () => {
   const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
   const { result, unmount } = renderHook(useAdminDashboardData);

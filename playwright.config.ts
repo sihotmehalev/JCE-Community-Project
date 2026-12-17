@@ -20,7 +20,20 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        // Firefox intermittently never finishes responses served from its HTTP cache
+        // (304s and cached Vite deps), so page loads hang; run it without the cache.
+        launchOptions: {
+          firefoxUserPrefs: {
+            "browser.cache.disk.enable": false,
+            "browser.cache.memory.enable": false,
+          },
+        },
+      },
+    },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
   webServer: {
