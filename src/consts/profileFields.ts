@@ -10,6 +10,7 @@ import {
   Star,
   User,
 } from "lucide-react";
+
 import type { UserRole } from "../utils/userRole";
 import type { AdminFieldDefinition } from "../types/requesterRegistration.types";
 import type {
@@ -54,7 +55,10 @@ const EXCLUDED_FIELDS: ReadonlySet<string> = new Set([
   "conversationsWithAdminId",
 ]);
 
-type StandardField = Omit<ProfileFieldDefinition, "name" | "options" | "readOnly"> & {
+type StandardField = Omit<
+  ProfileFieldDefinition,
+  "name" | "options" | "readOnly"
+> & {
   options?: readonly string[];
   readOnly?: boolean;
 };
@@ -249,11 +253,11 @@ const inferFieldType = (
   return { type: "text", readOnly: true };
 };
 
-export function getFieldDefinition(
+export const getFieldDefinition = (
   name: string,
   value: unknown,
   customField?: AdminFieldDefinition,
-): ProfileFieldDefinition {
+): ProfileFieldDefinition => {
   const standard = STANDARD_FIELDS.get(name);
   if (standard) {
     return {
@@ -278,14 +282,20 @@ export function getFieldDefinition(
     };
   }
 
-  return { name, label: name, icon: Info, options: [], ...inferFieldType(value) };
-}
+  return {
+    name,
+    label: name,
+    icon: Info,
+    options: [],
+    ...inferFieldType(value),
+  };
+};
 
-export function getProfileSections(
+export const getProfileSections = (
   role: UserRole,
   profile: ProfileData,
   customFields: readonly AdminFieldDefinition[],
-): ProfileSectionView[] {
+): ProfileSectionView[] => {
   const customFieldsByName = new Map(
     customFields.map((field) => [field.name, field]),
   );
@@ -297,7 +307,9 @@ export function getProfileSections(
   ).map((section) => ({
     section,
     fields: section.fields
-      .filter((name) => Object.hasOwn(profile, name) && !EXCLUDED_FIELDS.has(name))
+      .filter(
+        (name) => Object.hasOwn(profile, name) && !EXCLUDED_FIELDS.has(name),
+      )
       .map(define),
   }));
 
@@ -308,4 +320,4 @@ export function getProfileSections(
     sections.push({ section: EXTRA_SECTION, fields: extraFields });
   }
   return sections;
-}
+};

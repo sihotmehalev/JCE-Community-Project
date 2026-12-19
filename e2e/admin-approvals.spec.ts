@@ -51,7 +51,12 @@ test("admin can approve and decline volunteer and match requests", async ({ page
   await page.getByRole("button", { name: "הבנתי" }).click();
 
   await dashboard.openTab("התאמות", /^התאמות ממתינות לאישור/);
-  await page.getByRole("group", { name: new RegExp(`Approve requester ${suffix}`) }).getByRole("button", { name: "אשר התאמה" }).click();
+  const matchToApprove = page.getByRole("group", {
+    name: `Approve requester ${suffix} - Approve match volunteer ${suffix}`,
+  });
+  await expect(matchToApprove.getByText(approvedPair[0].email)).toBeVisible();
+  await expect(matchToApprove.getByText(approvedPair[1].email)).toBeVisible();
+  await matchToApprove.getByRole("button", { name: "אשר התאמה" }).click();
   await expect(page.getByText("הבקשה אושרה והתאמה נוצרה בהצלחה!", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "הבנתי" }).click();
   await page.getByRole("group", { name: new RegExp(`Decline requester ${suffix}`) }).getByRole("button", { name: "דחה התאמה" }).click();

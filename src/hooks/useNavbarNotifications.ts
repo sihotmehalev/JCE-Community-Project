@@ -9,19 +9,12 @@ import {
   query,
   where,
   writeBatch,
-  type Timestamp,
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { auth, db } from "../config/firebaseConfig";
-import type { UserRole } from "../utils/userRole";
 
-export interface NavbarNotification {
-  id: string;
-  read?: boolean;
-  link?: string;
-  message?: string;
-  createdAt?: Timestamp;
-}
+import type { UserRole } from "../utils/userRole";
+import type { NavbarNotification } from "../types/navbarNotification.types";
 
 interface NavbarNotifications {
   notifications: NavbarNotification[];

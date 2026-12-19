@@ -4,8 +4,6 @@ import CustomAlert from "../components/ui/CustomAlert";
 
 import { useVolunteerRegistration } from "../hooks/useVolunteerRegistration";
 
-
-
 export default function RegisterVolunteerPage() {
   const {
     alert,

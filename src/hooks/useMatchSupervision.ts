@@ -9,11 +9,15 @@ import {
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
+
 import { formatAdminValue } from "../utils/matchingFormat";
+
 import { cancelMatch } from "../api/matchSupervisionApi";
+
 import { usePagination } from "./usePagination";
+
 import type { AdminRecord } from "../types/admin.types";
-import type { CustomAlertType } from "../components/ui/CustomAlert";
+import type { CustomAlertType } from "../types/customAlertType.types";
 
 interface MatchSession extends Record<string, unknown> {
   id: string;
@@ -28,7 +32,8 @@ function readSession(snapshot: QueryDocumentSnapshot): MatchSession {
   return {
     ...data,
     id: snapshot.id,
-    scheduledTime: data.scheduledTime instanceof Timestamp ? data.scheduledTime : undefined,
+    scheduledTime:
+      data.scheduledTime instanceof Timestamp ? data.scheduledTime : undefined,
   };
 }
 
@@ -53,21 +58,26 @@ export function useMatchSupervision(matches: readonly AdminRecord[]) {
   const filteredMatches = useMemo(() => {
     const term = search.trim().toLowerCase();
     return matches
-      .filter(match => {
-        const requestId = typeof match.requestId === "string" ? match.requestId : "";
-        return !term ||
+      .filter((match) => {
+        const requestId =
+          typeof match.requestId === "string" ? match.requestId : "";
+        return (
+          !term ||
           match.requesterInfo?.fullName.toLowerCase().includes(term) ||
           match.volunteerInfo?.fullName.toLowerCase().includes(term) ||
-          requestId.toLowerCase().includes(term);
+          requestId.toLowerCase().includes(term)
+        );
       })
       .sort((a, b) => {
         if (!sortColumn) return 0;
-        const aValue = sortColumn === "requesterInfo.fullName"
-          ? a.requesterInfo?.fullName ?? ""
-          : a.volunteerInfo?.fullName ?? "";
-        const bValue = sortColumn === "requesterInfo.fullName"
-          ? b.requesterInfo?.fullName ?? ""
-          : b.volunteerInfo?.fullName ?? "";
+        const aValue =
+          sortColumn === "requesterInfo.fullName"
+            ? (a.requesterInfo?.fullName ?? "")
+            : (a.volunteerInfo?.fullName ?? "");
+        const bValue =
+          sortColumn === "requesterInfo.fullName"
+            ? (b.requesterInfo?.fullName ?? "")
+            : (b.volunteerInfo?.fullName ?? "");
         return sortOrder === "asc"
           ? aValue.localeCompare(bValue)
           : bValue.localeCompare(aValue);
@@ -86,7 +96,7 @@ export function useMatchSupervision(matches: readonly AdminRecord[]) {
     pageCount: sessionPageCount,
     setPage: setSessionPage,
   } = usePagination(sessions, 10);
-  const selectedMatch = matches.find(match => match.id === selectedMatchId);
+  const selectedMatch = matches.find((match) => match.id === selectedMatchId);
 
   useEffect(() => {
     setMatchPage(1);
@@ -108,7 +118,7 @@ export function useMatchSupervision(matches: readonly AdminRecord[]) {
     );
     return onSnapshot(
       sessionsQuery,
-      snapshot => {
+      (snapshot) => {
         try {
           setSessions(snapshot.docs.map(readSession));
           setLoadingSessions(false);
@@ -118,7 +128,7 @@ export function useMatchSupervision(matches: readonly AdminRecord[]) {
           setLoadingSessions(false);
         }
       },
-      error => {
+      (error) => {
         console.error("Error fetching sessions:", error);
         setSessionError("שגיאה בטעינת הפגישות");
         setLoadingSessions(false);
@@ -126,12 +136,15 @@ export function useMatchSupervision(matches: readonly AdminRecord[]) {
     );
   }, [selectedMatchId, showSessions]);
 
-  const handleSort = useCallback((column: MatchSortColumn) => {
-    setSortOrder(currentOrder =>
-      sortColumn === column && currentOrder === "asc" ? "desc" : "asc",
-    );
-    setSortColumn(column);
-  }, [sortColumn]);
+  const handleSort = useCallback(
+    (column: MatchSortColumn) => {
+      setSortOrder((currentOrder) =>
+        sortColumn === column && currentOrder === "asc" ? "desc" : "asc",
+      );
+      setSortColumn(column);
+    },
+    [sortColumn],
+  );
 
   const openSessions = useCallback((matchId: string) => {
     setSelectedMatchId(matchId);

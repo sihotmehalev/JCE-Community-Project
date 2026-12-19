@@ -13,3 +13,7 @@ export interface UseLoginResult {
   resetPassword: (email: string) => Promise<void>;
   dismissAlert: () => void;
 }
+export interface FlowFailure {
+  logMessage: string;
+  fallbackMessage: string;
+}

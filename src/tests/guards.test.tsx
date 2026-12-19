@@ -6,10 +6,8 @@ import {
   RouterProvider,
 } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import {
-  AuthContext,
-  type AuthContextValue,
-} from "../context/auth/AuthContext";
+import { AuthContext } from "../context/auth/AuthContext";
+import type { AuthContextValue } from "../types/authState.types";
 import { renderRoutes, type RouteConfig } from "../routes";
 import AuthGuard from "../guards/AuthGuard";
 import RoleGuard from "../guards/RoleGuard";

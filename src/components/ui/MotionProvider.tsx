@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import { LazyMotion, MotionConfig } from "motion/react";
 
 const loadFeatures = () => import("../../utils/motionFeatures").then((mod) => mod.default);

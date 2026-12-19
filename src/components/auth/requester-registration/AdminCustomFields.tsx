@@ -14,6 +14,25 @@ const getDefaultValues = (value: unknown): string[] => {
   return value.filter((item): item is string => typeof item === "string");
 };
 
+export const AdminCustomFields = memo(function AdminCustomFields({
+  fields,
+}: {
+  fields: AdminFieldDefinition[];
+}) {
+  if (fields.length === 0) return null;
+
+  return (
+    <section className="bg-orange-50/50 p-4 rounded-lg border border-orange-100 space-y-4">
+      <h3 className="font-semibold text-orange-800 mb-2">פרטים נוספים</h3>
+      {fields.map((field) => (
+        <AdminField key={field.name} field={field} />
+      ))}
+    </section>
+  );
+});
+
+export default AdminCustomFields;
+
 interface AdminFieldSetProps {
   field: AdminFieldDefinition;
   defaults: string[];
@@ -128,22 +147,3 @@ const AdminField = ({ field }: Omit<AdminFieldSetProps, "defaults">) => {
     </div>
   );
 };
-
-export const AdminCustomFields = memo(function AdminCustomFields({
-  fields,
-}: {
-  fields: AdminFieldDefinition[];
-}) {
-  if (fields.length === 0) return null;
-
-  return (
-    <section className="bg-orange-50/50 p-4 rounded-lg border border-orange-100 space-y-4">
-      <h3 className="font-semibold text-orange-800 mb-2">פרטים נוספים</h3>
-      {fields.map((field) => (
-        <AdminField key={field.name} field={field} />
-      ))}
-    </section>
-  );
-});
-
-export default AdminCustomFields;

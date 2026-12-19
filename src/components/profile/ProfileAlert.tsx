@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+
 import type { ProfileMessage } from "../../types/profile.types";
 
 interface ProfileAlertProps {
@@ -6,7 +7,10 @@ interface ProfileAlertProps {
   onDismiss: () => void;
 }
 
-export default function ProfileAlert({ message, onDismiss }: ProfileAlertProps) {
+export default function ProfileAlert({
+  message,
+  onDismiss,
+}: ProfileAlertProps) {
   useEffect(() => {
     if (!message?.hideAfterMs) return;
     const timer = setTimeout(onDismiss, message.hideAfterMs);

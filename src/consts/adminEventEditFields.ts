@@ -1,0 +1,81 @@
+import type { AdminEventEditFieldConfig } from "../types/adminEvent.types";
+
+// Rendered top to bottom in the edit modal.
+export const EDIT_EVENT_FIELDS: readonly AdminEventEditFieldConfig[] = [
+  {
+    name: "name",
+    id: "edit-event-name",
+    label: "שם האירוע",
+    type: "text",
+    dir: "rtl",
+    required: true,
+  },
+  {
+    name: "scheduled_time",
+    id: "edit-event-time",
+    label: "זמן האירוע",
+    type: "datetime-local",
+    dir: "ltr",
+    required: true,
+  },
+  {
+    name: "location",
+    id: "edit-event-location",
+    label: "מיקום האירוע",
+    type: "text",
+    dir: "rtl",
+    required: true,
+  },
+  {
+    name: "description",
+    id: "edit-event-description",
+    label: "תיאור",
+    type: "textarea",
+    dir: "rtl",
+    required: true,
+  },
+  {
+    name: "image",
+    id: "edit-event-image",
+    label: "קישור לתמונה (תמונה אחת בלבד)",
+    type: "text",
+    dir: "ltr",
+    required: false,
+    placeholder: "https://example.com/image.jpg",
+    helpLink: {
+      href: "https://imgbb.com/",
+      label: "העלה תמונה לשרת (imgbb.com) לקבלת קישור",
+    },
+  },
+  {
+    name: "Contact_info",
+    id: "edit-event-contact",
+    label: "טלפון",
+    type: "tel",
+    dir: "ltr",
+    required: true,
+    placeholder: "050-1234567",
+  },
+  {
+    name: "mail",
+    id: "edit-event-mail",
+    label: "מייל",
+    type: "email",
+    dir: "ltr",
+    required: true,
+    placeholder: "example@domain.com",
+  },
+  {
+    name: "status",
+    id: "edit-event-status",
+    label: "סטטוס",
+    type: "select",
+    dir: "rtl",
+    required: false,
+    options: [
+      { value: "scheduled", label: "מתוכנן" },
+      { value: "cancelled", label: "מבוטל" },
+      { value: "Passed", label: "הסתיים" },
+    ],
+  },
+];

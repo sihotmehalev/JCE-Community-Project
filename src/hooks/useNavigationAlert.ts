@@ -1,11 +1,9 @@
 import { useLocation, useNavigate } from "react-router";
 
-export type NavigationAlertType = "success" | "error" | "info";
-
-export interface NavigationAlert {
-  message: string;
-  type: NavigationAlertType;
-}
+import type {
+  NavigationAlert,
+  NavigationAlertType,
+} from "../types/navigationAlert.types";
 
 const ALERT_TYPES: readonly string[] = ["success", "error", "info"];
 

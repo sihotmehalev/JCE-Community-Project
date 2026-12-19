@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+
 import { fetchUpcomingEvents } from "../api/eventsApi";
+
 import type { CommunityEvent } from "../types/events.types";
 
 interface UpcomingEventsState {

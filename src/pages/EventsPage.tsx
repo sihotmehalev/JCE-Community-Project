@@ -1,8 +1,10 @@
 import EventsSection from "../components/events/page/EventsSection";
+
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 import PortalAlert from "../components/ui/PortalAlert";
 
 import { EVENT_SECTIONS, EVENTS_PAGE_TEXT } from "../consts/eventsPageContent";
+
 import { useEventsFeed } from "../hooks/useEventsFeed";
 import { useEventHighlight } from "../hooks/useEventHighlight";
 

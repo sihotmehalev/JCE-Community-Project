@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import { FirebaseError } from "firebase/app";
 import {
   onAuthStateChanged,
@@ -7,6 +8,7 @@ import {
 } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "../config/firebaseConfig";
+
 import type { UserRole } from "../utils/userRole";
 
 interface NavbarAuth {

@@ -120,17 +120,17 @@ describe("volunteer approvals", () => {
 });
 
 describe("match approvals", () => {
+  const props = {
+    requests: [REQUEST],
+    requesterFormConfig: CONFIG,
+    volunteerFormConfig: CONFIG,
+    requesters: [REQUESTER],
+    volunteers: [VOLUNTEER],
+  };
+
   test("approves a request using its linked participant profiles", async () => {
     const user = userEvent.setup();
-    render(
-      <MatchApprovalsTab
-        requests={[REQUEST]}
-        requesterFormConfig={CONFIG}
-        volunteerFormConfig={CONFIG}
-        requesters={[REQUESTER]}
-        volunteers={[VOLUNTEER]}
-      />,
-    );
+    render(<MatchApprovalsTab {...props} requesters={[]} volunteers={[]} />);
     await user.click(screen.getByRole("button", { name: "אשר התאמה" }));
 
     expect(approveMatchRequest).toHaveBeenCalledWith(REQUEST, REQUESTER, VOLUNTEER);
@@ -139,18 +139,44 @@ describe("match approvals", () => {
 
   test("declines a request using the current participant data", async () => {
     const user = userEvent.setup();
-    render(
+    const { rerender } = render(<MatchApprovalsTab {...props} />);
+    const requester = { ...REQUESTER, email: "updated-requester@example.com" };
+    const volunteer = { ...VOLUNTEER, email: "updated-volunteer@example.com" };
+    rerender(
       <MatchApprovalsTab
-        requests={[REQUEST]}
-        requesterFormConfig={CONFIG}
-        volunteerFormConfig={CONFIG}
-        requesters={[REQUESTER]}
-        volunteers={[VOLUNTEER]}
+        {...props}
+        requesters={[requester]}
+        volunteers={[volunteer]}
       />,
     );
     await user.click(screen.getByRole("button", { name: "דחה התאמה" }));
 
-    expect(declineMatchRequest).toHaveBeenCalledWith(REQUEST.id, REQUESTER, VOLUNTEER);
+    expect(declineMatchRequest).toHaveBeenCalledWith(REQUEST.id, requester, volunteer);
+    expect(await screen.findByText("הבקשה נדחתה.")).toBeInTheDocument();
+  });
+
+  test("blocks approval but still allows decline when a profile is missing", async () => {
+    const user = userEvent.setup();
+    render(
+      <MatchApprovalsTab
+        {...props}
+        requests={[{ ...REQUEST, volunteerInfo: undefined }]}
+        volunteers={[]}
+      />,
+    );
+
+    const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await user.click(screen.getByRole("button", { name: "אשר התאמה" }));
+      expect(await screen.findByText("שגיאה באישור הבקשה")).toBeInTheDocument();
+      expect(approveMatchRequest).not.toHaveBeenCalled();
+    } finally {
+      errorLog.mockRestore();
+    }
+
+    await user.click(screen.getByRole("button", { name: "הבנתי" }));
+    await user.click(screen.getByRole("button", { name: "דחה התאמה" }));
+    expect(declineMatchRequest).toHaveBeenCalledWith(REQUEST.id, REQUESTER, undefined);
     expect(await screen.findByText("הבקשה נדחתה.")).toBeInTheDocument();
   });
 });

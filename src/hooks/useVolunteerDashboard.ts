@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import {
   addDoc,
   arrayUnion,
@@ -13,12 +14,16 @@ import {
   where,
   type Unsubscribe,
 } from "firebase/firestore";
-import { useAuth } from "./useAuth";
+
 import { db } from "../config/firebaseConfig";
+
 import {
   createNotification,
   fetchRequester,
 } from "../api/volunteerDashboardApi";
+
+import { useAuth } from "./useAuth";
+
 import type {
   VolunteerDashboardAlert,
   VolunteerDashboardMatch,

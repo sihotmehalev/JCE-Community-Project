@@ -18,11 +18,10 @@ import {
   isAwaitingApproval,
 } from "../utils/userRole";
 
-import type { LoginAlert, UseLoginResult } from "../types/login.types";
+import type { FlowFailure, LoginAlert, UseLoginResult } from "../types/login.types";
 import type { UserRoleInfo } from "../types/userRole.types";
 
 import {
-  FlowFailure,
   LOGIN_ALERTS,
   LOGIN_FAILURES,
 } from "../consts/login.const";

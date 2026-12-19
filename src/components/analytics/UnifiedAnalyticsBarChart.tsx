@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+
 import {
   Bar,
   BarChart,
@@ -8,16 +9,23 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+
 import Button from "../ui/Button";
-import { aggregateAnalyticsData, formatAnalyticsRange } from "../../utils/analyticsUtils";
-import {
-  DATA_OPTIONS,
-  TIME_OPTIONS,
-  type AnalyticsDataType,
-  type AnalyticsDatasets,
-  type AnalyticsTimeType,
-} from "../../types/analytics.types";
+
 import { useAnalyticsData } from "../../hooks/useAnalyticsData";
+
+import { TIME_OPTIONS, DATA_OPTIONS } from "../../consts/analyticsData";
+
+import {
+  aggregateAnalyticsData,
+  formatAnalyticsRange,
+} from "../../utils/analyticsUtils";
+
+import type {
+  AnalyticsDataType,
+  AnalyticsDatasets,
+  AnalyticsTimeType,
+} from "../../types/analytics.types";
 
 const EMPTY_DATASETS: AnalyticsDatasets = {
   matches: [],

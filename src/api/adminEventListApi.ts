@@ -11,23 +11,32 @@ import {
   updateDoc,
   where,
   writeBatch,
-  type Unsubscribe,
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
+
 import { notifyEventUsers } from "../utils/adminEventNotifications";
-import type { AdminEventEditForm, AdminEventRecord } from "../types/adminEvent.types";
 
-const asText = (value: unknown): string => typeof value === "string" ? value : "";
+import type { Unsubscribe } from "firebase/firestore";
+import type {
+  AdminEventEditForm,
+  AdminEventRecord,
+} from "../types/adminEvent.types";
 
-function asDate(value: unknown): Date | null {
+const asText = (value: unknown): string =>
+  typeof value === "string" ? value : "";
+
+const asDate = (value: unknown): Date | null => {
   if (value instanceof Timestamp) return value.toDate();
   if (value instanceof Date) return value;
   if (typeof value !== "string" && typeof value !== "number") return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
-}
+};
 
-function readAdminEvent(id: string, data: Record<string, unknown>): AdminEventRecord {
+const readAdminEvent = (
+  id: string,
+  data: Record<string, unknown>,
+): AdminEventRecord => {
   return {
     ...data,
     id,
@@ -40,21 +49,29 @@ function readAdminEvent(id: string, data: Record<string, unknown>): AdminEventRe
     status: asText(data.status),
     scheduled_time: asDate(data.scheduled_time),
   };
-}
+};
 
-export function subscribeToAdminEvents(
+export const subscribeToAdminEvents = (
   onEvents: (events: AdminEventRecord[]) => void,
   onError: (error: Error) => void,
-): Unsubscribe {
-  const eventsQuery = query(collection(db, "Events"), orderBy("scheduled_time", "desc"));
+): Unsubscribe => {
+  const eventsQuery = query(
+    collection(db, "Events"),
+    orderBy("scheduled_time", "desc"),
+  );
   return onSnapshot(
     eventsQuery,
-    snapshot => onEvents(snapshot.docs.map(event => readAdminEvent(event.id, event.data()))),
+    (snapshot) =>
+      onEvents(
+        snapshot.docs.map((event) => readAdminEvent(event.id, event.data())),
+      ),
     onError,
   );
-}
+};
 
-export async function cleanupPastAdminEvents(now = new Date()): Promise<number> {
+export const cleanupPastAdminEvents = async (
+  now = new Date(),
+): Promise<number> => {
   const pastEventsQuery = query(
     collection(db, "Events"),
     where("scheduled_time", "<", Timestamp.fromDate(now)),
@@ -78,33 +95,39 @@ export async function cleanupPastAdminEvents(now = new Date()): Promise<number> 
 
   if (hasWrites) await batch.commit();
   return eventsToDelete.length;
-}
+};
 
-export async function deleteAdminEvent(eventId: string): Promise<void> {
+export const deleteAdminEvent = async (eventId: string): Promise<void> => {
   const eventRef = doc(db, "Events", eventId);
   const eventSnapshot = await getDoc(eventRef);
-  const eventName = eventSnapshot.exists() ? asText(eventSnapshot.data().name) || "אירוע" : "אירוע";
+  const eventName = eventSnapshot.exists()
+    ? asText(eventSnapshot.data().name) || "אירוע"
+    : "אירוע";
   await deleteDoc(eventRef);
   await notifyEventUsers(`האירוע '${eventName}' בוטל.`, eventId);
-}
+};
 
-export async function updateAdminEvent(
+export const updateAdminEvent = async (
   eventId: string,
   form: AdminEventEditForm,
-): Promise<void> {
-  const scheduledTime = form.scheduled_time instanceof Timestamp
-    ? form.scheduled_time
-    : Timestamp.fromDate(
-      form.scheduled_time instanceof Date ? form.scheduled_time : new Date(form.scheduled_time),
-    );
+): Promise<void> => {
+  const scheduledTime =
+    form.scheduled_time instanceof Timestamp
+      ? form.scheduled_time
+      : Timestamp.fromDate(
+          form.scheduled_time instanceof Date
+            ? form.scheduled_time
+            : new Date(form.scheduled_time),
+        );
   await updateDoc(doc(db, "Events", eventId), {
     ...form,
     id: eventId,
     scheduled_time: scheduledTime,
   });
 
-  const message = form.status === "cancelled"
-    ? `האירוע '${form.name}' בוטל.`
-    : `האירוע '${form.name}' עודכן. בדקו את הפרטים החדשים.`;
+  const message =
+    form.status === "cancelled"
+      ? `האירוע '${form.name}' בוטל.`
+      : `האירוע '${form.name}' עודכן. בדקו את הפרטים החדשים.`;
   await notifyEventUsers(message, eventId);
-}
+};

@@ -21,7 +21,7 @@ export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("matching");
   const { status, data, retry } = useAdminDashboardData();
   if (status === "loading") return <LoadingSpinner />;
-  
+
   if (status === "error") {
     return (
       <div className="p-6 text-center">
@@ -32,6 +32,7 @@ export default function AdminDashboardPage() {
       </div>
     );
   }
+
   return (
     <div className="p-4 sm:p-6 space-y-6 mt-[-1rem] sm:mt-[-2rem]">
       <h2 className="text-2xl sm:text-3xl font-bold text-orange-800 text-center">
@@ -42,15 +43,22 @@ export default function AdminDashboardPage() {
         onSelect={setActiveTab}
         data={data}
       />
-      {/* Keep filters and selections when visiting another tab, without lifting their state. */}
-      <div hidden={activeTab !== "matching"}>
-        <ManualMatchingTab
-          requesters={data.requesters}
-          volunteers={data.volunteers}
+      <div hidden={activeTab !== "EventCreation"}>
+        {activeTab === "EventCreation" && <EventCreation />}
+      </div>
+      <div hidden={activeTab !== "EventList"}>
+        {activeTab === "EventList" && <AdminEventList />}
+      </div>
+
+      <div hidden={activeTab !== "users"}>
+        <UserManagementTab
+          users={data.allUsers}
           requesterFormConfig={data.requesterFormConfig}
           volunteerFormConfig={data.volunteerFormConfig}
+          isActive={activeTab === "users"}
         />
       </div>
+
       <div hidden={activeTab !== "volunteers"}>
         <VolunteerApprovalsTab
           volunteers={data.volunteers}
@@ -66,6 +74,15 @@ export default function AdminDashboardPage() {
           volunteerFormConfig={data.volunteerFormConfig}
         />
       </div>
+      {/* Keep filters and selections when visiting another tab, without lifting their state. */}
+      <div hidden={activeTab !== "matching"}>
+        <ManualMatchingTab
+          requesters={data.requesters}
+          volunteers={data.volunteers}
+          requesterFormConfig={data.requesterFormConfig}
+          volunteerFormConfig={data.volunteerFormConfig}
+        />
+      </div>
       <div hidden={activeTab !== "matches"}>
         <MatchSupervisionTab
           matches={data.activeMatches}
@@ -73,20 +90,7 @@ export default function AdminDashboardPage() {
           volunteerFormConfig={data.volunteerFormConfig}
         />
       </div>
-      <div hidden={activeTab !== "users"}>
-        <UserManagementTab
-          users={data.allUsers}
-          requesterFormConfig={data.requesterFormConfig}
-          volunteerFormConfig={data.volunteerFormConfig}
-          isActive={activeTab === "users"}
-        />
-      </div>
-      <div hidden={activeTab !== "EventCreation"}>
-        {activeTab === "EventCreation" && <EventCreation />}
-      </div>
-      <div hidden={activeTab !== "EventList"}>
-        {activeTab === "EventList" && <AdminEventList />}
-      </div>
+
       <div hidden={activeTab !== "formCustomization"}>
         <FormCustomizationTab
           requesterFormConfig={data.requesterFormConfig}

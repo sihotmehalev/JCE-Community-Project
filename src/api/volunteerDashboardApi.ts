@@ -7,15 +7,15 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
+
 import { parseSharedProfileConfig } from "../utils/volunteerDashboardUtils";
-import type {
-  SharedProfileConfig,
-} from "../types/requesterDashboard.types";
+
+import type { SharedProfileConfig } from "../types/requesterDashboard.types";
 import type { VolunteerDashboardRequester } from "../types/volunteerDashboard.types";
 
-export async function fetchRequester(
+export const fetchRequester = async (
   uid: string | undefined,
-): Promise<VolunteerDashboardRequester | null> {
+): Promise<VolunteerDashboardRequester | null> => {
   if (!uid) {
     console.warn("fetchRequester called with invalid UID. Returning null.");
     return null;
@@ -31,13 +31,13 @@ export async function fetchRequester(
     console.error("[DEBUG] fetchRequester error:", error);
     return null;
   }
-}
+};
 
-export async function createNotification(
+export const createNotification = async (
   userId: string | undefined,
   message: string,
   link: string,
-): Promise<void> {
+): Promise<void> => {
   if (!userId) return;
 
   try {
@@ -51,23 +51,24 @@ export async function createNotification(
   } catch (error) {
     console.error("Error creating notification:", error);
   }
-}
+};
 
-export async function fetchRequesterAdminConfig(): Promise<SharedProfileConfig> {
-  const configRef = doc(db, "admin_form_configs", "requester_config");
-  const snapshot = await getDoc(configRef);
-  return snapshot.exists()
-    ? parseSharedProfileConfig(snapshot.data())
-    : { customFields: [] };
-}
+export const fetchRequesterAdminConfig =
+  async (): Promise<SharedProfileConfig> => {
+    const configRef = doc(db, "admin_form_configs", "requester_config");
+    const snapshot = await getDoc(configRef);
+    return snapshot.exists()
+      ? parseSharedProfileConfig(snapshot.data())
+      : { customFields: [] };
+  };
 
-export async function completeVolunteerSession(
+export const completeVolunteerSession = async (
   sessionId: string,
   summary: string,
-): Promise<void> {
+): Promise<void> => {
   await updateDoc(doc(db, "Sessions", sessionId), {
     status: "completed",
     sessionSummary: summary,
     completedAt: serverTimestamp(),
   });
-}
+};

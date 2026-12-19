@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+
 import {
   generateAIPrompt,
   type AIMatchingRequest,
@@ -8,6 +9,7 @@ import {
   getAIMatchingSuggestionsWithRetry,
   testGroqConnection,
 } from "../utils/aiService";
+
 import type { AdminPerson, AdminRecord } from "../types/admin.types";
 import {
   getAISuggestionErrorMessage,
@@ -40,19 +42,21 @@ const INITIAL_STATE: AISuggestionsState = {
   parsedSuggestions: [],
 };
 
-function promptValue(value: unknown): string | number | boolean | null | undefined {
+const promptValue = (
+  value: unknown,
+): string | number | boolean | null | undefined => {
   if (
-    typeof value === "string"
-    || typeof value === "number"
-    || typeof value === "boolean"
-    || value === null
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean" ||
+    value === null
   ) {
     return value;
   }
   return undefined;
-}
+};
 
-function toPromptRequest(request: AISuggestionsRequest): AIMatchingRequest {
+const toPromptRequest = (request: AISuggestionsRequest): AIMatchingRequest => {
   return {
     requesterInfo: {
       age: promptValue(request.requesterInfo?.age),
@@ -60,13 +64,14 @@ function toPromptRequest(request: AISuggestionsRequest): AIMatchingRequest {
       reason: promptValue(request.requesterInfo?.reason),
     },
     messageRequest:
-      typeof request.messageRequest === "string" || request.messageRequest === null
+      typeof request.messageRequest === "string" ||
+      request.messageRequest === null
         ? request.messageRequest
         : undefined,
   };
-}
+};
 
-function toPromptVolunteer(volunteer: AdminPerson): AvailableVolunteer {
+const toPromptVolunteer = (volunteer: AdminPerson): AvailableVolunteer => {
   const specializations = volunteer.specializations;
   return {
     age: promptValue(volunteer.age),
@@ -77,14 +82,17 @@ function toPromptVolunteer(volunteer: AdminPerson): AvailableVolunteer {
       typeof specializations === "string"
         ? specializations
         : Array.isArray(specializations)
-          ? specializations.filter((value): value is string => typeof value === "string")
+          ? specializations.filter(
+              (value): value is string => typeof value === "string",
+            )
           : undefined,
     activeMatchIds: Array.isArray(volunteer.activeMatchIds)
       ? volunteer.activeMatchIds
       : [],
-    isAvailable: volunteer.isAvailable === true || volunteer.isAvaliable === true,
+    isAvailable:
+      volunteer.isAvailable === true || volunteer.isAvaliable === true,
   };
-}
+};
 
 export function useAISuggestions({
   isOpen,
@@ -96,16 +104,17 @@ export function useAISuggestions({
 
   const fetchSuggestions = useCallback(async () => {
     if (!request?.requesterInfo) return;
-    setState(previous => ({ ...previous, loading: true, error: null }));
+    setState((previous) => ({ ...previous, loading: true, error: null }));
 
     try {
-      const availableVolunteers = volunteers.filter(volunteer =>
-        Boolean(volunteer.approved)
-        && (volunteer.isAvailable === true || volunteer.isAvaliable === true)
-        && !volunteer.personal,
+      const availableVolunteers = volunteers.filter(
+        (volunteer) =>
+          Boolean(volunteer.approved) &&
+          (volunteer.isAvailable === true || volunteer.isAvaliable === true) &&
+          !volunteer.personal,
       );
       if (availableVolunteers.length === 0) {
-        setState(previous => ({
+        setState((previous) => ({
           ...previous,
           loading: false,
           error: "אין מתנדבים זמינים להתאמה.",
@@ -125,7 +134,7 @@ export function useAISuggestions({
         error: null,
       });
     } catch (error) {
-      setState(previous => ({
+      setState((previous) => ({
         ...previous,
         loading: false,
         error: getAISuggestionErrorMessage(error),
@@ -139,10 +148,11 @@ export function useAISuggestions({
       await testGroqConnection();
       setConnectionTested(true);
     } catch (error) {
-      setState(previous => ({
+      setState((previous) => ({
         ...previous,
         loading: false,
-        error: "Unable to connect to AI service. Please check your configuration.",
+        error:
+          "Unable to connect to AI service. Please check your configuration.",
       }));
       console.error("Connection test failed:", error);
     }
@@ -162,7 +172,7 @@ export function useAISuggestions({
   }, [connectionTested, fetchSuggestions, isOpen, request, testConnection]);
 
   const retryFetch = useCallback(() => {
-    setState(previous => ({ ...previous, error: null }));
+    setState((previous) => ({ ...previous, error: null }));
     void fetchSuggestions();
   }, [fetchSuggestions]);
 

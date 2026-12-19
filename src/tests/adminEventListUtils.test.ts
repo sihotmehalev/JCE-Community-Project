@@ -46,9 +46,11 @@ describe("admin event list helpers", () => {
     expect(formatAdminEventDate(new Date(Number.NaN))).toBe("תאריך לא תקין");
   });
 
-  test("keeps Firestore timestamps stable in the edit form", () => {
-    const timestamp = Timestamp.fromDate(new Date("2026-02-01T10:30:00.000Z"));
-    expect(adminEventDateTimeInputValue(timestamp)).toBe("2026-02-01T10:30");
+  test("shows the local wall-clock time in the edit form and clears invalid values", () => {
+    const localTime = new Date(2026, 1, 1, 10, 30);
+    expect(adminEventDateTimeInputValue(Timestamp.fromDate(localTime))).toBe("2026-02-01T10:30");
+    expect(adminEventDateTimeInputValue("2026-02-01T10:30")).toBe("2026-02-01T10:30");
+    expect(adminEventDateTimeInputValue("")).toBe("");
   });
 
   test("validates the event edit form fields and phone format", () => {

@@ -10,8 +10,8 @@ import { AuthContext } from "./AuthContext";
 //Types
 import type { ReactNode } from "react";
 import type { User } from "firebase/auth";
-import type { AuthState } from "./AuthContext";
-import type { UserRole } from "../../utils/userRole";
+import type { UserRole } from "../../types/userRole.types";
+import type { AuthState } from "../../types/authState.types";
 
 interface AuthProviderProps {
   children: ReactNode;

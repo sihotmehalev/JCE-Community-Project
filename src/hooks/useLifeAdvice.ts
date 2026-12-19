@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getAILifeAdvice } from "../utils/aiService";
 import { getQuestionById } from "../utils/LifeAdviceTopics";
-import type { AdminFormConfig } from "../types/admin.types";
 import {
   createTailoredPrompt,
   getLifeAdviceErrorMessage,
 } from "../utils/lifeAdviceUtils";
 
-export interface LifeAdviceMessage {
-  role: "user" | "assistant";
-  content: string;
-}
+import type { AdminFormConfig } from "../types/admin.types";
+import type { LifeAdviceMessage } from "../types/lifeAdviceMessage.types";
 
 interface LifeAdviceAlert {
   message: string;
@@ -22,47 +19,61 @@ interface UseLifeAdviceOptions {
   requesterFormConfig: Pick<AdminFormConfig, "customFields">;
 }
 
-export function useLifeAdvice({ userData, requesterFormConfig }: UseLifeAdviceOptions) {
+export function useLifeAdvice({
+  userData,
+  requesterFormConfig,
+}: UseLifeAdviceOptions) {
   const [selectedQuestionId, setSelectedQuestionId] = useState("");
   const [currentInput, setCurrentInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [alertMessage, setAlertMessage] = useState<LifeAdviceAlert | null>(null);
-  const [conversationHistory, setConversationHistory] = useState<LifeAdviceMessage[]>([]);
+  const [alertMessage, setAlertMessage] = useState<LifeAdviceAlert | null>(
+    null,
+  );
+  const [conversationHistory, setConversationHistory] = useState<
+    LifeAdviceMessage[]
+  >([]);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  const sendQuestionToAI = useCallback(async (questionText: string) => {
-    if (!userData) return;
+  const sendQuestionToAI = useCallback(
+    async (questionText: string) => {
+      if (!userData) return;
 
-    setLoading(true);
-    setAlertMessage(null);
+      setLoading(true);
+      setAlertMessage(null);
 
-    const userMessage: LifeAdviceMessage = { role: "user", content: questionText };
-    const prompt = conversationHistory.length === 0
-      ? createTailoredPrompt(questionText, userData, requesterFormConfig)
-      : questionText;
-    const historyForAI: LifeAdviceMessage[] = [
-      ...conversationHistory,
-      { role: "user", content: prompt },
-    ];
+      const userMessage: LifeAdviceMessage = {
+        role: "user",
+        content: questionText,
+      };
+      const prompt =
+        conversationHistory.length === 0
+          ? createTailoredPrompt(questionText, userData, requesterFormConfig)
+          : questionText;
+      const historyForAI: LifeAdviceMessage[] = [
+        ...conversationHistory,
+        { role: "user", content: prompt },
+      ];
 
-    try {
-      const response = await getAILifeAdvice(historyForAI);
-      setConversationHistory(previous => [
-        ...previous,
-        userMessage,
-        { role: "assistant", content: response },
-      ]);
-      setCurrentInput("");
-    } catch (error) {
-      console.error("Error getting AI advice:", error);
-      setAlertMessage({
-        message: `שגיאה בקבלת עצה מה-AI: ${getLifeAdviceErrorMessage(error)}`,
-        type: "error",
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [conversationHistory, requesterFormConfig, userData]);
+      try {
+        const response = await getAILifeAdvice(historyForAI);
+        setConversationHistory((previous) => [
+          ...previous,
+          userMessage,
+          { role: "assistant", content: response },
+        ]);
+        setCurrentInput("");
+      } catch (error) {
+        console.error("Error getting AI advice:", error);
+        setAlertMessage({
+          message: `שגיאה בקבלת עצה מה-AI: ${getLifeAdviceErrorMessage(error)}`,
+          type: "error",
+        });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [conversationHistory, requesterFormConfig, userData],
+  );
 
   const handleGetAdviceFromTemplate = useCallback(async () => {
     if (!selectedQuestionId) {
@@ -72,7 +83,10 @@ export function useLifeAdvice({ userData, requesterFormConfig }: UseLifeAdviceOp
 
     const question = getQuestionById(selectedQuestionId);
     if (!question?.text) {
-      setAlertMessage({ message: "שגיאה: השאלה שנבחרה אינה חוקית.", type: "error" });
+      setAlertMessage({
+        message: "שגיאה: השאלה שנבחרה אינה חוקית.",
+        type: "error",
+      });
       return;
     }
 

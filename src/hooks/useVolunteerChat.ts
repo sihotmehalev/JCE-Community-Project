@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import {
   addDoc,
   collection,
@@ -14,7 +15,9 @@ import {
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 import { createNotification } from "../api/volunteerDashboardApi";
+
 import { generateRandomId } from "../utils/firebaseHelpers";
+
 import type {
   VolunteerDashboardAlert,
   VolunteerDashboardMatch,
@@ -47,7 +50,9 @@ export function useVolunteerChat({
   const [newMsg, setNewMsg] = useState("");
   const unsubChat = useRef<(() => void) | null>(null);
   const [showAdminChatPanel, setShowAdminChatPanel] = useState(false);
-  const [adminMessages, setAdminMessages] = useState<VolunteerChatMessage[]>([]);
+  const [adminMessages, setAdminMessages] = useState<VolunteerChatMessage[]>(
+    [],
+  );
   const [adminNewMsg, setAdminNewMsg] = useState("");
 
   const closeAdminChat = useCallback(() => {
@@ -63,35 +68,42 @@ export function useVolunteerChat({
     setMessages([]);
   }, []);
 
-  const openChat = useCallback(async (matchId: string) => {
-    if (!user) return;
-    closeAdminChat();
-    setActiveMatchId(matchId);
+  const openChat = useCallback(
+    async (matchId: string) => {
+      if (!user) return;
+      closeAdminChat();
+      setActiveMatchId(matchId);
 
-    const messagesRef = collection(db, "conversations", matchId, "messages");
-    const messagesSnapshot = await getDocs(messagesRef);
-    const batch = writeBatch(db);
-    messagesSnapshot.docs.forEach((messageDoc) => {
-      const messageData = messageDoc.data();
-      if (messageData.senderId !== user.uid && !messageData.seenByOther) {
-        batch.update(messageDoc.ref, { seenByOther: true });
-      }
-    });
-    await batch.commit();
+      const messagesRef = collection(db, "conversations", matchId, "messages");
+      const messagesSnapshot = await getDocs(messagesRef);
+      const batch = writeBatch(db);
+      messagesSnapshot.docs.forEach((messageDoc) => {
+        const messageData = messageDoc.data();
+        if (messageData.senderId !== user.uid && !messageData.seenByOther) {
+          batch.update(messageDoc.ref, { seenByOther: true });
+        }
+      });
+      await batch.commit();
 
-    unsubChat.current?.();
-    unsubChat.current = onSnapshot(
-      query(messagesRef, orderBy("createdAt", "asc")),
-      (snapshot) => setMessages(snapshot.docs.map((messageDoc) => {
-        const data = messageDoc.data();
-        return {
-          ...data,
-          id: messageDoc.id,
-          senderId: typeof data.senderId === "string" ? data.senderId : "",
-        };
-      })),
-    );
-  }, [closeAdminChat, user]);
+      unsubChat.current?.();
+      unsubChat.current = onSnapshot(
+        query(messagesRef, orderBy("createdAt", "asc")),
+        (snapshot) =>
+          setMessages(
+            snapshot.docs.map((messageDoc) => {
+              const data = messageDoc.data();
+              return {
+                ...data,
+                id: messageDoc.id,
+                senderId:
+                  typeof data.senderId === "string" ? data.senderId : "",
+              };
+            }),
+          ),
+      );
+    },
+    [closeAdminChat, user],
+  );
 
   useEffect(() => {
     if (
@@ -111,15 +123,12 @@ export function useVolunteerChat({
       return;
     }
     try {
-      await addDoc(
-        collection(db, "conversations", activeMatchId, "messages"),
-        {
-          text: newMsg.trim(),
-          senderId: user.uid,
-          createdAt: serverTimestamp(),
-          seenByOther: false,
-        },
-      );
+      await addDoc(collection(db, "conversations", activeMatchId, "messages"), {
+        text: newMsg.trim(),
+        senderId: user.uid,
+        createdAt: serverTimestamp(),
+        seenByOther: false,
+      });
       await createNotification(
         currentMatch.requesterId,
         `הודעה חדשה מ־${volProfile.fullName || "מתנדב"}`,
@@ -130,7 +139,14 @@ export function useVolunteerChat({
       console.error("Error sending message or notification:", error);
       setAlertMessage({ message: "שגיאה בשליחת ההודעה", type: "error" });
     }
-  }, [activeMatchId, matches, newMsg, setAlertMessage, user, volProfile.fullName]);
+  }, [
+    activeMatchId,
+    matches,
+    newMsg,
+    setAlertMessage,
+    user,
+    volProfile.fullName,
+  ]);
 
   const openAdminChat = useCallback(async () => {
     if (!user) return;
@@ -147,10 +163,9 @@ export function useVolunteerChat({
       conversationId = userData.conversationsWithAdminId;
       if (!conversationId) {
         conversationId = generateRandomId();
-        await updateDoc(
-          doc(db, "Users", "Info", "Volunteers", user.uid),
-          { conversationsWithAdminId: conversationId },
-        );
+        await updateDoc(doc(db, "Users", "Info", "Volunteers", user.uid), {
+          conversationsWithAdminId: conversationId,
+        });
       }
 
       const messagesRef = collection(
@@ -170,14 +185,16 @@ export function useVolunteerChat({
       await batch.commit();
 
       const snapshot = await getDocs(query(messagesRef, orderBy("timestamp")));
-      setAdminMessages(snapshot.docs.map((messageDoc) => {
-        const data = messageDoc.data();
-        return {
-          ...data,
-          id: messageDoc.id,
-          senderId: typeof data.senderId === "string" ? data.senderId : "",
-        };
-      }));
+      setAdminMessages(
+        snapshot.docs.map((messageDoc) => {
+          const data = messageDoc.data();
+          return {
+            ...data,
+            id: messageDoc.id,
+            senderId: typeof data.senderId === "string" ? data.senderId : "",
+          };
+        }),
+      );
     } catch (error) {
       console.error("Error opening admin chat:", error);
       setAlertMessage({

@@ -2,17 +2,17 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { auth } from "../../config/firebaseConfig";
-import { useAuth } from "../../hooks/useAuth";
-import AuthProvider from "./AuthProvider";
-import { UserRoleInfo } from "../../types/userRole.types";
-import { findUserRole } from "../../utils/userRole";
+import { auth } from "../config/firebaseConfig";
+import { useAuth } from "../hooks/useAuth";
+import AuthProvider from "../context/auth/AuthProvider";
+import type { UserRoleInfo } from "../types/userRole.types";
+import { findUserRole } from "../utils/userRole";
 
-vi.mock("../../config/firebaseConfig", () => ({
+vi.mock("../config/firebaseConfig", () => ({
   auth: { currentUser: null },
 }));
 vi.mock("firebase/auth", () => ({ onAuthStateChanged: vi.fn() }));
-vi.mock(import("../../utils/userRole"), async (importOriginal) => ({
+vi.mock(import("../utils/userRole"), async (importOriginal) => ({
   ...(await importOriginal()),
   findUserRole: vi.fn(),
 }));

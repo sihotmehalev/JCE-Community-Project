@@ -1,4 +1,4 @@
-import type { LoginAlert } from "../types/login.types";
+import type { FlowFailure, LoginAlert } from "../types/login.types";
 
 export const LOGIN_ALERTS = {
   noProfile: { message: "לא נמצאו נתוני משתמש במערכת.", type: "error" },
@@ -31,8 +31,3 @@ export const LOGIN_FAILURES = {
     fallbackMessage: "אירעה שגיאה בתהליך איפוס הסיסמה. נסה שוב.",
   },
 } as const satisfies Record<string, FlowFailure>;
-
-export interface FlowFailure {
-  logMessage: string;
-  fallbackMessage: string;
-}

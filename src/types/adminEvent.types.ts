@@ -42,6 +42,19 @@ export interface AdminEventRecord extends Record<string, unknown> {
 }
 
 export type AdminEventEditField = keyof AdminEventEditForm;
+
+export interface AdminEventEditFieldConfig {
+  name: AdminEventEditField;
+  id: string;
+  label: string;
+  type: "text" | "tel" | "email" | "datetime-local" | "textarea" | "select";
+  dir: "rtl" | "ltr";
+  required: boolean;
+  placeholder?: string;
+  options?: readonly { value: string; label: string }[];
+  helpLink?: { href: string; label: string };
+}
+
 export type AdminEventFilter = "all" | "scheduled" | "cancelled" | "Passed";
 export type AdminEventSortColumn =
   | "name"

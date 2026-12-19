@@ -1,4 +1,5 @@
 import { Timestamp } from "firebase/firestore";
+import { format, isValid } from "date-fns";
 import type {
   AdminEventEditForm,
   AdminEventRecord,
@@ -8,11 +9,12 @@ import type {
   SortDirection,
 } from "../types/adminEvent.types";
 
+// datetime-local inputs hold local wall-clock time, which is how updateAdminEvent reads the value back.
 export function adminEventDateTimeInputValue(value: Date | string | Timestamp): string {
   const date = value instanceof Timestamp
     ? value.toDate()
     : value instanceof Date ? value : new Date(value);
-  return date.toISOString().slice(0, 16);
+  return isValid(date) ? format(date, "yyyy-MM-dd'T'HH:mm") : "";
 }
 
 export function filterAndSortAdminEvents(

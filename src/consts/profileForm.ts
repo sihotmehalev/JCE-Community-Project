@@ -32,7 +32,7 @@ const isTimestampLike = (value: unknown): value is TimestampLike =>
   value !== null &&
   typeof (value as Partial<TimestampLike>).toDate === "function";
 
-export function formatProfileValue(value: unknown): string {
+export const formatProfileValue = (value: unknown): string => {
   if (Array.isArray(value)) {
     return value.length > 0 ? value.join(", ") : EMPTY_VALUE_TEXT;
   }
@@ -50,46 +50,46 @@ export function formatProfileValue(value: unknown): string {
     return EMPTY_VALUE_TEXT;
   }
   return String(value);
-}
+};
 
-export function toInputText(value: unknown): string {
+export const toInputText = (value: unknown): string => {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }
   return "";
-}
+};
 
-export function toDateInputValue(value: unknown): string {
+export const toDateInputValue = (value: unknown): string => {
   if (typeof value === "string") return value;
   if (value instanceof Date) return value.toISOString().split("T")[0];
   if (isTimestampLike(value)) {
     return value.toDate().toISOString().split("T")[0];
   }
   return "";
-}
+};
 
-export function toStringList(value: unknown): string[] {
+export const toStringList = (value: unknown): string[] => {
   if (Array.isArray(value)) {
     return value.filter((item): item is string => typeof item === "string");
   }
   return typeof value === "string" && value ? [value] : [];
-}
+};
 
 // Adds stored values that are not in the option list, such as free text
 // saved from an "Other" choice, so editing never drops them.
-export function withStoredOptions(
+export const withStoredOptions = (
   options: ProfileFieldDefinition["options"],
   storedValues: readonly string[],
-): ProfileFieldDefinition["options"] {
+): ProfileFieldDefinition["options"] => {
   const known = new Set(options.map((option) => option.value));
   const extra = [...new Set(storedValues)]
     .filter((value) => value && !known.has(value))
     .map((value) => ({ value, label: value }));
   return extra.length > 0 ? [...options, ...extra] : options;
-}
+};
 
-const readFormValue = (
+export const readFormValue = (
   field: ProfileFieldDefinition,
   form: FormData,
 ): ProfileFieldValue => {
@@ -103,7 +103,7 @@ const readFormValue = (
   return typeof value === "string" ? value : "";
 };
 
-const toComparableValue = (
+export const toComparableValue = (
   field: ProfileFieldDefinition,
   value: unknown,
 ): ProfileFieldValue => {
@@ -113,7 +113,10 @@ const toComparableValue = (
   return toInputText(value);
 };
 
-const isSameValue = (a: ProfileFieldValue, b: ProfileFieldValue): boolean => {
+export const isSameValue = (
+  a: ProfileFieldValue,
+  b: ProfileFieldValue,
+): boolean => {
   if (Array.isArray(a) && Array.isArray(b)) {
     const bValues = new Set(b);
     return a.length === b.length && a.every((value) => bValues.has(value));
@@ -122,11 +125,11 @@ const isSameValue = (a: ProfileFieldValue, b: ProfileFieldValue): boolean => {
 };
 
 /** Returns only the editable fields whose submitted value differs from the stored one. */
-export function getProfileChanges(
+export const getProfileChanges = (
   fields: readonly ProfileFieldDefinition[],
   profile: ProfileData,
   form: FormData,
-): Record<string, ProfileFieldValue> {
+): Record<string, ProfileFieldValue> => {
   const changes: Record<string, ProfileFieldValue> = {};
   for (const field of fields) {
     if (field.readOnly) continue;
@@ -136,9 +139,11 @@ export function getProfileChanges(
     }
   }
   return changes;
-}
+};
 
-export function hasInvalidPhone(form: FormData): boolean {
+export const hasInvalidPhone = (form: FormData): boolean => {
   const phone = form.get("phone");
-  return typeof phone === "string" && phone !== "" && !PHONE_PATTERN.test(phone);
-}
+  return (
+    typeof phone === "string" && phone !== "" && !PHONE_PATTERN.test(phone)
+  );
+};

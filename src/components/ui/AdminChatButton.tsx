@@ -1,6 +1,9 @@
-import { useEffect, useState, type MouseEventHandler } from "react";
+import { useEffect, useState } from "react";
+
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
+
+import type { MouseEventHandler } from "react";
 
 interface AdminChatButtonProps {
   conversationId?: string;
@@ -46,18 +49,13 @@ export default function AdminChatButton({
 
     return onSnapshot(
       unreadMessagesQuery,
-      snapshot => setInternalUnreadCount(snapshot.size),
-      error => {
+      (snapshot) => setInternalUnreadCount(snapshot.size),
+      (error) => {
         console.error("Error fetching unread count for admin chat:", error);
         setInternalUnreadCount(0);
       },
     );
-  }, [
-    conversationId,
-    currentUserId,
-    otherUserId,
-    controlledUnreadCount,
-  ]);
+  }, [conversationId, currentUserId, otherUserId, controlledUnreadCount]);
 
   const buttonClasses = `relative p-2 rounded-full focus:outline-none transition-colors duration-200 flex items-center justify-center mx-auto ${isDisabled ? "bg-gray-300 text-gray-500 cursor-not-allowed" : "text-blue-600 hover:text-white hover:bg-blue-600"} ${className}`;
   const visibleUnreadCount = controlledUnreadCount ?? internalUnreadCount;

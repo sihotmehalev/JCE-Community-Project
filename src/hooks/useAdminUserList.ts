@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
 import { collection, onSnapshot, query, where, type Unsubscribe } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
+
 import { usePagination } from "./usePagination";
+
 import type { AdminPerson } from "../types/admin.types";
 
 type UserSortColumn =
@@ -122,10 +125,12 @@ export function useAdminUserList(users: readonly AdminPerson[], isActive: boolea
     setPage(1);
   }, [search, roleFilter, statusFilter, personalFilter, activeMatchesFilter, setPage]);
 
-  const handleSort = (column: UserSortColumn) => {
-    setSortOrder(sortColumn === column && sortOrder === "asc" ? "desc" : "asc");
+  const handleSort = useCallback((column: UserSortColumn) => {
+    setSortOrder(previous =>
+      sortColumn === column && previous === "asc" ? "desc" : "asc",
+    );
     setSortColumn(column);
-  };
+  }, [sortColumn]);
 
   return {
     search,

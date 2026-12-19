@@ -20,7 +20,7 @@ import {
   buildVolunteerProfileData,
 } from "../utils/volunteerRegistrationData";
 
-import {
+import type {
   VolunteerRegistrationAlert,
   VolunteerFormConfig,
 } from "../types/volunteerRegistration.types";

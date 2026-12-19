@@ -1,14 +1,13 @@
-import {
-  collection,
-  doc,
-  setDoc,
-  Timestamp,
-} from "firebase/firestore";
+import { collection, doc, setDoc, Timestamp } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
+
 import { notifyEventUsers } from "../utils/adminEventNotifications";
+
 import type { AdminEventFormValues } from "../types/adminEvent.types";
 
-export async function createAdminEvent(form: AdminEventFormValues): Promise<void> {
+export const createAdminEvent = async (
+  form: AdminEventFormValues,
+): Promise<void> => {
   const eventRef = doc(collection(db, "Events"));
   const eventData = {
     ...form,
@@ -18,4 +17,4 @@ export async function createAdminEvent(form: AdminEventFormValues): Promise<void
   };
   await setDoc(eventRef, eventData);
   await notifyEventUsers(`אירוע חדש: ${eventData.name}`, eventRef.id);
-}
+};

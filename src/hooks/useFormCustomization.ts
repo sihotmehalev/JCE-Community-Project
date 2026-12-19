@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { saveAdminFormConfig } from "../api/adminFormConfigApi";
-import type { AdminCustomField, AdminFormConfig, PersonRole } from "../types/admin.types";
 
-export interface FormCustomizationAlert {
-  message: string;
-  type: "success" | "error";
-}
+import { saveAdminFormConfig } from "../api/adminFormConfigApi";
+
+import type {
+  AdminCustomField,
+  AdminFormConfig,
+  PersonRole,
+} from "../types/admin.types";
+import type { FormCustomizationAlert } from "../types/FormCustomizationAlert.types";
 
 interface FormCustomizationOptions {
   requesterFormConfig: AdminFormConfig;
@@ -18,13 +20,18 @@ export function useFormCustomization({
 }: FormCustomizationOptions) {
   const [alert, setAlert] = useState<FormCustomizationAlert | null>(null);
   const [isFieldEditorOpen, setIsFieldEditorOpen] = useState(false);
-  const [editingField, setEditingField] = useState<AdminCustomField | null>(null);
+  const [editingField, setEditingField] = useState<AdminCustomField | null>(
+    null,
+  );
   const [editingRole, setEditingRole] = useState<PersonRole>("requester");
 
   const getConfig = (role: PersonRole) =>
     role === "requester" ? requesterFormConfig : volunteerFormConfig;
 
-  const openFieldEditor = (role: PersonRole, field: AdminCustomField | null = null) => {
+  const openFieldEditor = (
+    role: PersonRole,
+    field: AdminCustomField | null = null,
+  ) => {
     setEditingRole(role);
     setEditingField(field);
     setIsFieldEditorOpen(true);
@@ -53,15 +60,21 @@ export function useFormCustomization({
     const config = getConfig(editingRole);
     if (
       !editingField &&
-      config.customFields.some(existingField => existingField.name === field.name)
+      config.customFields.some(
+        (existingField) => existingField.name === field.name,
+      )
     ) {
-      setAlert({ message: `שדה עם המזהה '${field.name}' כבר קיים.`, type: "error" });
+      setAlert({
+        message: `שדה עם המזהה '${field.name}' כבר קיים.`,
+        type: "error",
+      });
       return;
     }
 
     const customFields = editingField
-      ? config.customFields.map(existingField =>
-        existingField.name === editingField.name ? field : existingField)
+      ? config.customFields.map((existingField) =>
+          existingField.name === editingField.name ? field : existingField,
+        )
       : [...config.customFields, field];
 
     try {
@@ -75,10 +88,13 @@ export function useFormCustomization({
   };
 
   const deleteCustomField = async (role: PersonRole, fieldName: string) => {
-    if (!window.confirm(`האם אתה בטוח שברצונך למחוק את השדה '${fieldName}'?`)) return;
+    if (!window.confirm(`האם אתה בטוח שברצונך למחוק את השדה '${fieldName}'?`))
+      return;
 
     const config = getConfig(role);
-    const customFields = config.customFields.filter(field => field.name !== fieldName);
+    const customFields = config.customFields.filter(
+      (field) => field.name !== fieldName,
+    );
     try {
       await saveAdminFormConfig(role, { ...config, customFields });
       setAlert({ message: "שדה מותאם אישית נמחק.", type: "success" });

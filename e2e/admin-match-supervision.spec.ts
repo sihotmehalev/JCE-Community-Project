@@ -30,6 +30,7 @@ test("admin can inspect sessions and cancel a supervised match", async ({ page }
   await matchRow.getByRole("button", { name: `צפייה בפגישות עבור ${requesterName}` }).click();
 
   await expect(page.getByRole("heading", { name: "פירוט פגישות עבור התאמה" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /תאריך ושעה.*סיכום/ })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "הערת בדיקה" })).toBeVisible();
   await page.getByRole("button", { name: "צפייה" }).click();
   await expect(page.getByRole("heading", { name: "סיכום פגישה" })).toBeVisible();

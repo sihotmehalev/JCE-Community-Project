@@ -1,8 +1,13 @@
 import { memo, useId } from "react";
+
 import Card from "../ui/card";
 import CardContent from "../ui/CardContent";
 import ProfileField from "./ProfileField";
-import type { ProfileData, ProfileSectionView } from "../../types/profile.types";
+
+import type {
+  ProfileData,
+  ProfileSectionView,
+} from "../../types/profile.types";
 
 interface ProfileSectionProps {
   view: ProfileSectionView;
@@ -26,7 +31,10 @@ function ProfileSection({ view, profile, isEditing }: ProfileSectionProps) {
           <div
             className={`w-8 h-8 ${section.iconBoxClassName} rounded-lg flex items-center justify-center`}
           >
-            <Icon aria-hidden="true" className={`w-5 h-5 ${section.iconClassName}`} />
+            <Icon
+              aria-hidden="true"
+              className={`w-5 h-5 ${section.iconClassName}`}
+            />
           </div>
           <h2 id={headingId} className="text-2xl font-bold text-gray-800">
             {section.title}

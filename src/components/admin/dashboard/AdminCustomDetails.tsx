@@ -1,4 +1,5 @@
 import { formatAdminValue } from "../../../utils/matchingFormat";
+
 import type { AdminFormConfig, AdminPerson } from "../../../types/admin.types";
 
 interface AdminCustomDetailsProps {

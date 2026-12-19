@@ -1,7 +1,8 @@
 import { CheckCircle, XCircle } from "lucide-react";
-
-export type CustomAlertType = "info" | "success" | "error" | "warning";
-type CustomAlertPosition = "center" | "top" | "bottom";
+import {
+  CustomAlertType,
+  CustomAlertPosition,
+} from "../../types/customAlertType.types";
 
 interface CustomAlertProps {
   message?: string;

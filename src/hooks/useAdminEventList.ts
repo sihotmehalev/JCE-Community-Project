@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+
 import { Timestamp } from "firebase/firestore";
+
 import {
   cleanupPastAdminEvents,
   deleteAdminEvent,
   subscribeToAdminEvents,
   updateAdminEvent,
 } from "../api/adminEventListApi";
+
 import {
   filterAndSortAdminEvents,
   validateAdminEventEditForm,
 } from "../utils/adminEventListUtils";
+
 import type {
   AdminEventAlert,
   AdminEventEditField,
@@ -97,13 +101,13 @@ export function useAdminEventList() {
     setValidationErrors({});
   };
 
-  const closeEditModal = () => {
+  const closeEditModal = useCallback(() => {
     setEditingEventId(null);
     setEditForm(null);
     setValidationErrors({});
-  };
+  }, []);
 
-  const updateEditField = (field: AdminEventEditField, value: string) => {
+  const updateEditField = useCallback((field: AdminEventEditField, value: string) => {
     setValidationErrors(previous => {
       const next = { ...previous };
       delete next[field as keyof AdminEventValidationErrors];
@@ -118,7 +122,7 @@ export function useAdminEventList() {
       }
     }
     setEditForm(previous => previous ? { ...previous, [field]: value } : previous);
-  };
+  }, []);
 
   const saveEdit = async () => {
     if (!editingEventId || !editForm) {

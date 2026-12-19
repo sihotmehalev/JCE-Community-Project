@@ -5,9 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-
-export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
-export const IDLE_WARNING_MS = 10 * 1000;
+import { IDLE_TIMEOUT_MS, IDLE_WARNING_MS } from "../consts/idleTimeout";
 
 const ACTIVITY_EVENTS = ["mousemove", "keydown", "scroll", "click"] as const;
 

@@ -1,9 +1,12 @@
-import { useEffect, useState, type MouseEventHandler, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
-import Button from "./Button";
-import type { ButtonVariant } from "../../utils/buttonStyles";
 
+import Button from "./Button";
+
+import type { ButtonVariant } from "../../types/ButtonVariant.type";
+import type { MouseEventHandler, ReactNode } from "react";
 interface ChatButtonProps {
   conversationId?: string;
   onClick: MouseEventHandler<HTMLButtonElement>;
@@ -45,8 +48,8 @@ export default function ChatButton({
 
     return onSnapshot(
       unreadMessagesQuery,
-      snapshot => setUnreadCount(snapshot.size),
-      error => {
+      (snapshot) => setUnreadCount(snapshot.size),
+      (error) => {
         console.error(
           `Error fetching unread count for convo ${conversationId}:`,
           error,

@@ -9,6 +9,7 @@ import {
   seedProfileUser,
   seedWaitingRequest,
 } from "./support/emulators";
+import { PAST_EVENT, UPCOMING_EVENTS } from "./support/testEvents";
 
 async function seedPair() {
   const suffix = randomUUID().slice(0, 8);
@@ -176,6 +177,55 @@ test("matching filters and selections survive tab changes while other admin tabs
   await expect(dashboard.volunteers.getByRole("combobox", { name: "כל הגילאים" })).toHaveValue("51+");
   await expect(dashboard.volunteers.getByRole("button", { name: pair.volunteerName })).toHaveAttribute("aria-pressed", "true");
   await expect(dashboard.createButton).toBeEnabled();
+});
+
+test.describe("in Israel time", () => {
+  test.use({ timezoneId: "Asia/Jerusalem" });
+
+  test("event edit modal shows local time, keeps invalid edits unsaved and discards them on cancel", async ({ page }) => {
+    const [event] = UPCOMING_EVENTS;
+    const dashboard = new AdminDashboardPage(page);
+    await dashboard.goto();
+    await dashboard.openTab("ניהול אירועים", "רשימת אירועים");
+    await page.getByPlaceholder("חיפוש אירועים...").fill(event.name);
+    const editButton = page.getByRole("button", { name: `ערוך את ${event.name}` });
+    const dialog = page.getByRole("dialog", { name: "ערוך אירוע" });
+    const nameInput = dialog.getByLabel("שם האירוע *");
+    const timeInput = dialog.getByLabel("זמן האירוע *");
+
+    await editButton.click();
+    await expect(nameInput).toHaveValue(event.name);
+    // Seeded with +02:00, which is Israel's offset in January.
+    await expect(timeInput).toHaveValue(event.scheduledAt.slice(0, 16));
+    await expect(dialog.getByLabel("מיקום האירוע *")).toHaveValue(event.location);
+    await expect(dialog.getByLabel("סטטוס", { exact: true })).toHaveValue(event.status);
+
+    await nameInput.fill("");
+    await timeInput.fill("");
+    await dialog.getByRole("button", { name: "שמור שינויים" }).click();
+    await expect(dialog.getByText("שם האירוע הוא שדה חובה", { exact: true })).toBeVisible();
+    await expect(dialog.getByText("זמן האירוע הוא שדה חובה", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "הבנתי" }).click();
+    await dialog.getByRole("button", { name: "ביטול" }).click();
+    await expect(dialog).toBeHidden();
+
+    await editButton.click();
+    await expect(nameInput).toHaveValue(event.name);
+    await expect(timeInput).toHaveValue(event.scheduledAt.slice(0, 16));
+    await dialog.getByRole("button", { name: "סגור" }).click();
+    await expect(dialog).toBeHidden();
+    expect(await getAdminEventByName(event.name)).toMatchObject({ id: event.id });
+  });
+});
+
+test("finished-events filter lists only past events", async ({ page }) => {
+  const dashboard = new AdminDashboardPage(page);
+  await dashboard.goto();
+  await dashboard.openTab("ניהול אירועים", "רשימת אירועים");
+  await page.getByRole("combobox", { name: "סינון אירועים" }).selectOption("אירועים שהסתיימו");
+
+  await expect(page.getByRole("row").filter({ hasText: PAST_EVENT.name })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: UPCOMING_EVENTS[0].name })).toHaveCount(0);
 });
 
 test("AI recommendations select a volunteer without creating a match", async ({ page }) => {

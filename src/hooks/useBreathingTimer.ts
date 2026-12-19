@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export type BreathingPhase = "inhale" | "hold" | "exhale";
+import type { BreathingPhase } from "../types/BreathingPhase.types";
 
 const NEXT_PHASE: Record<BreathingPhase, BreathingPhase> = {
   inhale: "hold",
@@ -14,9 +14,9 @@ export function useBreathingTimer() {
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCount(currentCount => {
+      setCount((currentCount) => {
         if (currentCount === 0) {
-          setPhase(currentPhase => NEXT_PHASE[currentPhase]);
+          setPhase((currentPhase) => NEXT_PHASE[currentPhase]);
           return 4;
         }
         return currentCount - 1;

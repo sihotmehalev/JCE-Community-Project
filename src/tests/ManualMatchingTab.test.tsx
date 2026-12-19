@@ -1,11 +1,10 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import AdminCustomDetails from "../components/admin/dashboard/AdminCustomDetails";
 import ManualMatchingTab from "../components/admin/dashboard/ManualMatchingTab";
-import MatchingPersonDetails from "../components/admin/dashboard/MatchingPersonDetails";
 import { createManualMatch } from "../api/adminMatchingApi";
-import { matchesAgeRange } from "../hooks/useCandidateSearch";
+import { matchesAgeRange } from "../utils/matchesAgeRange";
 import type { AdminFormConfig, AdminPerson } from "../types/admin.types";
 
 vi.mock("../api/adminMatchingApi", () => ({ createManualMatch: vi.fn() }));
@@ -13,10 +12,7 @@ vi.mock("../components/modals/AISuggestionModal", () => ({
   default: ({ isOpen, onSelectVolunteer }: { isOpen: boolean; onSelectVolunteer: (id: string) => void }) =>
     isOpen ? <button onClick={() => onSelectVolunteer("v1")}>AI volunteer choice</button> : null,
 }));
-vi.mock("../components/admin/dashboard/MatchingPersonDetails", async importOriginal => {
-  const original = await importOriginal<typeof import("../components/admin/dashboard/MatchingPersonDetails")>();
-  return { default: vi.fn((props: ComponentProps<typeof original.default>) => <original.default {...props} />) };
-});
+vi.mock("../components/admin/dashboard/AdminCustomDetails", { spy: true });
 
 const REQUESTER: AdminPerson = {
   id: "r1", role: "requester", fullName: "Dana", email: "dana@example.com",
@@ -67,7 +63,10 @@ describe("manual matching", () => {
 
   test("typing and filtering stay inside the picker without re-rendering detail panels", async () => {
     const user = renderMatching();
-    vi.mocked(MatchingPersonDetails).mockClear();
+    await user.click(screen.getByRole("button", { name: "Dana (עבור: Noa)" }));
+    await user.click(screen.getByRole("button", { name: "Roni" }));
+    expect(AdminCustomDetails).toHaveBeenCalledTimes(2);
+    vi.mocked(AdminCustomDetails).mockClear();
     const volunteers = within(screen.getByRole("region", { name: "מתנדבים" }));
     await user.selectOptions(volunteers.getByRole("combobox", { name: "כל הגילאים" }), "51+");
     expect(volunteers.queryByRole("button", { name: "Young" })).not.toBeInTheDocument();
@@ -77,7 +76,9 @@ describe("manual matching", () => {
     expect(volunteers.queryByRole("button", { name: "Roni" })).not.toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: "חיפוש פונה..." }), "dana@example.com");
     expect(screen.getByRole("button", { name: "Dana (עבור: Noa)" })).toBeInTheDocument();
-    expect(MatchingPersonDetails).not.toHaveBeenCalled();
+    expect(screen.getByRole("region", { name: "פרטי פונה" })).toHaveTextContent("Dana");
+    expect(screen.getByRole("region", { name: "פרטי מתנדב" })).toHaveTextContent("Roni");
+    expect(AdminCustomDetails).not.toHaveBeenCalled();
   });
 
   test("keeps selections on a failed save and blocks duplicate submissions during retry", async () => {

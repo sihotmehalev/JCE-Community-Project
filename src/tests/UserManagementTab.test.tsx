@@ -35,6 +35,15 @@ const DECLINED_VOLUNTEER: AdminPerson = {
   activeMatchIds: [],
   derivedDisplayStatus: "נדחה",
 };
+const ACTIVE_REQUESTER: AdminPerson = {
+  ...DECLINED_VOLUNTEER,
+  id: "requester-1",
+  role: "requester",
+  fullName: "Rina Requester",
+  email: "rina@example.com",
+  approved: "true",
+  derivedDisplayStatus: "פעיל",
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -42,10 +51,10 @@ beforeEach(() => {
   vi.mocked(deleteAdminUser).mockResolvedValue();
 });
 
-function renderTab() {
+function renderTab(users: readonly AdminPerson[] = [DECLINED_VOLUNTEER]) {
   return render(
     <UserManagementTab
-      users={[DECLINED_VOLUNTEER]}
+      users={users}
       requesterFormConfig={CONFIG}
       volunteerFormConfig={CONFIG}
       isActive
@@ -54,6 +63,20 @@ function renderTab() {
 }
 
 describe("UserManagementTab", () => {
+  test("filters users by role and search term", async () => {
+    const user = userEvent.setup();
+    renderTab([DECLINED_VOLUNTEER, ACTIVE_REQUESTER]);
+
+    await user.selectOptions(screen.getByLabelText("סנן לפי תפקיד:"), "requester");
+    expect(screen.getByText("Rina Requester")).toBeInTheDocument();
+    expect(screen.queryByText("Roni Volunteer")).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("סנן לפי תפקיד:"), "all");
+    await user.type(screen.getByRole("textbox", { name: "חיפוש משתמש לפי שם או אימייל" }), "roni@");
+    expect(screen.getByText("Roni Volunteer")).toBeInTheDocument();
+    expect(screen.queryByText("Rina Requester")).not.toBeInTheDocument();
+  });
+
   test("re-approves a declined volunteer and reports success", async () => {
     const user = userEvent.setup();
     renderTab();

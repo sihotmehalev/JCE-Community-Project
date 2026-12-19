@@ -1,4 +1,4 @@
-export type ButtonVariant = "default" | "outline" | "ghost" | "destructive" | "link" | "unstyled";
+import { ButtonVariant } from "../types/ButtonVariant.type";
 
 const BASE_CLASSES = "rounded px-4 py-2 transition-all duration-200";
 
@@ -12,8 +12,11 @@ const DEFAULT_VARIANT_CLASSES =
   "bg-orange-600 text-white hover:bg-orange-700 border-2 border-transparent";
 
 // Shared by Button and ButtonLink so a link can look exactly like a button.
-export function buttonClassName(variant: ButtonVariant, className = ""): string {
+export const buttonClassName = (
+  variant: ButtonVariant,
+  className = "",
+): string => {
   if (variant === "unstyled") return className;
   const variantClasses = VARIANT_CLASSES[variant] ?? DEFAULT_VARIANT_CLASSES;
   return `${BASE_CLASSES} ${variantClasses} ${className}`;
-}
+};

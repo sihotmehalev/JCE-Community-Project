@@ -9,27 +9,37 @@ import {
 } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 import { generateRandomId } from "../utils/firebaseHelpers";
+
 import {
   createNotification,
   sendMatchConfirmationEmail,
   sendMatchDeclineEmail,
 } from "../utils/adminNotifications";
+
 import type { AdminPerson, AdminRecord } from "../types/admin.types";
 
-export async function approveVolunteer(id: string): Promise<void> {
-  await updateDoc(doc(db, "Users", "Info", "Volunteers", id), { approved: "true" });
-  await setDoc(doc(db, "Users", "Info"), { Volunteers: increment(1) }, { merge: true });
-}
+export const approveVolunteer = async (id: string): Promise<void> => {
+  await updateDoc(doc(db, "Users", "Info", "Volunteers", id), {
+    approved: "true",
+  });
+  await setDoc(
+    doc(db, "Users", "Info"),
+    { Volunteers: increment(1) },
+    { merge: true },
+  );
+};
 
-export async function declineVolunteer(id: string): Promise<void> {
-  await updateDoc(doc(db, "Users", "Info", "Volunteers", id), { approved: "declined" });
-}
+export const declineVolunteer = async (id: string): Promise<void> => {
+  await updateDoc(doc(db, "Users", "Info", "Volunteers", id), {
+    approved: "declined",
+  });
+};
 
-export async function approveMatchRequest(
+export const approveMatchRequest = async (
   request: AdminRecord,
   requester: AdminPerson,
   volunteer: AdminPerson,
-): Promise<void> {
+): Promise<void> => {
   if (!request.requesterId || !request.volunteerId) {
     throw new Error("The approval request is missing a participant id");
   }
@@ -71,15 +81,23 @@ export async function approveMatchRequest(
       "/volunteer-dashboard",
     ),
   ]);
-  sendMatchConfirmationEmail(requester.fullName, volunteer.fullName, requester.email);
-  sendMatchConfirmationEmail(volunteer.fullName, requester.fullName, volunteer.email);
-}
+  sendMatchConfirmationEmail(
+    requester.fullName,
+    volunteer.fullName,
+    requester.email,
+  );
+  sendMatchConfirmationEmail(
+    volunteer.fullName,
+    requester.fullName,
+    volunteer.email,
+  );
+};
 
-export async function declineMatchRequest(
+export const declineMatchRequest = async (
   requestId: string,
   requester: AdminPerson | undefined,
   volunteer: AdminPerson | undefined,
-): Promise<void> {
+): Promise<void> => {
   const requestRef = doc(db, "Requests", requestId);
   const snapshot = await getDoc(requestRef);
   const request = snapshot.data();
@@ -98,7 +116,15 @@ export async function declineMatchRequest(
     matchedAt: null,
   });
   if (requester && volunteer) {
-    sendMatchDeclineEmail(requester.fullName, volunteer.fullName, requester.email);
-    sendMatchDeclineEmail(volunteer.fullName, requester.fullName, volunteer.email);
+    sendMatchDeclineEmail(
+      requester.fullName,
+      volunteer.fullName,
+      requester.email,
+    );
+    sendMatchDeclineEmail(
+      volunteer.fullName,
+      requester.fullName,
+      volunteer.email,
+    );
   }
-}
+};

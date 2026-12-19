@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
+
 import { onAuthStateChanged, type User } from "firebase/auth";
 import {
   addDoc,
@@ -17,10 +19,11 @@ import {
   type DocumentData,
   type Unsubscribe,
 } from "firebase/firestore";
-import { useSearchParams } from "react-router";
 import { auth, db } from "../config/firebaseConfig";
 import { generateRandomId } from "../utils/firebaseHelpers";
+
 import { fetchVolunteer } from "../api/requesterDashboardApi";
+
 import { sortVolunteersByCompatibility } from "../utils/requesterDashboardUtils";
 import type {
   DashboardAlert,
@@ -51,17 +54,24 @@ export function useRequesterDashboard() {
   const [authChecked, setAuthChecked] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [requestProfile, setRequestProfile] = useState<RequesterProfile | null>(null);
+  const [requestProfile, setRequestProfile] = useState<RequesterProfile | null>(
+    null,
+  );
   const [personal, setPersonal] = useState(true);
-  const [availableVolunteers, setAvailableVolunteers] = useState<DashboardVolunteer[]>([]);
-  const [adminApprovalRequests, setAdminApprovalRequests] =
-    useState<RequestVolunteerRequest[]>([]);
+  const [availableVolunteers, setAvailableVolunteers] = useState<
+    DashboardVolunteer[]
+  >([]);
+  const [adminApprovalRequests, setAdminApprovalRequests] = useState<
+    RequestVolunteerRequest[]
+  >([]);
   const [matches, setMatches] = useState<DashboardMatch[]>([]);
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [messages, setMessages] = useState<DashboardMessage[]>([]);
   const [newMsg, setNewMsg] = useState("");
   const [requestLoading, setRequestLoading] = useState(false);
-  const [pendingRequests, setPendingRequests] = useState<RequestVolunteerRequest[]>([]);
+  const [pendingRequests, setPendingRequests] = useState<
+    RequestVolunteerRequest[]
+  >([]);
   const [activeTab, setActiveTab] = useState<RequesterTab>("available");
   const [alertMessage, setAlertMessage] = useState<DashboardAlert | null>(null);
   const [declinedVolunteers, setDeclinedVolunteers] = useState<string[]>([]);
@@ -79,34 +89,44 @@ export function useRequesterDashboard() {
   const unsubChat = useRef<Unsubscribe | null>(null);
   const unsubPendingRequests = useRef<Unsubscribe | null>(null);
 
-  useEffect(() => onAuthStateChanged(auth, currentUser => {
-    setUser(currentUser);
-    setAuthChecked(true);
-    if (!currentUser) window.location.replace("/login");
-  }), []);
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (currentUser) => {
+        setUser(currentUser);
+        setAuthChecked(true);
+        if (!currentUser) window.location.replace("/login");
+      }),
+    [],
+  );
 
   useEffect(() => {
-    setActiveTab(currentTab => currentTab === "lifeAdvice"
-      ? currentTab
-      : personal
-        ? "available"
-        : "current");
+    setActiveTab((currentTab) =>
+      currentTab === "lifeAdvice"
+        ? currentTab
+        : personal
+          ? "available"
+          : "current",
+    );
   }, [personal]);
 
   useEffect(() => {
     if (!authChecked || !user) return;
     const requesterRef = doc(db, "Users", "Info", "Requesters", user.uid);
-    return onSnapshot(requesterRef, snapshot => {
-      const data = snapshot.data();
-      if (data) {
-        setRequestProfile(data);
-        setPersonal(data.personal ?? true);
-      }
-      setLoading(false);
-    }, error => {
-      console.error("[DEBUG ERROR] Requester doc error:", error);
-      setLoading(false);
-    });
+    return onSnapshot(
+      requesterRef,
+      (snapshot) => {
+        const data = snapshot.data();
+        if (data) {
+          setRequestProfile(data);
+          setPersonal(data.personal ?? true);
+        }
+        setLoading(false);
+      },
+      (error) => {
+        console.error("[DEBUG ERROR] Requester doc error:", error);
+        setLoading(false);
+      },
+    );
   }, [authChecked, user]);
 
   const closeAdminChat = useCallback(() => {
@@ -122,34 +142,44 @@ export function useRequesterDashboard() {
     setMessages([]);
   }, []);
 
-  const openChat = useCallback(async (matchId: string) => {
-    if (!user) return;
-    closeAdminChat();
-    setActiveMatchId(matchId);
+  const openChat = useCallback(
+    async (matchId: string) => {
+      if (!user) return;
+      closeAdminChat();
+      setActiveMatchId(matchId);
 
-    const messagesRef = collection(db, "conversations", matchId, "messages");
-    const snapshot = await getDocs(messagesRef);
-    const batch = writeBatch(db);
-    snapshot.docs.forEach(messageDoc => {
-      const message = messageDoc.data();
-      if (message.senderId !== user.uid && !message.seenByOther) {
-        batch.update(messageDoc.ref, { seenByOther: true });
-      }
-    });
-    await batch.commit();
+      const messagesRef = collection(db, "conversations", matchId, "messages");
+      const snapshot = await getDocs(messagesRef);
+      const batch = writeBatch(db);
+      snapshot.docs.forEach((messageDoc) => {
+        const message = messageDoc.data();
+        if (message.senderId !== user.uid && !message.seenByOther) {
+          batch.update(messageDoc.ref, { seenByOther: true });
+        }
+      });
+      await batch.commit();
 
-    unsubChat.current?.();
-    unsubChat.current = onSnapshot(
-      query(messagesRef, orderBy("createdAt", "asc")),
-      result => setMessages(result.docs.map(messageDoc =>
-        toDashboardMessage(messageDoc.id, messageDoc.data()),
-      )),
-    );
-  }, [closeAdminChat, user]);
+      unsubChat.current?.();
+      unsubChat.current = onSnapshot(
+        query(messagesRef, orderBy("createdAt", "asc")),
+        (result) =>
+          setMessages(
+            result.docs.map((messageDoc) =>
+              toDashboardMessage(messageDoc.id, messageDoc.data()),
+            ),
+          ),
+      );
+    },
+    [closeAdminChat, user],
+  );
 
   useEffect(() => {
     const matchId = searchParams.get("chatWith");
-    if (matchId && matches.some(match => match.id === matchId) && activeMatchId !== matchId) {
+    if (
+      matchId &&
+      matches.some((match) => match.id === matchId) &&
+      activeMatchId !== matchId
+    ) {
       void openChat(matchId);
     }
   }, [activeMatchId, matches, openChat, searchParams]);
@@ -164,9 +194,11 @@ export function useRequesterDashboard() {
           where("status", "==", "waiting_for_first_approval"),
         );
         const snapshot = await getDocs(requestQuery);
-        setDeclinedVolunteers(snapshot.empty
-          ? []
-          : snapshot.docs[0].data().declinedVolunteers || []);
+        setDeclinedVolunteers(
+          snapshot.empty
+            ? []
+            : snapshot.docs[0].data().declinedVolunteers || [],
+        );
       } catch (error) {
         console.error("Error fetching declined volunteers:", error);
       }
@@ -177,7 +209,7 @@ export function useRequesterDashboard() {
   const sortedVolunteers = useMemo(() => {
     if (!requestProfile) return [];
     const filteredVolunteers = availableVolunteers.filter(
-      volunteer => !declinedVolunteers.includes(volunteer.id),
+      (volunteer) => !declinedVolunteers.includes(volunteer.id),
     );
     return sortVolunteersByCompatibility(filteredVolunteers, requestProfile);
   }, [availableVolunteers, declinedVolunteers, requestProfile]);
@@ -192,18 +224,23 @@ export function useRequesterDashboard() {
         where("requesterId", "==", user.uid),
         where("status", "==", "active"),
       ),
-      async snapshot => {
-        const results = await Promise.all(snapshot.docs.map(async matchDoc => {
-          const matchData = matchDoc.data();
-          const volunteerId = typeof matchData.volunteerId === "string"
-            ? matchData.volunteerId
-            : "";
-          const volunteer = await fetchVolunteer(volunteerId);
-          return volunteer
-            ? { id: matchDoc.id, ...matchData, volunteer } as DashboardMatch
-            : null;
-        }));
-        setMatches(results.filter((match): match is DashboardMatch => match !== null));
+      async (snapshot) => {
+        const results = await Promise.all(
+          snapshot.docs.map(async (matchDoc) => {
+            const matchData = matchDoc.data();
+            const volunteerId =
+              typeof matchData.volunteerId === "string"
+                ? matchData.volunteerId
+                : "";
+            const volunteer = await fetchVolunteer(volunteerId);
+            return volunteer
+              ? ({ id: matchDoc.id, ...matchData, volunteer } as DashboardMatch)
+              : null;
+          }),
+        );
+        setMatches(
+          results.filter((match): match is DashboardMatch => match !== null),
+        );
       },
     );
 
@@ -216,10 +253,13 @@ export function useRequesterDashboard() {
           where("approved", "==", "true"),
           where("isAvailable", "==", true),
         ),
-        snapshot => setAvailableVolunteers(snapshot.docs.map(volunteerDoc => ({
-          id: volunteerDoc.id,
-          ...volunteerDoc.data(),
-        }))),
+        (snapshot) =>
+          setAvailableVolunteers(
+            snapshot.docs.map((volunteerDoc) => ({
+              id: volunteerDoc.id,
+              ...volunteerDoc.data(),
+            })),
+          ),
       );
       unsubAdminApproval.current = onSnapshot(
         query(
@@ -227,17 +267,26 @@ export function useRequesterDashboard() {
           where("requesterId", "==", user.uid),
           where("status", "==", "waiting_for_admin_approval"),
         ),
-        async snapshot => {
-          const requests = await Promise.all(snapshot.docs.map(async requestDoc => {
-            const data = requestDoc.data();
-            const volunteerId = typeof data.volunteerId === "string" ? data.volunteerId : "";
-            const volunteer = await fetchVolunteer(volunteerId);
-            return volunteer
-              ? { id: requestDoc.id, ...data, volunteer } as RequestVolunteerRequest
-              : null;
-          }));
+        async (snapshot) => {
+          const requests = await Promise.all(
+            snapshot.docs.map(async (requestDoc) => {
+              const data = requestDoc.data();
+              const volunteerId =
+                typeof data.volunteerId === "string" ? data.volunteerId : "";
+              const volunteer = await fetchVolunteer(volunteerId);
+              return volunteer
+                ? ({
+                    id: requestDoc.id,
+                    ...data,
+                    volunteer,
+                  } as RequestVolunteerRequest)
+                : null;
+            }),
+          );
           setAdminApprovalRequests(
-            requests.filter((request): request is RequestVolunteerRequest => request !== null),
+            requests.filter(
+              (request): request is RequestVolunteerRequest => request !== null,
+            ),
           );
         },
       );
@@ -259,22 +308,37 @@ export function useRequesterDashboard() {
       query(
         collection(db, "Requests"),
         where("requesterId", "==", user.uid),
-        where("status", "in", ["waiting_for_first_approval", "waiting_for_admin_approval"]),
+        where("status", "in", [
+          "waiting_for_first_approval",
+          "waiting_for_admin_approval",
+        ]),
       ),
-      async snapshot => {
+      async (snapshot) => {
         const firstApproval = snapshot.docs.find(
-          requestDoc => requestDoc.data().status === "waiting_for_first_approval",
+          (requestDoc) =>
+            requestDoc.data().status === "waiting_for_first_approval",
         );
         if (firstApproval) {
           setDeclinedVolunteers(firstApproval.data().declinedVolunteers || []);
         }
-        const requests = await Promise.all(snapshot.docs.map(async requestDoc => {
-          const data = requestDoc.data();
-          const volunteerId = typeof data.volunteerId === "string" ? data.volunteerId : "";
-          const volunteer = volunteerId ? await fetchVolunteer(volunteerId) : null;
-          return { id: requestDoc.id, ...data, volunteer } as RequestVolunteerRequest;
-        }));
-        setPendingRequests(requests.filter(request => Boolean(request.volunteerId)));
+        const requests = await Promise.all(
+          snapshot.docs.map(async (requestDoc) => {
+            const data = requestDoc.data();
+            const volunteerId =
+              typeof data.volunteerId === "string" ? data.volunteerId : "";
+            const volunteer = volunteerId
+              ? await fetchVolunteer(volunteerId)
+              : null;
+            return {
+              id: requestDoc.id,
+              ...data,
+              volunteer,
+            } as RequestVolunteerRequest;
+          }),
+        );
+        setPendingRequests(
+          requests.filter((request) => Boolean(request.volunteerId)),
+        );
       },
     );
     return () => unsubPendingRequests.current?.();
@@ -299,69 +363,78 @@ export function useRequesterDashboard() {
     );
   }, [personal, user]);
 
-  const requestVolunteer = useCallback(async (volunteerId: string) => {
-    if (!user) return;
-    setRequestLoading(true);
-    try {
-      const volunteerDoc = await getDoc(doc(db, "Users", "Info", "Volunteers", volunteerId));
-      if (
-        !volunteerDoc.exists()
-        || !volunteerDoc.data().isAvailable
-        || volunteerDoc.data().approved !== "true"
-      ) {
-        setAlertMessage({ message: "המתנדב/ת אינו/ה זמין/ה כעת", type: "error" });
-        return;
-      }
-
-      const volunteerData = volunteerDoc.data();
-      const requestsRef = collection(db, "Requests");
-      const requestsQuery = query(
-        requestsRef,
-        where("requesterId", "==", user.uid),
-        where("status", "==", "waiting_for_first_approval"),
-      );
-      const snapshot = await getDocs(requestsQuery);
-      const status = volunteerData.personal === false
-        ? "waiting_for_admin_approval"
-        : "waiting_for_first_approval";
-      const payload = {
-        volunteerId,
-        initiatedBy: user.uid,
-        status,
-        updatedAt: serverTimestamp(),
-      };
-
-      if (!snapshot.empty) {
-        await updateDoc(snapshot.docs[0].ref, payload);
-      } else {
-        console.warn(
-          "No existing 'waiting_for_first_approval' request found for user. "
-          + "This is unexpected. Creating a new one as a fallback.",
+  const requestVolunteer = useCallback(
+    async (volunteerId: string) => {
+      if (!user) return;
+      setRequestLoading(true);
+      try {
+        const volunteerDoc = await getDoc(
+          doc(db, "Users", "Info", "Volunteers", volunteerId),
         );
-        await addDoc(requestsRef, {
-          ...payload,
-          requesterId: user.uid,
-          matchId: null,
-          reason: requestProfile?.reason || "",
-          needs: requestProfile?.needs || "",
-          createdAt: serverTimestamp(),
-          declinedVolunteers: [],
+        if (
+          !volunteerDoc.exists() ||
+          !volunteerDoc.data().isAvailable ||
+          volunteerDoc.data().approved !== "true"
+        ) {
+          setAlertMessage({
+            message: "המתנדב/ת אינו/ה זמין/ה כעת",
+            type: "error",
+          });
+          return;
+        }
+
+        const volunteerData = volunteerDoc.data();
+        const requestsRef = collection(db, "Requests");
+        const requestsQuery = query(
+          requestsRef,
+          where("requesterId", "==", user.uid),
+          where("status", "==", "waiting_for_first_approval"),
+        );
+        const snapshot = await getDocs(requestsQuery);
+        const status =
+          volunteerData.personal === false
+            ? "waiting_for_admin_approval"
+            : "waiting_for_first_approval";
+        const payload = {
+          volunteerId,
+          initiatedBy: user.uid,
+          status,
+          updatedAt: serverTimestamp(),
+        };
+
+        if (!snapshot.empty) {
+          await updateDoc(snapshot.docs[0].ref, payload);
+        } else {
+          console.warn(
+            "No existing 'waiting_for_first_approval' request found for user. " +
+              "This is unexpected. Creating a new one as a fallback.",
+          );
+          await addDoc(requestsRef, {
+            ...payload,
+            requesterId: user.uid,
+            matchId: null,
+            reason: requestProfile?.reason || "",
+            needs: requestProfile?.needs || "",
+            createdAt: serverTimestamp(),
+            declinedVolunteers: [],
+          });
+        }
+        setAlertMessage({
+          message: "הבקשה נשלחה בהצלחה וממתינה לאישור",
+          type: "success",
         });
+      } catch (error) {
+        console.error("Error requesting volunteer:", error);
+        setAlertMessage({
+          message: "אירעה שגיאה בשליחת הבקשה. אנא נסה שוב",
+          type: "error",
+        });
+      } finally {
+        setRequestLoading(false);
       }
-      setAlertMessage({
-        message: "הבקשה נשלחה בהצלחה וממתינה לאישור",
-        type: "success",
-      });
-    } catch (error) {
-      console.error("Error requesting volunteer:", error);
-      setAlertMessage({
-        message: "אירעה שגיאה בשליחת הבקשה. אנא נסה שוב",
-        type: "error",
-      });
-    } finally {
-      setRequestLoading(false);
-    }
-  }, [requestProfile, user]);
+    },
+    [requestProfile, user],
+  );
 
   const cancelRequest = useCallback(async (requestId: string) => {
     setRequestLoading(true);
@@ -423,7 +496,9 @@ export function useRequesterDashboard() {
     if (unsubChat.current) closeChat();
     setAdminMessages([]);
     try {
-      const userDoc = await getDoc(doc(db, "Users", "Info", "Requesters", user.uid));
+      const userDoc = await getDoc(
+        doc(db, "Users", "Info", "Requesters", user.uid),
+      );
       let conversationId = userDoc.data()?.conversationsWithAdminId;
       if (!conversationId) {
         conversationId = generateRandomId();
@@ -432,10 +507,15 @@ export function useRequesterDashboard() {
         });
       }
 
-      const messagesRef = collection(db, "conversations", conversationId, "messages");
+      const messagesRef = collection(
+        db,
+        "conversations",
+        conversationId,
+        "messages",
+      );
       const snapshot = await getDocs(messagesRef);
       const batch = writeBatch(db);
-      snapshot.docs.forEach(messageDoc => {
+      snapshot.docs.forEach((messageDoc) => {
         const data = messageDoc.data();
         if (data.senderId === "1" && !data.seenByOther) {
           batch.update(messageDoc.ref, { seenByOther: true });
@@ -443,10 +523,14 @@ export function useRequesterDashboard() {
       });
       await batch.commit();
 
-      const orderedMessages = await getDocs(query(messagesRef, orderBy("timestamp")));
-      setAdminMessages(orderedMessages.docs.map(messageDoc =>
-        toDashboardMessage(messageDoc.id, messageDoc.data()),
-      ));
+      const orderedMessages = await getDocs(
+        query(messagesRef, orderBy("timestamp")),
+      );
+      setAdminMessages(
+        orderedMessages.docs.map((messageDoc) =>
+          toDashboardMessage(messageDoc.id, messageDoc.data()),
+        ),
+      );
     } catch (error) {
       console.error("Error opening admin chat:", error);
       setAlertMessage({
@@ -461,7 +545,9 @@ export function useRequesterDashboard() {
   const sendAdminMessage = useCallback(async () => {
     if (!adminNewMsg.trim() || !user) return;
     try {
-      const userDoc = await getDoc(doc(db, "Users", "Info", "Requesters", user.uid));
+      const userDoc = await getDoc(
+        doc(db, "Users", "Info", "Requesters", user.uid),
+      );
       const conversationId = userDoc.data()?.conversationsWithAdminId;
       if (typeof conversationId !== "string" || !conversationId) {
         setAlertMessage({
@@ -473,9 +559,14 @@ export function useRequesterDashboard() {
       const text = adminNewMsg.trim();
       await addDoc(
         collection(db, "conversations", conversationId, "messages"),
-        { text, senderId: user.uid, timestamp: serverTimestamp(), seenByOther: false },
+        {
+          text,
+          senderId: user.uid,
+          timestamp: serverTimestamp(),
+          seenByOther: false,
+        },
       );
-      setAdminMessages(previous => [
+      setAdminMessages((previous) => [
         ...previous,
         { text, senderId: user.uid, timestamp: serverTimestamp() },
       ]);

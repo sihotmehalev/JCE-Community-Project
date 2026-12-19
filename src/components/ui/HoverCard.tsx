@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { ReactNode } from "react";
 interface HoverCardUser extends Record<string, unknown> {
   role?: string;
   fullName?: string;
@@ -17,65 +18,31 @@ interface HoverCardProps {
   adminConfig?: HoverCardConfig;
 }
 
-function formatDisplayValue(value: unknown): string {
+const formatDisplayValue = (value: unknown): string => {
   if (Array.isArray(value)) return value.join(", ");
   if (typeof value === "boolean") return value ? "כן" : "לא";
   if (value === null || value === undefined || value === "") return "—";
   return String(value);
-}
+};
 
-function displayName(user: HoverCardUser): string {
+const displayName = (user: HoverCardUser): string => {
   const fullName = typeof user.fullName === "string" ? user.fullName : "";
   if (user.role !== "requester") return fullName;
 
   const extraDetails = [user.behalfName, user.behalfDetails].filter(
-    (value): value is string => typeof value === "string" && value.trim() !== "",
+    (value): value is string =>
+      typeof value === "string" && value.trim() !== "",
   );
   return extraDetails.length > 0
     ? `${fullName} (עבור: ${extraDetails.join(", ")})`
     : fullName;
-}
+};
 
-function DisplayField({
+export default function HoverCard({
   user,
-  field,
-  label,
-}: {
-  user: HoverCardUser;
-  field: string;
-  label: string;
-}) {
-  const value = user[field];
-  if (!value) return null;
-
-  return (
-    <div>
-      <span className="font-semibold">{label}:</span>{" "}
-      {formatDisplayValue(value)}
-    </div>
-  );
-}
-
-function DisplayListField({
-  user,
-  field,
-  label,
-}: {
-  user: HoverCardUser;
-  field: string;
-  label: string;
-}) {
-  const value = user[field];
-  if (!Array.isArray(value) || value.length === 0) return null;
-
-  return (
-    <div>
-      <span className="font-semibold">{label}:</span> {value.join(", ")}
-    </div>
-  );
-}
-
-export default function HoverCard({ user, children, adminConfig }: HoverCardProps) {
+  children,
+  adminConfig,
+}: HoverCardProps) {
   const [show, setShow] = useState(false);
   const targetRef = useRef<HTMLSpanElement>(null);
   const [position, setPosition] = useState({ top: 0, left: 0 });
@@ -110,9 +77,10 @@ export default function HoverCard({ user, children, adminConfig }: HoverCardProp
     };
   }, [show]);
 
-  const customFields = adminConfig?.customFields?.filter(field =>
-    Object.prototype.hasOwnProperty.call(user, field.name),
-  ) ?? [];
+  const customFields =
+    adminConfig?.customFields?.filter((field) =>
+      Object.prototype.hasOwnProperty.call(user, field.name),
+    ) ?? [];
 
   const hoverCardContent = (
     <div
@@ -151,13 +119,17 @@ export default function HoverCard({ user, children, adminConfig }: HoverCardProp
       <DisplayField user={user} field="reason" label="סיבת הפנייה" />
       <DisplayField user={user} field="volunteerPrefs" label="העדפות למתנדב" />
       <DisplayListField user={user} field="availableDays" label="ימים פנויים" />
-      <DisplayListField user={user} field="availableHours" label="שעות פנויות" />
+      <DisplayListField
+        user={user}
+        field="availableHours"
+        label="שעות פנויות"
+      />
       {customFields.length > 0 && (
         <>
           <div className="mt-2 pt-2 border-t border-orange-100">
             <div className="font-bold text-orange-700 mb-1">מידע נוסף:</div>
           </div>
-          {customFields.map(field => (
+          {customFields.map((field) => (
             <div key={field.name} className="text-sm">
               <span className="font-semibold">{field.label}:</span>{" "}
               {formatDisplayValue(user[field.name])}
@@ -186,3 +158,42 @@ export default function HoverCard({ user, children, adminConfig }: HoverCardProp
     </span>
   );
 }
+
+const DisplayField = ({
+  user,
+  field,
+  label,
+}: {
+  user: HoverCardUser;
+  field: string;
+  label: string;
+}) => {
+  const value = user[field];
+  if (!value) return null;
+
+  return (
+    <div>
+      <span className="font-semibold">{label}:</span>{" "}
+      {formatDisplayValue(value)}
+    </div>
+  );
+};
+
+const DisplayListField = ({
+  user,
+  field,
+  label,
+}: {
+  user: HoverCardUser;
+  field: string;
+  label: string;
+}) => {
+  const value = user[field];
+  if (!Array.isArray(value) || value.length === 0) return null;
+
+  return (
+    <div>
+      <span className="font-semibold">{label}:</span> {value.join(", ")}
+    </div>
+  );
+};

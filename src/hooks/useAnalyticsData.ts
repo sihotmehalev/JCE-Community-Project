@@ -1,26 +1,32 @@
 import { useCallback, useEffect, useState } from "react";
-import { collection, getDocs, type DocumentData, type QuerySnapshot } from "firebase/firestore";
+
+import { collection, getDocs } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 import { parseAnalyticsDate } from "../utils/analyticsUtils";
-import type { AnalyticsDatasets, AnalyticsRecord } from "../types/analytics.types";
+
+import type {
+  AnalyticsDatasets,
+  AnalyticsRecord,
+} from "../types/analytics.types";
+import type { DocumentData, QuerySnapshot } from "firebase/firestore";
 
 type AnalyticsDataState =
   | { status: "loading" }
   | { status: "error"; error: unknown }
   | { status: "success"; data: AnalyticsDatasets };
 
-function getDatedRecords(
+const getDatedRecords = (
   snapshot: QuerySnapshot<DocumentData>,
   dateField: string,
-): AnalyticsRecord[] {
-  return snapshot.docs.flatMap(document => {
+): AnalyticsRecord[] => {
+  return snapshot.docs.flatMap((document) => {
     const data = document.data();
     const date = parseAnalyticsDate(data[dateField]);
     return date ? [{ date, interestedUsers: data.interestedUsers }] : [];
   });
-}
+};
 
-async function fetchAnalyticsData(): Promise<AnalyticsDatasets> {
+const fetchAnalyticsData = async (): Promise<AnalyticsDatasets> => {
   const [
     matchesSnapshot,
     sessionsSnapshot,
@@ -42,7 +48,7 @@ async function fetchAnalyticsData(): Promise<AnalyticsDatasets> {
     volunteers: getDatedRecords(volunteersSnapshot, "createdAt"),
     events: getDatedRecords(eventsSnapshot, "scheduled_time"),
   };
-}
+};
 
 export function useAnalyticsData() {
   const [state, setState] = useState<AnalyticsDataState>({ status: "loading" });

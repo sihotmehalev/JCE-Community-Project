@@ -1,7 +1,7 @@
 import { deleteDoc, doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 
-export async function cancelMatch(matchId: string): Promise<void> {
+export const cancelMatch = async (matchId: string): Promise<void> => {
   const matchSnapshot = await getDoc(doc(db, "Matches", matchId));
   if (!matchSnapshot.exists()) throw new Error("Match not found");
 
@@ -17,10 +17,12 @@ export async function cancelMatch(matchId: string): Promise<void> {
     throw new Error("Match is missing a participant or request id");
   }
 
-  const volunteerSnapshot = await getDoc(doc(db, "Users", "Info", "Volunteers", volunteerId));
+  const volunteerSnapshot = await getDoc(
+    doc(db, "Users", "Info", "Volunteers", volunteerId),
+  );
   const activeMatchIds = volunteerSnapshot.data()?.activeMatchIds;
   const updatedMatches = Array.isArray(activeMatchIds)
-    ? activeMatchIds.filter(id => id !== matchId)
+    ? activeMatchIds.filter((id) => id !== matchId)
     : [];
 
   await Promise.all([
@@ -29,9 +31,11 @@ export async function cancelMatch(matchId: string): Promise<void> {
       status: "waiting_for_first_approval",
       volunteerId: null,
     }),
-    updateDoc(doc(db, "Users", "Info", "Requesters", requesterId), { activeMatchId: null }),
+    updateDoc(doc(db, "Users", "Info", "Requesters", requesterId), {
+      activeMatchId: null,
+    }),
     updateDoc(doc(db, "Users", "Info", "Volunteers", volunteerId), {
       activeMatchIds: updatedMatches,
     }),
   ]);
-}
+};

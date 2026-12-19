@@ -20,13 +20,13 @@ import type {
   Unsubscribe,
 } from "firebase/firestore";
 
-function toEvent(snapshot: QueryDocumentSnapshot): CommunityEvent {
+const toEvent = (snapshot: QueryDocumentSnapshot): CommunityEvent => {
   return { id: snapshot.id, ...snapshot.data() } as CommunityEvent;
-}
+};
 
-export async function fetchUpcomingEvents(
+export const fetchUpcomingEvents = async (
   now = new Date(),
-): Promise<CommunityEvent[]> {
+): Promise<CommunityEvent[]> => {
   const upcoming = query(
     collection(db, "Events"),
     where("scheduled_time", ">=", now),
@@ -34,13 +34,13 @@ export async function fetchUpcomingEvents(
   );
   const snapshot = await getDocs(upcoming);
   return snapshot.docs.map(toEvent);
-}
+};
 
 // Only changed events get a new object, so memoized cards of the others skip re-rendering.
-export function subscribeToEvents(
+export const subscribeToEvents = (
   onChange: (events: CommunityEvent[]) => void,
   onError: (error: FirestoreError) => void,
-): Unsubscribe {
+): Unsubscribe => {
   const known = new Map<string, CommunityEvent>();
 
   return onSnapshot(
@@ -54,14 +54,14 @@ export function subscribeToEvents(
     },
     onError,
   );
-}
+};
 
-export async function setEventInterest(
+export const setEventInterest = async (
   eventId: string,
   userId: string,
   interested: boolean,
-): Promise<void> {
+): Promise<void> => {
   await updateDoc(doc(db, "Events", eventId), {
     interestedUsers: interested ? arrayUnion(userId) : arrayRemove(userId),
   });
-}
+};

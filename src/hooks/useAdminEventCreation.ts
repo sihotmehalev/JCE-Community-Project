@@ -1,11 +1,15 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+
 import { createAdminEvent } from "../api/adminEventApi";
+
 import type {
   AdminEventAlert,
   AdminEventField,
   AdminEventFormValues,
   AdminEventValidationErrors,
 } from "../types/adminEvent.types";
+
+import type { SubmitEvent } from "react";
 
 const EMPTY_FORM: AdminEventFormValues = {
   name: "",
@@ -17,15 +21,21 @@ const EMPTY_FORM: AdminEventFormValues = {
   image: "",
 };
 
-const validateField = (field: AdminEventField, value: string): string | undefined => {
+const validateField = (
+  field: AdminEventField,
+  value: string,
+): string | undefined => {
   switch (field) {
     case "mail":
       if (!value.trim()) return "מייל הוא שדה חובה";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "כתובת מייל לא תקינה";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+        return "כתובת מייל לא תקינה";
       return undefined;
     case "Contact_info":
       if (!value.trim()) return "טלפון הוא שדה חובה";
-      if (!/^\d{3}(?:-)?(?:\d{4})(?:-)?(?:\d{3})$/.test(value.replace(/\s/g, ""))) {
+      if (
+        !/^\d{3}(?:-)?(?:\d{4})(?:-)?(?:\d{3})$/.test(value.replace(/\s/g, ""))
+      ) {
         return "מספר טלפון לא תקין";
       }
       return undefined;
@@ -48,30 +58,41 @@ const validateField = (field: AdminEventField, value: string): string | undefine
 
 export function useAdminEventCreation(onEventAdded?: () => void) {
   const [formData, setFormData] = useState<AdminEventFormValues>(EMPTY_FORM);
-  const [validationErrors, setValidationErrors] = useState<AdminEventValidationErrors>({});
+  const [validationErrors, setValidationErrors] =
+    useState<AdminEventValidationErrors>({});
   const [alert, setAlert] = useState<AdminEventAlert | null>(null);
 
   const updateField = (field: AdminEventField, value: string) => {
-    setFormData(previous => ({ ...previous, [field]: value }));
-    setValidationErrors(previous => {
+    setFormData((previous) => ({ ...previous, [field]: value }));
+    setValidationErrors((previous) => {
       const next = { ...previous };
       delete next[field];
       return next;
     });
   };
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const errors: AdminEventValidationErrors = {};
-    for (const field of ["name", "description", "location", "Contact_info", "mail"] as const) {
+    for (const field of [
+      "name",
+      "description",
+      "location",
+      "Contact_info",
+      "mail",
+    ] as const) {
       const error = validateField(field, formData[field]);
       if (error) errors[field] = error;
     }
-    if (!formData.scheduled_time) errors.scheduled_time = "זמן האירוע הוא שדה חובה";
+    if (!formData.scheduled_time)
+      errors.scheduled_time = "זמן האירוע הוא שדה חובה";
 
     if (Object.keys(errors).length > 0) {
       setValidationErrors(errors);
-      setAlert({ message: "יש למלא את כל השדות הנדרשים בצורה תקינה", type: "error" });
+      setAlert({
+        message: "יש למלא את כל השדות הנדרשים בצורה תקינה",
+        type: "error",
+      });
       return;
     }
 

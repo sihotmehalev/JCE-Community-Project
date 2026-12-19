@@ -1,6 +1,9 @@
-import ProfileCheckboxGroup from "./ProfileCheckboxGroup";
-import ProfileSelect from "./ProfileSelect";
-import { toDateInputValue, toInputText } from "../../consts/profileForm";
+import {
+  toDateInputValue,
+  toInputText,
+  toStringList,
+  withStoredOptions,
+} from "../../consts/profileForm";
 
 import {
   PROFILE_CHECKBOX_CLASS_NAME,
@@ -72,3 +75,71 @@ export default function ProfileFieldInput({
       );
   }
 }
+
+interface ProfileCheckboxGroupProps {
+  labelId: string;
+  field: ProfileFieldDefinition;
+  value: unknown;
+}
+
+const ProfileCheckboxGroup = ({
+  labelId,
+  field,
+  value,
+}: ProfileCheckboxGroupProps) => {
+  const selected = toStringList(value);
+  const options = withStoredOptions(field.options, selected);
+
+  return (
+    <div
+      role="group"
+      aria-labelledby={labelId}
+      className="flex flex-wrap gap-x-4 gap-y-2"
+      dir="rtl"
+    >
+      {options.map((option) => (
+        <label
+          key={option.value}
+          className="flex items-center gap-2 cursor-pointer text-sm"
+        >
+          <input
+            type="checkbox"
+            name={field.name}
+            value={option.value}
+            defaultChecked={selected.includes(option.value)}
+            className={`${PROFILE_CHECKBOX_CLASS_NAME} h-4 w-4`}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </div>
+  );
+};
+
+interface ProfileSelectProps {
+  id: string;
+  field: ProfileFieldDefinition;
+  value: unknown;
+}
+
+const ProfileSelect = ({ id, field, value }: ProfileSelectProps) => {
+  const current = toInputText(value);
+  const options = withStoredOptions(field.options, [current]);
+
+  return (
+    <select
+      id={id}
+      name={field.name}
+      defaultValue={current}
+      className={PROFILE_INPUT_CLASS_NAME}
+      dir="rtl"
+    >
+      <option value="">בחר...</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+};

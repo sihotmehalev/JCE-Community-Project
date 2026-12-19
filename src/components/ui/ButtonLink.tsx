@@ -1,5 +1,6 @@
 import { Link, type LinkProps } from "react-router";
-import { buttonClassName, type ButtonVariant } from "../../utils/buttonStyles";
+import { buttonClassName } from "../../utils/buttonStyles";
+import type { ButtonVariant } from "../../types/ButtonVariant.type";
 
 interface ButtonLinkProps extends LinkProps {
   variant?: ButtonVariant;

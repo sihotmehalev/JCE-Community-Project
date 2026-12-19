@@ -1,16 +1,13 @@
-import {
-  collection,
-  doc,
-  onSnapshot,
-  query,
-  where,
-  type Query,
-  type Unsubscribe,
-} from "firebase/firestore";
+import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../config/firebaseConfig";
 
-import { readAdminRecord, readFormConfig, readPerson } from "../utils/adminData";
+import {
+  readAdminRecord,
+  readFormConfig,
+  readPerson,
+} from "../utils/adminData";
 
+import type { Query, Unsubscribe } from "firebase/firestore";
 import type {
   AdminFormConfig,
   AdminPerson,
@@ -18,8 +15,10 @@ import type {
   AdminSources,
   PersonRole,
 } from "../types/admin.types";
-
-type SourceKey = keyof AdminSources;
+import type {
+  AdminSourceHandlers,
+  SourceKey,
+} from "../types/adminSource.types";
 
 // Listeners hand over a reader instead of a value so parsing errors are
 // handled in one place, alongside Firestore listener errors.
@@ -27,12 +26,6 @@ type SourceListener<T> = (
   onData: (read: () => T) => void,
   onError: (error: unknown) => void,
 ) => Unsubscribe;
-
-export interface AdminSourceHandlers {
-  onSource: <K extends SourceKey>(key: K, value: AdminSources[K]) => void;
-  onReady: () => void;
-  onError: (error: unknown) => void;
-}
 
 const listenToPeople =
   (
