@@ -7,6 +7,10 @@ test("admin can approve and decline volunteer and match requests", async ({ page
   const suffix = randomUUID().slice(0, 8);
   const volunteerToApproveName = `Approve volunteer ${suffix}`;
   const volunteerToDeclineName = `Decline volunteer ${suffix}`;
+  const approvedRequesterName = `Approve requester ${suffix}`;
+  const approvedVolunteerName = `Approve match volunteer ${suffix}`;
+  const declinedRequesterName = `Decline requester ${suffix}`;
+  const declinedVolunteerName = `Decline match volunteer ${suffix}`;
   const emails: string[] = [];
   await context.route("https://api.emailjs.com/**", route => {
     emails.push(route.request().postData() ?? "");
@@ -22,15 +26,15 @@ test("admin can approve and decline volunteer and match requests", async ({ page
     createdAt: new Date("2026-01-02T00:00:00.000Z"),
   });
   const approvedPair = await Promise.all([
-    seedProfileUser(["Requesters"], { fullName: `Approve requester ${suffix}`, personal: true }),
+    seedProfileUser(["Requesters"], { fullName: approvedRequesterName, personal: true }),
     seedProfileUser(["Volunteers"], {
-      fullName: `Approve match volunteer ${suffix}`, approved: "true", personal: false, activeMatchIds: [],
+      fullName: approvedVolunteerName, approved: "true", personal: false, activeMatchIds: [],
     }),
   ]);
   const declinedPair = await Promise.all([
-    seedProfileUser(["Requesters"], { fullName: `Decline requester ${suffix}`, personal: true }),
+    seedProfileUser(["Requesters"], { fullName: declinedRequesterName, personal: true }),
     seedProfileUser(["Volunteers"], {
-      fullName: `Decline match volunteer ${suffix}`, approved: "true", personal: false, activeMatchIds: [],
+      fullName: declinedVolunteerName, approved: "true", personal: false, activeMatchIds: [],
     }),
   ]);
   const approvedRequestId = await seedApprovalRequest(
@@ -84,4 +88,46 @@ test("admin can approve and decline volunteer and match requests", async ({ page
   ]);
   expect(declinedData.matches).toHaveLength(0);
   await expect.poll(() => emails.length).toBe(4);
+  const sentEmails = emails.map((email) => JSON.parse(email) as {
+    template_id: string;
+    template_params: {
+      userEmail: string;
+      userName: string;
+      matchedUserName: string;
+    };
+  });
+  expect(sentEmails).toEqual(expect.arrayContaining([
+    expect.objectContaining({
+      template_id: "e2e-match",
+      template_params: expect.objectContaining({
+        userEmail: approvedPair[0].email,
+        userName: approvedRequesterName,
+        matchedUserName: approvedVolunteerName,
+      }),
+    }),
+    expect.objectContaining({
+      template_id: "e2e-match",
+      template_params: expect.objectContaining({
+        userEmail: approvedPair[1].email,
+        userName: approvedVolunteerName,
+        matchedUserName: approvedRequesterName,
+      }),
+    }),
+    expect.objectContaining({
+      template_id: "e2e-decline",
+      template_params: expect.objectContaining({
+        userEmail: declinedPair[0].email,
+        userName: declinedRequesterName,
+        matchedUserName: declinedVolunteerName,
+      }),
+    }),
+    expect.objectContaining({
+      template_id: "e2e-decline",
+      template_params: expect.objectContaining({
+        userEmail: declinedPair[1].email,
+        userName: declinedVolunteerName,
+        matchedUserName: declinedRequesterName,
+      }),
+    }),
+  ]));
 });

@@ -1,5 +1,6 @@
 import {
-  Bot,
+  // AI disabled: uncomment with the AI card below.
+  // Bot,
   CalendarDays,
   CheckCircle,
   ClipboardCheck,
@@ -99,11 +100,18 @@ export const WHY_CHOOSE_US_ITEMS: readonly InfoItem[] = [
     description:
       "הצטרפו לקהילה שמאמינה בכוחה של תמיכה הדדית, ערבות ואהבת חינם.",
   },
+  // AI disabled: restore this card instead of the next one to advertise the AI chat again.
+  // {
+  //   icon: Bot,
+  //   title: "צ'אט AI וכלים לצמיחה",
+  //   description:
+  //     "קבלו מענה ראשוני ותמיכה מיידית מצ'אט ה-AI שלנו, לצד תובנות וכלים מעשיים להתמודדות עם אתגרי החיים.",
+  // },
   {
-    icon: Bot,
-    title: "צ'אט AI וכלים לצמיחה",
+    icon: MessageCircle,
+    title: "שיחות אישיות עם מתנדבים",
     description:
-      "קבלו מענה ראשוני ותמיכה מיידית מצ'אט ה-AI שלנו, לצד תובנות וכלים מעשיים להתמודדות עם אתגרי החיים.",
+      "לאחר ההתאמה תוכלו לשוחח עם המתנדב או המתנדבת שלכם בצ'אט דרך האזור האישי.",
   },
   {
     icon: TrendingUp,

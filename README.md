@@ -12,6 +12,10 @@ This project was developed by students from Azrieli College of Engineering as pa
 - Manual matching of help requests to volunteers
 - Dashboards per user role
 
+The Groq-based AI life-advice feature is disabled. Its code is kept as comments
+marked `AI disabled:` (and `AI_ENABLED` in `src/utils/aiService.ts`), so it can
+be restored by uncommenting those lines.
+
 ## Installation
 
 1. Use the Node.js LTS version pinned in [`.nvmrc`](./.nvmrc) to match CI,
@@ -45,13 +49,73 @@ Vite and Playwright run on the host; no local Java installation is needed.
 
 Playwright runs the login, requester-registration, volunteer-dashboard, protected-route, profile,
 home-page, events-page, about-page, admin-matching, admin-approval,
-admin-match-supervision, and navigation scenarios
-in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
+admin form customization and analytics, admin-match-supervision, session
+completion, chat, notification navigation, mobile navigation, and Firestore
+security-rules scenarios in Chromium, Firefox, and WebKit. It starts and stops its own Vite server on port 5199 and
 pins demo Firebase settings, regardless of your normal environment settings.
 It never deploys anything. The Docker emulators stay running until you stop them.
 
 **E2E runs erase Auth and Firestore data in the local `demo-heartalks` project.**
 Do not use that emulator project for local data you want to keep.
+
+## End-to-end tests against Firebase Dev
+
+`npm run test:e2e:dev` runs the `e2e/dev/*.dev.ts` specs against the real
+`sihotmehalev-dev` project in Chromium, Firefox, and WebKit, one test at a time,
+on its own Vite server (port 5200). It reads `.env` and refuses to start unless
+that file points at `sihotmehalev-dev` with the emulators off.
+
+- Guest tests (home, events, about, protected routes, login errors and the
+  registration forms) only read Dev data.
+- Flow tests register their own `e2e-<run id>-<n>@example.com` accounts through
+  the UI and cover registration, volunteer approval and decline, profile edits,
+  direct and pool requests, volunteer and admin match decisions, manual matching,
+  chats, sessions, notifications, event interest, match supervision and user
+  deletion. Each test deletes its documents, messages, notifications and Auth
+  accounts afterwards and restores the user counters. A run creates 39 accounts;
+  Firebase Auth allows about 100 sign-ups per IP per hour.
+- `security.dev.ts` probes the deployed Firestore rules. It fails until
+  `firestore.rules` from this repository is deployed to Dev. The sessions flow
+  also needs the composite index from `firestore.indexes.json`.
+
+The flow tests need a QA admin on Dev: an Auth user with a profile document at
+`Users/Info/Admins/Level/FirstLevel/<uid>`. Add its credentials to `.env`:
+
+```
+DEV_E2E_ADMIN_EMAIL=...
+DEV_E2E_ADMIN_PASSWORD=...
+# Optional, for the provider tests: a mailbox that supports plus addressing.
+DEV_E2E_INBOX=...
+# Optional second mailbox for the volunteer's match email.
+DEV_E2E_VOLUNTEER_INBOX=...
+```
+
+The tests never use the admin event UI, which notifies every user; they create
+and remove test events directly. EmailJS is blocked in the default run.
+
+`npm run test:e2e:dev:providers` sends real mail without opening Google sign-in.
+Firebase sends a password reset to a temporary requester. EmailJS sends match
+confirmation and decline messages to that run's requester and volunteer. The requester uses a `+e2e-...`
+alias of `DEV_E2E_INBOX`. The volunteer uses `DEV_E2E_VOLUNTEER_INBOX` if set,
+otherwise both messages go to the same inbox. These are temporary Firebase
+accounts, not the existing logins. To check both outgoing requests on Dev
+without sending mail, run `npx playwright test --config e2e/dev/playwright.config.ts --project=chromium --grep @preview`.
+The tests check provider acceptance; check the inbox and spam folder for delivery.
+For EmailJS `412 Gmail_API: Invalid grant`, the owner of the **sending** Gmail
+account must reconnect it under Email Services in the EmailJS dashboard.
+
+Check Google sign-in separately. With `REACT_APP_FIREBASE_AUTH_DOMAIN` set to
+`sihotmehalev-dev.firebaseapp.com` and emulators off, start `npm run dev` and open
+`http://localhost:5173/login` in your regular browser. A Google user already
+registered on Dev should reach their dashboard. A new Google user should see
+`לא נמצאו נתוני משתמש במערכת.` rather than a dashboard. Google sign-in is not a
+third registration form. The optional `npm run test:e2e:dev:google` checks the
+unregistered case and Auth deletion in headed Chromium. If Google refuses an
+automated browser, close the popup; never bypass a security warning.
+
+Deploy the security rules and indexes to Dev only on purpose, and always name
+the project: `.firebaserc` defaults to production.
+`npx firebase-tools deploy --only firestore:rules,firestore:indexes --project sihotmehalev-dev`.
 
 ## Demo events
 

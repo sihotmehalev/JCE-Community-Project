@@ -57,7 +57,8 @@ export interface RequesterRegistrationValues {
   agree1: boolean;
   agree2: boolean;
   agree3: boolean;
-  agree4: boolean;
+  // AI disabled:
+  // agree4: boolean;
   note: string;
   customInputs: Record<string, string>;
   customFields: Record<string, string | boolean | string[]>;

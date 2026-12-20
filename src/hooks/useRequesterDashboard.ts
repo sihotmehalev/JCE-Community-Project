@@ -34,12 +34,15 @@ import type {
   RequesterProfile,
 } from "../types/requesterDashboard.types";
 
-type RequesterTab = "available" | "pending" | "current" | "lifeAdvice";
+type RequesterTab = "available" | "pending" | "current";
+// AI disabled: use this type instead of the one above to restore the AI advice tab.
+// type RequesterTab = "available" | "pending" | "current" | "lifeAdvice";
 
-interface RequesterFormConfig {
-  hideNoteField: boolean;
-  customFields: [];
-}
+// AI disabled:
+// interface RequesterFormConfig {
+//   hideNoteField: boolean;
+//   customFields: [];
+// }
 
 function toDashboardMessage(id: string, data: DocumentData): DashboardMessage {
   return {
@@ -78,10 +81,11 @@ export function useRequesterDashboard() {
   const [showAdminChatPanel, setShowAdminChatPanel] = useState(false);
   const [adminMessages, setAdminMessages] = useState<DashboardMessage[]>([]);
   const [adminNewMsg, setAdminNewMsg] = useState("");
-  const requesterFormConfig: RequesterFormConfig = {
-    hideNoteField: false,
-    customFields: [],
-  };
+  // AI disabled:
+  // const requesterFormConfig: RequesterFormConfig = {
+  //   hideNoteField: false,
+  //   customFields: [],
+  // };
 
   const unsubVolunteers = useRef<Unsubscribe | null>(null);
   const unsubAdminApproval = useRef<Unsubscribe | null>(null);
@@ -100,13 +104,15 @@ export function useRequesterDashboard() {
   );
 
   useEffect(() => {
-    setActiveTab((currentTab) =>
-      currentTab === "lifeAdvice"
-        ? currentTab
-        : personal
-          ? "available"
-          : "current",
-    );
+    setActiveTab(personal ? "available" : "current");
+    // AI disabled: use this instead of the line above so the AI tab stays open when "personal" changes.
+    // setActiveTab((currentTab) =>
+    //   currentTab === "lifeAdvice"
+    //     ? currentTab
+    //     : personal
+    //       ? "available"
+    //       : "current",
+    // );
   }, [personal]);
 
   useEffect(() => {
@@ -585,7 +591,8 @@ export function useRequesterDashboard() {
     user,
     loading,
     requestProfile,
-    requesterFormConfig,
+    // AI disabled:
+    // requesterFormConfig,
     personal,
     sortedVolunteers,
     adminApprovalRequests,

@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { LoginPage } from "./pages/LoginPage";
 import {
   getConversationMessages,
+  getProfileDoc,
   seedConversationMessages,
   seedProfileUser,
 } from "./support/emulators";
@@ -42,4 +43,32 @@ test("requester sees unread admin messages and can reply in chat", async ({ page
     const messages = await getConversationMessages(conversationId);
     return messages.some(message => message.text === "Requester reply");
   }).toBe(true);
+});
+
+test("a requester's first admin chat shows new admin messages without a reload", async ({ page }) => {
+  const suffix = randomUUID().slice(0, 8);
+  const requester = await seedProfileUser(["Requesters"], { fullName: `First chat requester ${suffix}` });
+
+  const loginPage = new LoginPage(page);
+  await loginPage.goto();
+  await loginPage.login(requester.email, TEST_PASSWORD);
+  await expect(page.getByRole("heading", { name: /שלום/ })).toBeVisible();
+  const openChat = page.getByRole("button", { name: /צאט עם מנהל/ });
+  await openChat.click();
+  await page.getByRole("button", { name: "סגור צ'אט" }).click();
+
+  let conversationId = "";
+  await expect.poll(async () => {
+    conversationId = String((await getProfileDoc(requester.profilePath))?.conversationsWithAdminId ?? "");
+    return conversationId;
+  }).not.toBe("");
+  await seedConversationMessages(conversationId, [{
+    id: `admin-${suffix}`,
+    text: "New admin message",
+    senderId: "1",
+    seenByOther: false,
+    timestamp: new Date("2026-01-01T10:00:00.000Z"),
+  }]);
+
+  await expect(openChat.getByText("1", { exact: true })).toBeVisible();
 });

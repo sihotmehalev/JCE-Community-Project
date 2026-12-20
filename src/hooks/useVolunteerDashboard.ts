@@ -12,6 +12,7 @@ import {
   setDoc,
   updateDoc,
   where,
+  type DocumentData,
   type Unsubscribe,
 } from "firebase/firestore";
 
@@ -20,6 +21,7 @@ import { db } from "../config/firebaseConfig";
 import {
   createNotification,
   fetchRequester,
+  watchRequestsWithRequesters,
 } from "../api/volunteerDashboardApi";
 
 import { useAuth } from "./useAuth";
@@ -137,39 +139,19 @@ export function useVolunteerDashboard() {
     );
 
     if (personal) {
-      unsubDirect.current = onSnapshot(
+      const declined = (request: DocumentData) =>
+        Array.isArray(request.declinedVolunteers) &&
+        request.declinedVolunteers.includes(user.uid);
+
+      unsubDirect.current = watchRequestsWithRequesters(
         query(
           collection(db, "Requests"),
           where("volunteerId", "==", user.uid),
           where("status", "==", "waiting_for_first_approval"),
         ),
-        async (snapshot) => {
-          try {
-            const requests = await Promise.all(snapshot.docs.map(async (requestDoc) => {
-              const data = requestDoc.data();
-              const declinedVolunteers = Array.isArray(data.declinedVolunteers)
-                ? data.declinedVolunteers
-                : [];
-              if (declinedVolunteers.includes(user.uid)) return null;
-
-              const requester = await fetchRequester(
-                typeof data.requesterId === "string" ? data.requesterId : undefined,
-              );
-              return requester?.personal === true
-                ? { id: requestDoc.id, ...data, requester }
-                : null;
-            }));
-            if (active) {
-              setDirect(requests.filter(
-                (request): request is VolunteerDashboardRequest => request !== null,
-              ));
-            }
-          } catch (error) {
-            console.error("Error loading direct volunteer requests:", error);
-            if (active) {
-              setAlertMessage({ message: "שגיאה בטעינת הבקשות", type: "error" });
-            }
-          }
+        (request, requester) => !declined(request) && requester.personal === true,
+        (requests) => {
+          if (active) setDirect(requests);
         },
         (error) => {
           console.error("Error listening to direct volunteer requests:", error);
@@ -216,39 +198,15 @@ export function useVolunteerDashboard() {
         },
       );
 
-      unsubPool.current = onSnapshot(
+      unsubPool.current = watchRequestsWithRequesters(
         query(
           collection(db, "Requests"),
           where("volunteerId", "==", null),
           where("status", "==", "waiting_for_first_approval"),
         ),
-        async (snapshot) => {
-          try {
-            const requests = await Promise.all(snapshot.docs.map(async (requestDoc) => {
-              const data = requestDoc.data();
-              const declinedVolunteers = Array.isArray(data.declinedVolunteers)
-                ? data.declinedVolunteers
-                : [];
-              if (declinedVolunteers.includes(user.uid)) return null;
-
-              const requester = await fetchRequester(
-                typeof data.requesterId === "string" ? data.requesterId : undefined,
-              );
-              return requester?.personal === false
-                ? { id: requestDoc.id, ...data, requester }
-                : null;
-            }));
-            if (active) {
-              setPool(requests.filter(
-                (request): request is VolunteerDashboardRequest => request !== null,
-              ));
-            }
-          } catch (error) {
-            console.error("Error loading open volunteer requests:", error);
-            if (active) {
-              setAlertMessage({ message: "שגיאה בטעינת הפונים", type: "error" });
-            }
-          }
+        (request, requester) => !declined(request) && requester.personal === false,
+        (requests) => {
+          if (active) setPool(requests);
         },
         (error) => {
           console.error("Error listening to open volunteer requests:", error);

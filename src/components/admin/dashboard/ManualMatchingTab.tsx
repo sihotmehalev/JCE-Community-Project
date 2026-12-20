@@ -7,7 +7,8 @@ import PortalAlert from "../../ui/PortalAlert";
 
 import AdminCustomDetails from "./AdminCustomDetails";
 
-import AISuggestionModal from "../../modals/AISuggestionModal";
+// AI disabled: uncomment to restore AI matching suggestions.
+// import AISuggestionModal from "../../modals/AISuggestionModal";
 
 import { useManualMatching } from "../../../hooks/useManualMatching";
 import { useCandidateSearch } from "../../../hooks/useCandidateSearch";
@@ -106,6 +107,7 @@ function ManualMatchingTab({
           >
             {matching.saving ? "יוצר התאמה..." : "צור התאמה"}
           </Button>
+          {/* AI disabled: uncomment to restore the AI suggestions button.
           <Button
             variant="outline"
             disabled={!matching.requester || matching.saving}
@@ -114,8 +116,10 @@ function ManualMatchingTab({
           >
             הצעות AI
           </Button>
+          */}
         </div>
       </CardContent>
+      {/* AI disabled: uncomment to restore the AI suggestions modal.
       <AISuggestionModal
         isOpen={matching.showAI}
         onClose={matching.closeAI}
@@ -123,6 +127,7 @@ function ManualMatchingTab({
         volunteers={volunteers}
         onSelectVolunteer={matching.selectAIVolunteer}
       />
+      */}
       {matching.alert && (
         <PortalAlert {...matching.alert} onClose={matching.dismissAlert} />
       )}

@@ -31,10 +31,10 @@ export class VolunteerRegistrationPage {
     await expect(this.submitButton).toBeEnabled();
   }
 
-  async fillRequiredFields(email: string): Promise<void> {
+  async fillRequiredFields(email: string, password = "Passw0rd!", fullName = "Volunteer Test"): Promise<void> {
     await this.email.fill(email);
-    await this.password.fill("Passw0rd!");
-    await this.fullName.fill("Volunteer Test");
+    await this.password.fill(password);
+    await this.fullName.fill(fullName);
     await this.gender.selectOption("נקבה");
     await this.maritalStatus.selectOption("רווק/ה");
     await this.profession.selectOption("עובד/ת סוציאלי/ת");

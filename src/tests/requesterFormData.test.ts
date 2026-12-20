@@ -42,7 +42,6 @@ function validValues(
     agree1: true,
     agree2: true,
     agree3: true,
-    agree4: true,
     note: "טקסט",
     customInputs: {},
     customFields: {},
@@ -130,14 +129,13 @@ test("reads repeated checkbox fields, custom values and agreements from an uncon
     agree1: true,
     agree2: false,
     agree3: true,
-    agree4: false,
   });
 });
 
 test.each([
   {
     label: "requires every agreement",
-    values: validValues({ agree4: false }),
+    values: validValues({ agree3: false }),
     configLoading: false,
     message: "יש לאשר את כל התנאים כדי להמשיך",
   },
@@ -216,5 +214,6 @@ test("builds the requester profile without credentials and maps custom values", 
     role: "requester",
   });
   expect(profile).not.toHaveProperty("password");
+  expect(profile).not.toHaveProperty("agree4");
   expect(profile).not.toHaveProperty("note");
 });

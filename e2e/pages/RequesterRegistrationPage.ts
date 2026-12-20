@@ -31,10 +31,10 @@ export class RequesterRegistrationPage {
     await expect(this.page.getByRole("contentinfo")).toBeVisible();
   }
 
-  async fillRequiredFields(email: string): Promise<void> {
+  async fillRequiredFields(email: string, password = "Passw0rd!", fullName = "Requester Test"): Promise<void> {
     await this.email.fill(email);
-    await this.password.fill("Passw0rd!");
-    await this.fullName.fill("Requester Test");
+    await this.password.fill(password);
+    await this.fullName.fill(fullName);
     await this.gender.selectOption("נקבה");
     await this.maritalStatus.selectOption("רווק/ה");
     await this.phone.fill("0501234567");

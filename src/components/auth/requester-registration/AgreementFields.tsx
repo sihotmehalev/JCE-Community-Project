@@ -13,10 +13,11 @@ const AGREEMENTS = [
     name: "agree3",
     text: "ידוע לי שפנייה לפרויקט הינה מתוך בחירה, לפי שיקול דעת ובאחריות הפונים בלבד",
   },
-  {
-    name: "agree4",
-    text: "ידוע לי כי הפלטפורמה מאפשרת שיחה עם בינה מלאכותית (AI), וכי השימוש באפשרות זו נעשה באחריותי בלבד. השיחה עם ה-AI אינה מהווה תחליף לייעוץ מקצועי.",
-  },
+  // AI disabled: uncomment to restore the AI consent checkbox (also restore agree4 in requesterFormData.ts and its type).
+  // {
+  //   name: "agree4",
+  //   text: "ידוע לי כי הפלטפורמה מאפשרת שיחה עם בינה מלאכותית (AI), וכי השימוש באפשרות זו נעשה באחריותי בלבד. השיחה עם ה-AI אינה מהווה תחליף לייעוץ מקצועי.",
+  // },
 ] as const;
 
 export const AgreementFields = memo(function AgreementFields() {

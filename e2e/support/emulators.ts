@@ -323,6 +323,21 @@ export async function updateProfileDoc(
   });
 }
 
+export async function seedDocument(
+  path: string,
+  data: Record<string, unknown>,
+): Promise<void> {
+  await withAdminApp("e2e-document-seed", async (app) => {
+    await getFirestore(app).doc(path).set(data);
+  });
+}
+
+export async function deleteDocument(path: string): Promise<void> {
+  await withAdminApp("e2e-document-delete", async app => {
+    await getFirestore(app).doc(path).delete();
+  });
+}
+
 export async function seedConversationMessages(
   conversationId: string,
   messages: Array<{ id: string; text: string; senderId: string; seenByOther: boolean; timestamp: Date }>,

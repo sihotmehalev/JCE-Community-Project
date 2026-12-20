@@ -1,4 +1,5 @@
-import { Sparkles } from "lucide-react";
+// AI disabled: uncomment to restore the AI advice tab.
+// import { Sparkles } from "lucide-react";
 import Button from "../ui/Button";
 import EmergencyButton from "../EmergencyButton/EmergencyButton";
 import LoadingSpinner from "../ui/LoadingSpinner";
@@ -6,7 +7,8 @@ import Card from "../ui/card";
 import ChatPanel from "../ui/ChatPanel";
 import CustomAlert from "../ui/CustomAlert";
 import ChatButton from "../ui/ChatButton";
-import LifeAdvice from "./LifeAdvice";
+// AI disabled:
+// import LifeAdvice from "./LifeAdvice";
 import RequesterAdminApprovalCard from "./RequesterAdminApprovalCard";
 import RequesterEmptyState from "./RequesterEmptyState";
 import RequesterMatchCard from "./RequesterMatchCard";
@@ -20,7 +22,8 @@ export default function RequesterDashboard() {
     user,
     loading,
     requestProfile,
-    requesterFormConfig,
+    // AI disabled:
+    // requesterFormConfig,
     personal,
     sortedVolunteers,
     adminApprovalRequests,
@@ -138,6 +141,7 @@ export default function RequesterDashboard() {
           >
             השיבוץ הנוכחי שלי ({activeMatch ? 1 : 0})
           </button>
+          {/* AI disabled: uncomment to restore the AI advice tab button.
           <button
             type="button"
             aria-pressed={activeTab === "lifeAdvice"}
@@ -151,6 +155,7 @@ export default function RequesterDashboard() {
             <Sparkles className="h-4 w-4 text-purple-500" />
             ייעוץ מהלב AI
           </button>
+          */}
         </div>
       </Card>
 
@@ -207,9 +212,11 @@ export default function RequesterDashboard() {
           </div>
         )}
 
+        {/* AI disabled: uncomment to restore the AI advice view.
         {activeTab === "lifeAdvice" && requestProfile && (
           <LifeAdvice userData={requestProfile} requesterFormConfig={requesterFormConfig} />
         )}
+        */}
       </div>
 
       <EmergencyButton activeMatch={activeMatch} />

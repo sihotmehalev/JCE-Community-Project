@@ -176,7 +176,8 @@ export const readRequesterRegistrationForm = (
     agree1: data.has("agree1"),
     agree2: data.has("agree2"),
     agree3: data.has("agree3"),
-    agree4: data.has("agree4"),
+    // AI disabled:
+    // agree4: data.has("agree4"),
     note: readText("note"),
     customInputs,
     customFields,
@@ -187,7 +188,9 @@ export const getRegistrationValidationMessage = (
   values: RequesterRegistrationValues,
   configLoading: boolean,
 ): { message: string; type: "error" | "info" } | null => {
-  if (!values.agree1 || !values.agree2 || !values.agree3 || !values.agree4) {
+  if (!values.agree1 || !values.agree2 || !values.agree3) {
+  // AI disabled: use this condition instead of the line above to require the AI consent again.
+  // if (!values.agree1 || !values.agree2 || !values.agree3 || !values.agree4) {
     return { message: "יש לאשר את כל התנאים כדי להמשיך", type: "error" };
   }
 
@@ -253,7 +256,8 @@ export const buildRequesterProfileData = (
     agree1: values.agree1,
     agree2: values.agree2,
     agree3: values.agree3,
-    agree4: values.agree4,
+    // AI disabled:
+    // agree4: values.agree4,
     ...customFieldData,
     personal: true,
     activeMatchId: null,

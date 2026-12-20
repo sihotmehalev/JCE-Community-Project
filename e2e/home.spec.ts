@@ -33,6 +33,7 @@ test("shows every section and links to registration, login and the about page", 
   ]) {
     await expect(homePage.sectionHeading(name)).toBeVisible();
   }
+  await expect(page.getByRole("main")).not.toContainText(/\bAI\b|בינה מלאכותית/);
   await expect(homePage.link("אני צריך עזרה")).toHaveAttribute("href", "/register-requester");
   await expect(homePage.link("אני רוצה להתנדב")).toHaveAttribute("href", "/register-volunteer");
   await expect(homePage.link("התחברות")).toHaveAttribute("href", "/login");
@@ -168,45 +169,23 @@ test("requesters can request and cancel an available volunteer", async ({ page }
   await page.getByRole("button", { name: "הבנתי" }).click();
 });
 
-test("requesters can ask for tailored AI advice and continue the conversation", async ({ page }) => {
+test("legacy AI consent does not enable advice in either requester mode", async ({ page }) => {
   const requester = await seedProfileUser(["Requesters"], {
-    fullName: "Advice User",
-    age: "42",
-    gender: "נקבה",
-    reason: "תמיכה",
-  });
-  const sentMessages: Array<Array<{ role: string; content: string }>> = [];
-  await page.route("https://api.groq.com/openai/v1/chat/completions", async route => {
-    const body = route.request().postDataJSON() as {
-      messages: Array<{ role: string; content: string }>;
-    };
-    sentMessages.push(body.messages);
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ choices: [{ message: { content: "עצה שנוצרה לבדיקה" } }] }),
-    });
+    fullName: "Legacy Requester",
+    agree4: true,
+    personal: true,
   });
 
   const loginPage = new LoginPage(page);
   await loginPage.goto();
   await loginPage.login(requester.email, TEST_PASSWORD);
   await expect(page).toHaveURL("/requester-dashboard");
-  await page.getByRole("button", { name: "ייעוץ מהלב AI" }).click();
-  await expect(page.getByRole("heading", { name: "ייעוץ מהלב AI" })).toBeVisible();
-
-  await page.getByLabel("בחר/י נושא לייעוץ מהרשימה:").selectOption("stress_reduction");
-  await page.getByRole("button", { name: "קבל/י עצה מהרשימה" }).click();
-  await expect(page.getByText("עצה שנוצרה לבדיקה").first()).toBeVisible();
-
-  await page.getByLabel("יש לך שאלה נוספת או שאלת המשך?").fill("איך אוכל להמשיך?");
-  await page.getByRole("button", { name: "שלח שאלה" }).click();
-  await expect.poll(() => sentMessages.length).toBe(2);
-  expect(sentMessages[0][1].content).toContain("42");
-  expect(sentMessages[0][1].content).not.toContain(requester.email);
-  expect(sentMessages[0][1].content).not.toContain("Advice User");
-  expect(sentMessages[1][3].content).toBe("איך אוכל להמשיך?");
-  await expect(page.getByText("עצה שנוצרה לבדיקה").nth(1)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /שלום Legacy/ })).toBeVisible();
+  const advice = page.getByRole("button", { name: "ייעוץ מהלב AI" });
+  await expect(advice).toHaveCount(0);
   await page.getByRole("button", { name: "פנייה ישירה למתנדב" }).click();
-  await expect(page.getByRole("heading", { name: "ייעוץ מהלב AI" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /השיבוץ הנוכחי שלי/ }))
+    .toHaveAttribute("aria-pressed", "true");
+  await expect(advice).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /צאט עם מנהל/ })).toBeEnabled();
 });

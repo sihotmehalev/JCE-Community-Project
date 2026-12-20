@@ -34,6 +34,9 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:dev": "playwright test --config e2e/dev/playwright.config.ts --grep-invert @interactive",
+    "test:e2e:dev:providers": "playwright test --config e2e/dev/playwright.config.ts --grep @mail --project=chromium",
+    "test:e2e:dev:google": "playwright test --config e2e/dev/playwright.config.ts --grep @google --project=chromium --headed",
     "test:e2e:ui": "playwright test --ui",
     "seed:demo-events": "node --env-file=.env scripts/seedDemoEvents.mts"
   },

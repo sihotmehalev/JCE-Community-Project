@@ -122,6 +122,8 @@ test("renders registration fields and an admin-configured custom field", async (
   expect(screen.getByRole("button", { name: "הצג סיסמה" })).toBeInTheDocument();
   expect(await screen.findByLabelText("תחום תמיכה נוסף")).toBeInTheDocument();
   expect(screen.getByLabelText("משהו מהלב... (אופציונלי)")).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "אישורים והסכמות" }))
+    .not.toHaveTextContent(/בינה מלאכותית|AI/);
 });
 
 describe("form validation and rendering", () => {

@@ -27,9 +27,11 @@ export const cancelMatch = async (matchId: string): Promise<void> => {
 
   await Promise.all([
     deleteDoc(doc(db, "Matches", matchId)),
+    // A stale matchId would expose the old conversation id to pool volunteers.
     updateDoc(doc(db, "Requests", requestId), {
       status: "waiting_for_first_approval",
       volunteerId: null,
+      matchId: null,
     }),
     updateDoc(doc(db, "Users", "Info", "Requesters", requesterId), {
       activeMatchId: null,

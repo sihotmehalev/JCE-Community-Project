@@ -6,7 +6,9 @@ import {
   getAdminEventByName,
   getAdminEventNotifications,
   getManualMatchData,
+  deleteDocument,
   seedProfileUser,
+  seedDocument,
   seedWaitingRequest,
 } from "./support/emulators";
 import { PAST_EVENT, UPCOMING_EVENTS } from "./support/testEvents";
@@ -228,39 +230,39 @@ test("finished-events filter lists only past events", async ({ page }) => {
   await expect(page.getByRole("row").filter({ hasText: UPCOMING_EVENTS[0].name })).toHaveCount(0);
 });
 
-test("AI recommendations select a volunteer without creating a match", async ({ page }) => {
+test("selecting a requester offers manual matching only", async ({ page }) => {
   const pair = await seedPair();
-  await page.route("https://api.groq.com/openai/v1/chat/completions", async route => {
-    const body = route.request().postDataJSON() as {
-      messages?: Array<{ content: string }>;
-    };
-    const isConnectionTest = body.messages?.some(message =>
-      message.content.includes("החיבור הצליח"));
-    const content = isConnectionTest
-      ? "שלום, החיבור הצליח!"
-      : "ההתאמה הטובה ביותר: מתנדב #1\nנימוק: ניסיון מתאים.";
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ choices: [{ message: { content } }] }),
-    });
-  });
-
   const dashboard = new AdminDashboardPage(page);
   await dashboard.goto();
   await dashboard.requesters.getByRole("button", { name: pair.requesterName }).click();
-  await page.getByRole("button", { name: "הצעות AI" }).click();
-
-  const suggestion = page.getByTestId("ai-suggestion").first();
-  await expect(suggestion).toBeVisible();
-  const suggestedName = await suggestion.getByTestId("ai-suggestion-name").textContent();
-  if (!suggestedName) throw new Error("AI recommendation did not include a volunteer name");
-  await suggestion.getByRole("button", { name: "בחר" }).click();
-
-  await expect(
-    dashboard.volunteers.getByRole("button", { name: suggestedName, exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "הצעות AI" })).toHaveCount(0);
+  await expect(dashboard.createButton).toBeDisabled();
+  await dashboard.volunteers.getByRole("button", { name: pair.volunteerName }).click();
+  await expect(dashboard.createButton).toBeEnabled();
   const data = await getManualMatchData(pair.requester.uid, pair.volunteer.uid);
   expect(data.matches).toHaveLength(0);
   expect(data.requests).toHaveLength(0);
+});
+
+test("admin analytics chart shows the expected match count", async ({ page }) => {
+  const matchId = `e2e-analytics-${randomUUID()}`;
+  await seedDocument(`Matches/${matchId}`, {
+    status: "active",
+    startDate: new Date("2001-01-02T00:00:00.000Z"),
+  });
+
+  try {
+    const dashboard = new AdminDashboardPage(page);
+    await dashboard.goto();
+    await page.getByRole("button", { name: "סטטיסטיקה", exact: true }).click();
+    const region = page.getByRole("region", { name: "סטטיסטיקה" });
+    await expect(region.getByRole("button", { name: "שנים (כל השנים)" })).toBeVisible();
+    await region.getByRole("button", { name: "שנים (כל השנים)" }).click();
+    await region.getByRole("button", { name: "התאמות", exact: true }).click();
+    await expect(region.locator(".recharts-bar-rectangle").first()).toBeVisible();
+    await region.locator(".recharts-bar-rectangle").first().hover();
+    await expect(region.locator(".recharts-tooltip-wrapper")).toContainText("1");
+  } finally {
+    await deleteDocument(`Matches/${matchId}`);
+  }
 });

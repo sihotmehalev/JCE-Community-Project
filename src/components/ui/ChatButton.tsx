@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, onSnapshot, query, waitForPendingWrites, where } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
 
 import Button from "./Button";
 
 import type { ButtonVariant } from "../../types/ButtonVariant.type";
+import type { Unsubscribe } from "firebase/firestore";
 import type { MouseEventHandler, ReactNode } from "react";
 interface ChatButtonProps {
   conversationId?: string;
@@ -46,17 +47,30 @@ export default function ChatButton({
       where("seenByOther", "==", false),
     );
 
-    return onSnapshot(
-      unreadMessagesQuery,
-      (snapshot) => setUnreadCount(snapshot.size),
-      (error) => {
-        console.error(
-          `Error fetching unread count for convo ${conversationId}:`,
-          error,
+    // A new admin chat id reaches the UI before the profile write commits, and the rules read the committed profile.
+    let unsubscribe: Unsubscribe | undefined;
+    let cancelled = false;
+    waitForPendingWrites(db).then(
+      () => {
+        if (cancelled) return;
+        unsubscribe = onSnapshot(
+          unreadMessagesQuery,
+          (snapshot) => setUnreadCount(snapshot.size),
+          (error) => {
+            console.error(
+              `Error fetching unread count for convo ${conversationId}:`,
+              error,
+            );
+            setUnreadCount(0);
+          },
         );
-        setUnreadCount(0);
       },
+      (error) => console.error("Error waiting for pending chat writes:", error),
     );
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
   }, [conversationId, currentUserId, otherUserId]);
 
   return (

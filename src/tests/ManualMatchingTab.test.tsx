@@ -8,10 +8,6 @@ import { matchesAgeRange } from "../utils/matchesAgeRange";
 import type { AdminFormConfig, AdminPerson } from "../types/admin.types";
 
 vi.mock("../api/adminMatchingApi", () => ({ createManualMatch: vi.fn() }));
-vi.mock("../components/modals/AISuggestionModal", () => ({
-  default: ({ isOpen, onSelectVolunteer }: { isOpen: boolean; onSelectVolunteer: (id: string) => void }) =>
-    isOpen ? <button onClick={() => onSelectVolunteer("v1")}>AI volunteer choice</button> : null,
-}));
 vi.mock("../components/admin/dashboard/AdminCustomDetails", { spy: true });
 
 const REQUESTER: AdminPerson = {
@@ -105,12 +101,12 @@ describe("manual matching", () => {
     errorLog.mockRestore();
   });
 
-  test("AI only selects a volunteer; creating the match still needs confirmation", async () => {
+  test("offers only manual selection and requires confirmation to match", async () => {
     const user = renderMatching();
     await user.click(screen.getByRole("button", { name: "Dana (עבור: Noa)" }));
-    await user.click(screen.getByRole("button", { name: "הצעות AI" }));
-    await user.click(screen.getByRole("button", { name: "AI volunteer choice" }));
-    expect(screen.getByRole("button", { name: "Roni" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "הצעות AI" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "צור התאמה" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Roni" }));
     expect(createManualMatch).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "צור התאמה" }));
     expect(createManualMatch).toHaveBeenCalledWith(REQUESTER, VOLUNTEER);

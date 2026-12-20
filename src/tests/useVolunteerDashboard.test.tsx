@@ -19,6 +19,10 @@ const mocks = vi.hoisted(() => ({
     return vi.fn();
   }),
   query: vi.fn(() => "query"),
+  watchRequests: vi.fn((...args: unknown[]) => {
+    void args;
+    return vi.fn();
+  }),
   serverTimestamp: vi.fn(() => "server-time"),
   setDoc: vi.fn(async () => undefined),
   updateDoc: vi.fn(async () => undefined),
@@ -32,6 +36,7 @@ vi.mock("../hooks/useAuth", () => ({
 vi.mock("../api/volunteerDashboardApi", () => ({
   createNotification: vi.fn(async () => undefined),
   fetchRequester: vi.fn(async () => null),
+  watchRequestsWithRequesters: mocks.watchRequests,
 }));
 vi.mock("firebase/firestore", () => ({
   addDoc: mocks.addDoc,
@@ -94,8 +99,25 @@ describe("useVolunteerDashboard", () => {
       expect(result.current.loading).toBe(false);
       expect(result.current.personal).toBe(true);
       expect(result.current.isAvailable).toBe(false);
-      expect(mocks.onSnapshot).toHaveBeenCalledTimes(5);
+      // Profile, matches and requests awaiting admin approval.
+      expect(mocks.onSnapshot).toHaveBeenCalledTimes(3);
+      // Direct requests and the open pool.
+      expect(mocks.watchRequests).toHaveBeenCalledTimes(2);
     });
+
+    const [includeDirect, showDirect] = mocks.watchRequests.mock.calls[0].slice(1) as [
+      (request: Record<string, unknown>, requester: Record<string, unknown>) => boolean,
+      (requests: unknown[]) => void,
+    ];
+    const includePool = mocks.watchRequests.mock.calls[1][1] as typeof includeDirect;
+    expect(includeDirect({}, { personal: true })).toBe(true);
+    expect(includeDirect({}, { personal: false })).toBe(false);
+    expect(includePool({}, { personal: false })).toBe(true);
+    expect(includePool({}, { personal: true })).toBe(false);
+    expect(includePool({ declinedVolunteers: ["volunteer-1"] }, { personal: false })).toBe(false);
+    const request = { id: "request-1", requester: { id: "requester-1" } };
+    act(() => showDirect([request]));
+    expect(result.current.direct).toEqual([request]);
 
     await act(async () => {
       await result.current.toggleAvailability();
@@ -106,9 +128,10 @@ describe("useVolunteerDashboard", () => {
       { merge: true },
     );
 
-    const unsubscribeFunctions = mocks.onSnapshot.mock.results.map(
-      ({ value }) => value as ReturnType<typeof vi.fn>,
-    );
+    const unsubscribeFunctions = [
+      ...mocks.onSnapshot.mock.results,
+      ...mocks.watchRequests.mock.results,
+    ].map(({ value }) => value as ReturnType<typeof vi.fn>);
     unmount();
     expect(unsubscribeFunctions.every((unsubscribe) => unsubscribe.mock.calls.length === 1))
       .toBe(true);

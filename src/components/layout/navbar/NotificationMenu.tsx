@@ -25,6 +25,8 @@ export default function NotificationMenu({
     <div className="relative" ref={containerRef}>
       <button
         onClick={onToggle}
+        aria-label="התראות"
+        aria-expanded={isOpen}
         className="text-orange-600 hover:text-orange-700 focus:outline-none"
       >
         <Bell className="h-6 w-6" />

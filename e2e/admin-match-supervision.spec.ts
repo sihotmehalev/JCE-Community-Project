@@ -52,6 +52,7 @@ test("admin can inspect sessions and cancel a supervised match", async ({ page }
       id: requestId,
       status: "waiting_for_first_approval",
       volunteerId: null,
+      matchId: null,
     }),
   ]);
   expect(data.requester?.activeMatchId).toBeNull();

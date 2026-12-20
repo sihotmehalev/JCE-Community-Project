@@ -57,6 +57,7 @@ describe("HomePage", () => {
     ]) {
       expect(screen.getByRole("heading", { name })).toBeInTheDocument();
     }
+    expect(screen.queryAllByText(/\bAI\b|בינה מלאכותית/)).toHaveLength(0);
     expect(EventSlider).toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "הבנתי" })).not.toBeInTheDocument();
   });

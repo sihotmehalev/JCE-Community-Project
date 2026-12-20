@@ -1,7 +1,8 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { EventsPage, INTEREST } from "./pages/EventsPage";
 import { LoginPage } from "./pages/LoginPage";
-import { seedProfileUser } from "./support/emulators";
+import { deleteDocument, getProfileDoc, seedDocument, seedProfileUser } from "./support/emulators";
 import { PAST_EVENT, UPCOMING_EVENTS, type TestEvent } from "./support/testEvents";
 import { TEST_PASSWORD } from "./support/testUsers";
 
@@ -134,4 +135,39 @@ test("a link to a deleted event explains that it is gone", async ({ page }) => {
   await eventsPage.alertDismissButton.click();
   await expect(eventsPage.alert(MISSING_EVENT)).toHaveCount(0);
   await expect(page).toHaveURL("/events");
+});
+
+test("clicking a navbar notification opens its event and marks it read", async ({ page }) => {
+  const requester = await seedProfileUser(["Requesters"], {
+    fullName: "Notification requester",
+    personal: true,
+    activeMatchId: null,
+  });
+  const notificationId = `e2e-notification-${randomUUID()}`;
+  const message = "E2E notification deep link";
+  await seedDocument(`notifications/${notificationId}`, {
+    userId: requester.uid,
+    message,
+    link: `/events?eventId=${PAST_EVENT.id}`,
+    createdAt: new Date(),
+    read: false,
+  });
+
+  try {
+    const login = new LoginPage(page);
+    await login.goto();
+    await login.login(requester.email, TEST_PASSWORD);
+    await expect(page.getByRole("heading", { name: /שלום/ })).toBeVisible();
+
+    const navigation = page.getByRole("navigation");
+    await navigation.getByRole("button", { name: "התראות" }).click();
+    await page.getByText(message, { exact: true }).click();
+
+    await expect(eventsPage.item(PAST_EVENT.name)).toHaveAttribute("aria-current", "true");
+    await expect(page).toHaveURL("/events");
+    await expect.poll(() => getProfileDoc(`notifications/${notificationId}`))
+      .toMatchObject({ read: true });
+  } finally {
+    await deleteDocument(`notifications/${notificationId}`);
+  }
 });

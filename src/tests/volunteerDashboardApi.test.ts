@@ -12,6 +12,7 @@ import {
   createNotification,
   fetchRequester,
   fetchRequesterAdminConfig,
+  watchRequestsWithRequesters,
 } from "../api/volunteerDashboardApi";
 
 const firestoreMocks = vi.hoisted(() => ({
@@ -19,6 +20,7 @@ const firestoreMocks = vi.hoisted(() => ({
   collection: vi.fn(() => "notifications"),
   doc: vi.fn(() => "document"),
   getDoc: vi.fn(),
+  onSnapshot: vi.fn(),
   serverTimestamp: vi.fn(() => "server-time"),
   updateDoc: vi.fn(),
 }));
@@ -87,5 +89,53 @@ describe("volunteer dashboard API", () => {
       sessionSummary: "Conversation summary",
       completedAt: "server-time",
     });
+  });
+
+  test("updates a request list when a requester's profile changes", () => {
+    type Listener = (snapshot: unknown) => void;
+    const listeners: Listener[] = [];
+    const stops: ReturnType<typeof vi.fn>[] = [];
+    firestoreMocks.onSnapshot.mockImplementation((_target: unknown, listener: Listener) => {
+      listeners.push(listener);
+      const stop = vi.fn();
+      stops.push(stop);
+      return stop;
+    });
+    const requestsSnapshot = (ids: string[]) => ({
+      docs: ids.map((id) => ({ id: `request-${id}`, data: () => ({ requesterId: id }) })),
+    });
+    const profile = (data?: Record<string, unknown>) => ({
+      exists: () => data !== undefined,
+      data: () => data,
+    });
+    const onChange = vi.fn();
+
+    const stop = watchRequestsWithRequesters(
+      "query" as never,
+      (_request, requester) => requester.personal === false,
+      onChange,
+      vi.fn(),
+    );
+    listeners[0](requestsSnapshot(["a", "b"]));
+    expect(firestoreMocks.onSnapshot).toHaveBeenCalledTimes(3);
+    listeners[1](profile({ personal: false }));
+    // Nothing is shown until every requester profile has loaded.
+    expect(onChange).not.toHaveBeenCalled();
+    listeners[2](profile({ personal: true }));
+    expect(onChange).toHaveBeenLastCalledWith([
+      { id: "request-a", requesterId: "a", requester: { id: "a", personal: false } },
+    ]);
+
+    listeners[2](profile({ personal: false }));
+    expect(onChange.mock.lastCall?.[0]).toHaveLength(2);
+    listeners[1](profile());
+    expect(onChange.mock.lastCall?.[0]).toHaveLength(1);
+
+    listeners[0](requestsSnapshot(["a"]));
+    expect(stops[2]).toHaveBeenCalledOnce();
+    expect(stops[1]).not.toHaveBeenCalled();
+    stop();
+    expect(stops[0]).toHaveBeenCalledOnce();
+    expect(stops[1]).toHaveBeenCalledOnce();
   });
 });

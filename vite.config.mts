@@ -7,7 +7,9 @@ const FIRESTORE_EMULATOR_URL = "http://127.0.0.1:8080";
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: "./",
-  envPrefix: "REACT_APP_",
+  envPrefix: ["REACT_APP_FIREBASE_", "REACT_APP_USE_FIREBASE_EMULATORS", "REACT_APP_EMAILJS_"],
+  // AI disabled: use this instead of the line above to expose REACT_APP_GROQ_API_KEY again.
+  // envPrefix: "REACT_APP_",
   build: { outDir: "build" },
   server:
     mode === "emulators"

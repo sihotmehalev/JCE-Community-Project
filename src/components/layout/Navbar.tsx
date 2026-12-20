@@ -64,6 +64,8 @@ export default function Navbar() {
           <div className="md:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? "סגור תפריט" : "פתח תפריט"}
+              aria-expanded={isMobileMenuOpen}
               className="text-orange-600 hover:text-orange-700 focus:outline-none"
             >
               {isMobileMenuOpen ? (

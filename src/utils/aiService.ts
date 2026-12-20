@@ -15,11 +15,18 @@ interface GroqChatCompletionResponse {
   }[];
 }
 
+// AI disabled: set AI_ENABLED to true when restoring the commented-out AI code.
+const AI_ENABLED = false;
+function requireAI(): void {
+  if (!AI_ENABLED) throw new Error('AI is disabled.');
+}
+
 // Groq AI Configuration
 const GROQ_API_KEY = import.meta.env.REACT_APP_GROQ_API_KEY;
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 export const getAIMatchingSuggestions = async (prompt: string): Promise<string> => {
+  requireAI();
   try {
     const response = await axios.post<GroqChatCompletionResponse>(
       GROQ_API_URL,
@@ -85,6 +92,7 @@ const lifeAdviceSystemMessageContent = `אתה יועץ AI אישי, אמפתי 
  * @returns {Promise<string>} The content of the AI's response.
  */
 export const getAILifeAdvice = async (conversationHistory: GroqMessage[]): Promise<string> => {
+  requireAI();
   try {
     const messagesToSend = [
       { role: "system", content: lifeAdviceSystemMessageContent },
@@ -119,6 +127,7 @@ export const getAILifeAdvice = async (conversationHistory: GroqMessage[]): Promi
 };
 
 export const testGroqConnection = async (): Promise<string> => {
+  requireAI();
   try {
     const response = await axios.post<GroqChatCompletionResponse>(
       GROQ_API_URL,
@@ -157,6 +166,7 @@ export const getAIMatchingSuggestionsWithRetry = async (
   prompt: string,
   retries = 2,
 ): Promise<string> => {
+  requireAI();
   for (let i = 0; i <= retries; i++) {
     try {
       return await getAIMatchingSuggestions(prompt);
