@@ -90,6 +90,12 @@ DEV_E2E_INBOX=...
 DEV_E2E_VOLUNTEER_INBOX=...
 ```
 
+The QA admin must support **email/password** sign-in on `sihotmehalev-dev`.
+If Firebase rejects that login, the first dependent test fails and the remaining
+admin-dependent tests are skipped for that run to avoid rate limiting. Guest
+tests still run. After a password reset, update `DEV_E2E_ADMIN_PASSWORD` in
+`.env` and rerun `npm run test:e2e:dev` (not just `--last-failed`).
+
 The tests never use the admin event UI, which notifies every user; they create
 and remove test events directly. EmailJS is blocked in the default run.
 

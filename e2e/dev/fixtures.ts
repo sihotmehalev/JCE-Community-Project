@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test as base, type Browser, type Locator, type Page } from "@playwright/test";
-import { deleteApp, initializeApp, type FirebaseApp } from "firebase/app";
+import { deleteApp, FirebaseError, initializeApp, type FirebaseApp } from "firebase/app";
 import { deleteUser, getAuth, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import {
   collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, getFirestore, increment,
@@ -110,21 +112,43 @@ export class DevRun {
 
   async admin(): Promise<DevUser> {
     if (this.adminAccount) return this.adminAccount;
+    // Playwright replaces the worker after a failure but clears the shared output directory on each run.
+    const { project } = test.info();
+    const failure = join(project.outputDir, "qa-admin-unavailable");
+    test.skip(existsSync(failure), "Firebase Dev QA admin setup already failed in this run.");
+    const unavailable = (message: string): never => {
+      mkdirSync(project.outputDir, { recursive: true });
+      writeFileSync(failure, "");
+      throw new Error(message);
+    };
+
     const email = env.DEV_E2E_ADMIN_EMAIL;
     const password = env.DEV_E2E_ADMIN_PASSWORD;
     if (!email || !password) {
-      throw new Error(
+      unavailable(
         "Set DEV_E2E_ADMIN_EMAIL and DEV_E2E_ADMIN_PASSWORD in .env to a QA admin of sihotmehalev-dev " +
         "(an Auth user with a profile at Users/Info/Admins/Level/FirstLevel/<uid>).",
       );
     }
-    const { user } = await signInWithEmailAndPassword(this.adminAuth, email, password);
+    const { user } = await signInWithEmailAndPassword(this.adminAuth, email, password).catch((error: unknown) => {
+      if (!(error instanceof FirebaseError)) throw error;
+      if (error.code === "auth/too-many-requests") {
+        return unavailable("Firebase Dev rate-limited QA admin sign-in (auth/too-many-requests). Wait before rerunning.");
+      }
+      if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found", "auth/invalid-email", "auth/user-disabled"].includes(error.code)) {
+        return unavailable(
+          `Firebase Dev rejected QA admin sign-in (${error.code}). Verify email/password sign-in on sihotmehalev-dev ` +
+          "and update DEV_E2E_ADMIN_EMAIL and DEV_E2E_ADMIN_PASSWORD in .env. Google sign-in alone is not sufficient.",
+        );
+      }
+      throw error;
+    });
     const account: DevUser = {
       role: "admin", uid: user.uid, email, password, fullName: "", reason: "",
     };
     const profile = await getDocFromServer(this.profile(account));
     if (!profile.exists()) {
-      throw new Error("The QA admin has no profile at Users/Info/Admins/Level/FirstLevel on Dev.");
+      unavailable("The QA admin has no profile at Users/Info/Admins/Level/FirstLevel on Dev.");
     }
     account.fullName = String(profile.get("fullName") ?? "");
     this.adminAccount = account;
