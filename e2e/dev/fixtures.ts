@@ -212,6 +212,12 @@ export class DevRun {
     await loginPage.goto();
     await loginPage.login(user.email, user.password);
     const { path, heading } = DASHBOARDS[user.role];
+    // A rejected sign-in stays on /login behind an alert; report why instead of a bare URL mismatch.
+    const dismiss = page.getByRole("button", { name: "הבנתי" });
+    await expect(page.getByRole("heading", { name: heading }).or(dismiss).first()).toBeVisible();
+    if (await dismiss.isVisible()) {
+      throw new Error(`Dev ${user.role} sign-in was rejected: ${await dismiss.locator("..").locator("p").innerText()}`);
+    }
     await expect(page).toHaveURL(path);
     // The URL changes before AuthGuard finishes its role lookup.
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();

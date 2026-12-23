@@ -56,7 +56,7 @@ function DashboardNavigation({
   return (
     <nav
       aria-label="לשוניות ניהול"
-      className="flex gap-2 mb-4 justify-center flex-wrap"
+      className="flex gap-2 justify-center flex-wrap"
     >
       {groups.map((group) => (
         <Dropdown
