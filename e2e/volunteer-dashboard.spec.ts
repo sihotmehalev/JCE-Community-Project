@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { LoginPage } from "./pages/LoginPage";
 import { randomUUID } from "node:crypto";
 import {
-  deleteDocument, getProfileDoc, seedDocument, seedProfileUser, seedSupervisedMatch, updateProfileDoc,
+  deleteDocument, getProfileDoc, seedDocument, seedMatchSession, seedProfileUser, seedSupervisedMatch, updateProfileDoc,
 } from "./support/emulators";
 import { TEST_PASSWORD } from "./support/testUsers";
 
@@ -118,4 +118,33 @@ test("the open requests list follows a requester's matching mode without a reloa
   await expect(page.getByText(reason, { exact: true })).toBeVisible();
   await updateProfileDoc(requester.profilePath, { personal: true });
   await expect(page.getByText(reason, { exact: true })).toBeHidden();
+});
+
+test("a match cancelled while the volunteer watches leaves no errors behind", async ({ page }) => {
+  const suffix = randomUUID().slice(0, 8);
+  const requesterName = `Cancelled requester ${suffix}`;
+  const [volunteer, requester] = await Promise.all([
+    seedProfileUser(["Volunteers"], { fullName: `Watching volunteer ${suffix}`, approved: "true", personal: false }),
+    seedProfileUser(["Requesters"], { fullName: requesterName }),
+  ]);
+  const { matchId } = await seedSupervisedMatch(requester.uid, volunteer.uid);
+  await seedMatchSession(matchId);
+  const errors: string[] = [];
+  page.on("console", message => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  const loginPage = new LoginPage(page);
+  await loginPage.goto();
+  await loginPage.login(volunteer.email, TEST_PASSWORD);
+  const matchHeading = page.getByRole("heading", { name: requesterName });
+  await expect(matchHeading).toBeVisible();
+
+  // The rules revoke the card's session and unread-message listeners with the match.
+  await deleteDocument(`Matches/${matchId}`);
+  await expect(matchHeading).toBeHidden();
+  // Nothing announces that a denial did not happen, so give a late one time to arrive.
+  await page.waitForTimeout(2_000);
+  await expect(page.getByText("שגיאה בטעינת המפגשים")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

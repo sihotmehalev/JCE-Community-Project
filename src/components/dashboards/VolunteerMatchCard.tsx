@@ -13,6 +13,7 @@ import ChatButton from "../ui/ChatButton";
 import {
   fetchRequesterAdminConfig,
 } from "../../api/volunteerDashboardApi";
+import { reportListenerError } from "../../utils/firebaseErrors";
 import { getShareableProfileFields } from "../../utils/requesterDashboardUtils";
 import { VolunteerSessionModal } from "./VolunteerSessionModal";
 import VolunteerSessionScheduler from "./VolunteerSessionScheduler";
@@ -102,8 +103,10 @@ export default function VolunteerMatchCard({
         setSessionsError(null);
       },
       (error) => {
-        console.error("Error listening to volunteer sessions:", error);
-        setSessionsError("שגיאה בטעינת המפגשים");
+        // A cancelled match revokes access just before this card is removed.
+        if (!reportListenerError("Error listening to volunteer sessions:", error)) {
+          setSessionsError("שגיאה בטעינת המפגשים");
+        }
       },
     );
   }, [match.id]);

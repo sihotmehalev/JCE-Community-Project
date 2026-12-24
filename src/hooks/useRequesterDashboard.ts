@@ -21,6 +21,7 @@ import {
 import { auth, db } from "../config/firebaseConfig";
 import { ADMIN_CHAT_TARGET, notifyAdminsOfChatMessage } from "../utils/adminChatNotifications";
 import { useRequestedChat } from "./useRequestedChat";
+import { reportListenerError } from "../utils/firebaseErrors";
 import { generateRandomId } from "../utils/firebaseHelpers";
 
 import { fetchVolunteer } from "../api/requesterDashboardApi";
@@ -174,6 +175,7 @@ export function useRequesterDashboard() {
               toDashboardMessage(messageDoc.id, messageDoc.data()),
             ),
           ),
+        (error) => reportListenerError("Error listening to match chat:", error),
       );
     },
     [closeAdminChat, user],
@@ -237,6 +239,7 @@ export function useRequesterDashboard() {
           results.filter((match): match is DashboardMatch => match !== null),
         );
       },
+      (error) => reportListenerError("Error listening to requester matches:", error),
     );
 
     unsubVolunteers.current?.();
@@ -255,6 +258,7 @@ export function useRequesterDashboard() {
               ...volunteerDoc.data(),
             })),
           ),
+        (error) => reportListenerError("Error listening to available volunteers:", error),
       );
       unsubAdminApproval.current = onSnapshot(
         query(
@@ -284,6 +288,7 @@ export function useRequesterDashboard() {
             ),
           );
         },
+        (error) => reportListenerError("Error listening to requests awaiting admin approval:", error),
       );
     } else {
       setAvailableVolunteers([]);
@@ -335,6 +340,7 @@ export function useRequesterDashboard() {
           requests.filter((request) => Boolean(request.volunteerId)),
         );
       },
+      (error) => reportListenerError("Error listening to pending requests:", error),
     );
     return () => unsubPendingRequests.current?.();
   }, [user]);

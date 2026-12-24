@@ -36,6 +36,20 @@ const DASHBOARDS: Record<Role, { path: string; heading: string | RegExp }> = {
   admin: { path: "/admin-dashboard", heading: "לוח ניהול" },
 };
 
+// Console errors a healthy Dev run still logs; any other error fails the test that logged it.
+const EXPECTED_CONSOLE_ERRORS = [
+  // The browser reports every blocked or rejected request, such as EmailJS and a wrong password.
+  /^Failed to load resource/,
+  // protect() blocks EmailJS so that no test sends real mail by accident; Firefox reports the block as CORS.
+  /^Failed to send match email/,
+  /Cross-Origin Request Blocked: .*api\.emailjs\.com/,
+  // Tests sign in with wrong or declined credentials on purpose.
+  /^Login error:/,
+  // A dropped connection to Firestore, which the SDK retries by itself.
+  /Could not reach Cloud Firestore backend/,
+  /because the client is offline/,
+];
+
 export const NO_AI = /\bAI\b|בינה מלאכותית/;
 
 export async function dismissAlert(page: Page, message: string | RegExp): Promise<void> {
@@ -98,8 +112,11 @@ export class DevRun {
     page.on("pageerror", error => this.errors.add(`Uncaught browser exception: ${error.name}`));
     page.on("console", message => {
       if (message.type() !== "error") return;
-      if (message.text().includes("requires an index")) {
+      const text = message.text();
+      if (text.includes("requires an index")) {
         this.errors.add("Firestore reported a missing composite index on Dev");
+      } else if (!EXPECTED_CONSOLE_ERRORS.some(expected => expected.test(text))) {
+        this.errors.add(`Unexpected browser console error: ${text.slice(0, 300)}`);
       }
     });
   }

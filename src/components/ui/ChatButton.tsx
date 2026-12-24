@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { collection, onSnapshot, query, waitForPendingWrites, where } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
+import { reportListenerError } from "../../utils/firebaseErrors";
 
 import Button from "./Button";
 
@@ -57,7 +58,7 @@ export default function ChatButton({
           unreadMessagesQuery,
           (snapshot) => setUnreadCount(snapshot.size),
           (error) => {
-            console.error(
+            reportListenerError(
               `Error fetching unread count for convo ${conversationId}:`,
               error,
             );

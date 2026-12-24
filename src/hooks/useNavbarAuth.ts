@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { FirebaseError } from "firebase/app";
 import {
   onAuthStateChanged,
   signOut,
@@ -95,15 +94,10 @@ export function useNavbarAuth(): NavbarAuth {
           setRole(null);
         }
       } catch (error) {
-        console.error("[Navbar] Error fetching user role:", error);
-        if (
-          error instanceof FirebaseError &&
-          (error.code === "permission-denied" ||
-            error.code === "unauthenticated")
-        ) {
-          console.warn(
-            "[Navbar] Permission denied during role fetch, likely due to sign out.",
-          );
+        // Registration signs the new user out while this lookup is still running,
+        // and the lookup then fails without credentials. That is not an error.
+        if (auth.currentUser?.uid === uid) {
+          console.error("[Navbar] Error fetching user role:", error);
         }
         setUser(null);
         setRole(null);

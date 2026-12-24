@@ -35,7 +35,11 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     try {
       role = (await findUserRole(user.uid))?.role ?? null;
     } catch (error) {
-      console.error("[AuthProvider] Failed to load the user role:", error);
+      // A lookup that the user signed out of fails without credentials; only
+      // a failure for the user who is still signed in is worth reporting.
+      if (auth.currentUser?.uid === user.uid) {
+        console.error("[AuthProvider] Failed to load the user role:", error);
+      }
     }
     // Ignore the result if the user signed in or out while it was loading.
     if (lookup === latestLookup.current) {

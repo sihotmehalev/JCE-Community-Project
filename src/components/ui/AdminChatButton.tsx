@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "../../config/firebaseConfig";
+import { reportListenerError } from "../../utils/firebaseErrors";
 
 import type { MouseEventHandler } from "react";
 
@@ -51,7 +52,7 @@ export default function AdminChatButton({
       unreadMessagesQuery,
       (snapshot) => setInternalUnreadCount(snapshot.size),
       (error) => {
-        console.error("Error fetching unread count for admin chat:", error);
+        reportListenerError("Error fetching unread count for admin chat:", error);
         setInternalUnreadCount(0);
       },
     );

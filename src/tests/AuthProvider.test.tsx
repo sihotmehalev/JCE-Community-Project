@@ -110,6 +110,7 @@ test("treats a failed role lookup as no role", async () => {
   const error = new Error("offline");
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(findUserRole).mockRejectedValue(error);
+  Object.assign(auth, { currentUser: USER });
   renderProvider();
 
   await signIn(USER);
@@ -119,6 +120,18 @@ test("treats a failed role lookup as no role", async () => {
     "[AuthProvider] Failed to load the user role:",
     error,
   );
+});
+
+test("does not report a role lookup that fails because the user signed out", async () => {
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(findUserRole).mockRejectedValue(new Error("permission-denied"));
+  Object.assign(auth, { currentUser: null });
+  renderProvider();
+
+  await signIn(USER);
+
+  expect(screen.getByText("ready:user-1:none")).toBeInTheDocument();
+  expect(consoleError).not.toHaveBeenCalled();
 });
 
 test("refreshRole looks the current user's role up again", async () => {

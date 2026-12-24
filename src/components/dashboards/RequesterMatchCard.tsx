@@ -11,6 +11,7 @@ import { db } from "../../config/firebaseConfig";
 import Button  from "../ui/Button";
 import ChatButton from "../ui/ChatButton";
 import { fetchVolunteerFormConfig } from "../../api/requesterDashboardApi";
+import { reportListenerError } from "../../utils/firebaseErrors";
 import { getShareableProfileFields } from "../../utils/requesterDashboardUtils";
 import RequesterSessionModal from "./RequesterSessionModal";
 import type {
@@ -72,7 +73,7 @@ export default function RequesterMatchCard({
         const session = toDashboardSession(sessionDoc.id, sessionDoc.data());
         return session ? [session] : [];
       }));
-    });
+    }, error => reportListenerError("Error listening to requester sessions:", error));
   }, [match.id]);
 
   useEffect(() => {

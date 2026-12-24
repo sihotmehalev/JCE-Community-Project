@@ -18,6 +18,7 @@ import { createNotification } from "../api/volunteerDashboardApi";
 
 import { ADMIN_CHAT_TARGET, notifyAdminsOfChatMessage } from "../utils/adminChatNotifications";
 import { useRequestedChat } from "./useRequestedChat";
+import { reportListenerError } from "../utils/firebaseErrors";
 import { generateRandomId } from "../utils/firebaseHelpers";
 
 import type {
@@ -100,6 +101,7 @@ export function useVolunteerChat({
               };
             }),
           ),
+        (error) => reportListenerError("Error listening to match chat:", error),
       );
     },
     [closeAdminChat, user],

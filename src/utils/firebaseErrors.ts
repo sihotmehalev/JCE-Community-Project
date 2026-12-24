@@ -21,6 +21,21 @@ const FIREBASE_ERROR_MESSAGES: Record<string, string> = {
   unavailable: "השירות אינו זמין כרגע. נסה שוב מאוחר יותר.",
 };
 
+/**
+ * Reports a failed snapshot listener. Rules revoke a live listener's access when
+ * its match or profile is removed, moments before the screen drops it, so a
+ * permission denial is expected there and only warned about. Returns whether
+ * the failure was such a revoked access.
+ */
+export function reportListenerError(label: string, error: unknown): boolean {
+  if (error instanceof FirebaseError && error.code === "permission-denied") {
+    console.warn(`${label} Access was revoked.`);
+    return true;
+  }
+  console.error(label, error);
+  return false;
+}
+
 export function getFirebaseErrorMessage(
   error: unknown,
   fallback: string,
