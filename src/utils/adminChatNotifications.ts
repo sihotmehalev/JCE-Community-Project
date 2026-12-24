@@ -16,7 +16,11 @@ const USER_DASHBOARDS = {
 } as const;
 
 // A failed notification must never fail the chat message it announces.
-async function notify(userId: string, message: string, link: string): Promise<void> {
+async function notify(
+  userId: string,
+  message: string,
+  link: string,
+): Promise<void> {
   try {
     await addDoc(collection(db, "notifications"), {
       userId,
@@ -30,15 +34,28 @@ async function notify(userId: string, message: string, link: string): Promise<vo
   }
 }
 
-export function notifyAdminsOfChatMessage(senderId: string, senderName: string | undefined): Promise<void> {
+export const notifyAdminsOfChatMessage = (
+  senderId: string,
+  senderName: string | undefined,
+): Promise<void> => {
   return notify(
     ADMIN_INBOX_ID,
     `הודעה חדשה בצ'אט עם מנהל מ־${senderName || "משתמש"}`,
     `/admin-dashboard?${CHAT_PARAM}=${senderId}`,
   );
-}
+};
 
-export function notifyUserOfAdminChatMessage(userId: string, role: string | undefined): Promise<void> {
-  const link = role === "volunteer" ? USER_DASHBOARDS.volunteer : USER_DASHBOARDS.requester;
-  return notify(userId, "הודעה חדשה מהמנהל", `${link}?${CHAT_PARAM}=${ADMIN_CHAT_TARGET}`);
-}
+export const notifyUserOfAdminChatMessage = (
+  userId: string,
+  role: string | undefined,
+): Promise<void> => {
+  const link =
+    role === "volunteer"
+      ? USER_DASHBOARDS.volunteer
+      : USER_DASHBOARDS.requester;
+  return notify(
+    userId,
+    "הודעה חדשה מהמנהל",
+    `${link}?${CHAT_PARAM}=${ADMIN_CHAT_TARGET}`,
+  );
+};

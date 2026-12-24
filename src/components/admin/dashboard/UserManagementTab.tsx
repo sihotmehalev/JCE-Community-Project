@@ -126,18 +126,7 @@ export default function UserManagementTab({
           <h3 className="font-semibold mb-4 text-orange-700">
             כל המשתמשים במערכת
           </h3>
-          <UserFilters
-            search={userList.search}
-            setSearch={userList.setSearch}
-            roleFilter={userList.roleFilter}
-            setRoleFilter={userList.setRoleFilter}
-            statusFilter={userList.statusFilter}
-            setStatusFilter={userList.setStatusFilter}
-            personalFilter={userList.personalFilter}
-            setPersonalFilter={userList.setPersonalFilter}
-            activeMatchesFilter={userList.activeMatchesFilter}
-            setActiveMatchesFilter={userList.setActiveMatchesFilter}
-          />
+          <UserFilters {...userList} />
           <UserTable
             users={userList.pageUsers}
             requesterFormConfig={requesterFormConfig}
