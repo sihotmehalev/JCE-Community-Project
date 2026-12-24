@@ -4,6 +4,7 @@ import { LoginPage } from "./pages/LoginPage";
 import {
   getConversationMessages,
   getProfileDoc,
+  getUserNotifications,
   seedConversationMessages,
   seedProfileUser,
 } from "./support/emulators";
@@ -43,6 +44,12 @@ test("requester sees unread admin messages and can reply in chat", async ({ page
     const messages = await getConversationMessages(conversationId);
     return messages.some(message => message.text === "Requester reply");
   }).toBe(true);
+  // The message is announced in the inbox all admins share.
+  await expect.poll(() => getUserNotifications("admins")).toContainEqual(expect.objectContaining({
+    message: `הודעה חדשה בצ'אט עם מנהל מ־Chat requester ${suffix}`,
+    link: `/admin-dashboard?chatWith=${requester.uid}`,
+    read: false,
+  }));
 });
 
 test("a requester's first admin chat shows new admin messages without a reload", async ({ page }) => {

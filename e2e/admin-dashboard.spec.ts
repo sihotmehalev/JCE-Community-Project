@@ -259,9 +259,12 @@ test("admin analytics chart shows the expected match count", async ({ page }) =>
     await expect(region.getByRole("button", { name: "שנים (כל השנים)" })).toBeVisible();
     await region.getByRole("button", { name: "שנים (כל השנים)" }).click();
     await region.getByRole("button", { name: "התאמות", exact: true }).click();
-    await expect(region.locator(".recharts-bar-rectangle").first()).toBeVisible();
-    await region.locator(".recharts-bar-rectangle").first().hover();
-    await expect(region.locator(".recharts-tooltip-wrapper")).toContainText("1");
+    // Bars animate in and other tests' matches add years, so hover again until the
+    // tooltip is the seeded year's. Parallel runs of this test may add to its count.
+    await expect(async () => {
+      await region.locator(".recharts-bar-rectangle").first().hover();
+      await expect(region.locator(".recharts-tooltip-wrapper")).toContainText(/2001כמות : [1-9]/, { timeout: 1_000 });
+    }).toPass();
   } finally {
     await deleteDocument(`Matches/${matchId}`);
   }

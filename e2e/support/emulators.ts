@@ -282,6 +282,18 @@ export async function getAdminEventNotifications(
   });
 }
 
+export async function getUserNotifications(
+  userId: string,
+): Promise<Array<Record<string, unknown>>> {
+  return withAdminApp("e2e-user-notifications", async app => {
+    const snapshot = await getFirestore(app)
+      .collection("notifications")
+      .where("userId", "==", userId)
+      .get();
+    return snapshot.docs.map(notification => notification.data());
+  });
+}
+
 export async function deleteTestAdminEvent(name: string, knownEventId?: string): Promise<void> {
   await withAdminApp("e2e-admin-event-cleanup", async app => {
     const db = getFirestore(app);

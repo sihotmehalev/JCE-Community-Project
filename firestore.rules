@@ -272,7 +272,13 @@ service cloud.firestore {
         request.resource.data.message is string &&
         request.resource.data.message.size() <= 500 &&
         request.resource.data.link is string &&
-        request.resource.data.link.matches('^/(requester|volunteer)-dashboard([?].*)?$') &&
+        // 'admins' is the inbox all admins share for admin-chat messages; its link may name the sender.
+        (
+          (request.resource.data.userId == 'admins' &&
+            request.resource.data.link.matches('^/admin-dashboard([?]chatWith=[A-Za-z0-9_-]+)?$')) ||
+          (request.resource.data.userId != 'admins' &&
+            request.resource.data.link.matches('^/(requester|volunteer)-dashboard([?].*)?$'))
+        ) &&
         request.resource.data.read == false &&
         request.resource.data.createdAt == request.time
       );

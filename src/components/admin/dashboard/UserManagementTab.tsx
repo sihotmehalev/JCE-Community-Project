@@ -14,6 +14,7 @@ import { deleteAdminUser } from "../../../api/adminUserApi";
 
 import { useAdminChat } from "../../../hooks/useAdminChat";
 import { useAdminUserList } from "../../../hooks/useAdminUserList";
+import { useRequestedChat } from "../../../hooks/useRequestedChat";
 
 import type { AdminFormConfig, AdminPerson } from "../../../types/admin.types";
 import type { CustomAlertType } from "../../../types/customAlertType.types";
@@ -23,6 +24,8 @@ interface UserManagementTabProps {
   requesterFormConfig: AdminFormConfig;
   volunteerFormConfig: AdminFormConfig;
   isActive: boolean;
+  // Called when a notification link opens a user's chat, so the page can show this tab.
+  onChatRequested: () => void;
 }
 
 type UserListState = ReturnType<typeof useAdminUserList>;
@@ -48,6 +51,7 @@ export default function UserManagementTab({
   requesterFormConfig,
   volunteerFormConfig,
   isActive,
+  onChatRequested,
 }: UserManagementTabProps) {
   const [alert, setAlert] = useState<{
     message: string;
@@ -65,6 +69,18 @@ export default function UserManagementTab({
   const chat = useAdminChat(reportChatError);
   const { openChat: openUserChat } = chat;
   const userList = useAdminUserList(users, isActive);
+
+  const openRequestedChat = useCallback(
+    (userId: string) => {
+      const user = users.find(({ id }) => id === userId);
+      if (!user) return false;
+      onChatRequested();
+      void openUserChat(user);
+      return true;
+    },
+    [onChatRequested, openUserChat, users],
+  );
+  useRequestedChat(true, openRequestedChat);
 
   const handleApproveVolunteer = useCallback(async (id: string) => {
     try {

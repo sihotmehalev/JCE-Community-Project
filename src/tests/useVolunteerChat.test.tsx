@@ -1,4 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createNotification } from "../api/volunteerDashboardApi";
 import { useVolunteerChat } from "../hooks/useVolunteerChat";
@@ -53,7 +55,6 @@ function createOptions(setAlertMessage = vi.fn()) {
     user: { uid: "volunteer-1" },
     matches: [match],
     volProfile: { fullName: "Roni" },
-    requestedChatId: null,
     setAlertMessage,
   };
 }
@@ -74,7 +75,7 @@ describe("useVolunteerChat", () => {
       data: () => ({ senderId: "requester-1", seenByOther: false }),
     };
     mocks.getDocs.mockResolvedValueOnce({ docs: [incomingMessage] });
-    const { result } = renderHook(() => useVolunteerChat(createOptions()));
+    const { result } = renderHook(() => useVolunteerChat(createOptions()), { wrapper: MemoryRouter });
 
     await act(async () => {
       await result.current.openChat(match.id);
@@ -123,7 +124,7 @@ describe("useVolunteerChat", () => {
   });
 
   test("opens admin chat and sends a message using the volunteer conversation ID", async () => {
-    const { result } = renderHook(() => useVolunteerChat(createOptions()));
+    const { result } = renderHook(() => useVolunteerChat(createOptions()), { wrapper: MemoryRouter });
 
     await act(async () => {
       await result.current.openAdminChat();
@@ -150,10 +151,13 @@ describe("useVolunteerChat", () => {
 
   test("opens a matching chat from the dashboard query parameter", async () => {
     mocks.getDocs.mockResolvedValue({ docs: [] });
-    renderHook(() => useVolunteerChat({
-      ...createOptions(),
-      requestedChatId: match.id,
-    }));
+    renderHook(() => useVolunteerChat(createOptions()), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <MemoryRouter initialEntries={[`/volunteer-dashboard?chatWith=${match.id}`]}>
+          {children}
+        </MemoryRouter>
+      ),
+    });
 
     expect(mocks.getDocs).toHaveBeenCalledWith("messages");
   });

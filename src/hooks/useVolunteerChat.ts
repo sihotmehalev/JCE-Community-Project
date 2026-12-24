@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import {
   addDoc,
@@ -16,6 +16,8 @@ import {
 import { db } from "../config/firebaseConfig";
 import { createNotification } from "../api/volunteerDashboardApi";
 
+import { ADMIN_CHAT_TARGET, notifyAdminsOfChatMessage } from "../utils/adminChatNotifications";
+import { useRequestedChat } from "./useRequestedChat";
 import { generateRandomId } from "../utils/firebaseHelpers";
 
 import type {
@@ -34,7 +36,6 @@ interface UseVolunteerChatOptions {
   user: { uid: string } | null;
   matches: VolunteerDashboardMatch[];
   volProfile: VolunteerDashboardProfile;
-  requestedChatId: string | null;
   setAlertMessage: (alert: VolunteerDashboardAlert | null) => void;
 }
 
@@ -42,7 +43,6 @@ export function useVolunteerChat({
   user,
   matches,
   volProfile,
-  requestedChatId,
   setAlertMessage,
 }: UseVolunteerChatOptions) {
   const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
@@ -104,16 +104,6 @@ export function useVolunteerChat({
     },
     [closeAdminChat, user],
   );
-
-  useEffect(() => {
-    if (
-      requestedChatId &&
-      matches.some((match) => match.id === requestedChatId) &&
-      activeMatchId !== requestedChatId
-    ) {
-      void openChat(requestedChatId);
-    }
-  }, [activeMatchId, matches, openChat, requestedChatId]);
 
   const sendMessage = useCallback(async () => {
     if (!newMsg.trim() || !activeMatchId || !user) return;
@@ -206,6 +196,21 @@ export function useVolunteerChat({
     setAdminNewMsg("");
   }, [closeChat, setAlertMessage, user]);
 
+  // Notification links ask for the admin chat or for a match chat by its id.
+  const openRequestedChat = useCallback(
+    (target: string) => {
+      if (target === ADMIN_CHAT_TARGET) {
+        void openAdminChat();
+        return true;
+      }
+      if (!matches.some((match) => match.id === target)) return false;
+      void openChat(target);
+      return true;
+    },
+    [matches, openAdminChat, openChat],
+  );
+  useRequestedChat(user !== null, openRequestedChat);
+
   const sendAdminMessage = useCallback(async () => {
     if (!adminNewMsg.trim() || !user) return;
     const userDoc = await getDoc(
@@ -234,7 +239,8 @@ export function useVolunteerChat({
     );
     setAdminMessages((previous) => [...previous, message]);
     setAdminNewMsg("");
-  }, [adminNewMsg, setAlertMessage, user]);
+    await notifyAdminsOfChatMessage(user.uid, volProfile.fullName);
+  }, [adminNewMsg, setAlertMessage, user, volProfile.fullName]);
 
   return {
     activeMatchId,

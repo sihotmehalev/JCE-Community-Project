@@ -5,6 +5,7 @@ import {
   getConversationMessages,
   getManualMatchData,
   getProfileDoc,
+  getUserNotifications,
   seedConversationMessages,
   seedProfileUser,
   seedSupervisedMatch,
@@ -59,6 +60,9 @@ test("admin filters users, re-approves, chats, and deletes a user", async ({ pag
     expect.objectContaining({ text: "Unread test message", seenByOther: true }),
     expect.objectContaining({ text: "Admin reply", senderId: "1", seenByOther: false }),
   ]));
+  await expect.poll(() => getUserNotifications(requester.uid)).toEqual([
+    expect.objectContaining({ message: "הודעה חדשה מהמנהל", link: "/requester-dashboard?chatWith=admin", read: false }),
+  ]);
 
   await page.getByRole("button", { name: `מחק את ${requesterName}` }).click();
   await page.getByRole("button", { name: "אישור מחיקה" }).click();

@@ -325,6 +325,10 @@ export class DevRun {
         }
       }
     }
+    // Admin-chat messages notify the inbox all admins share; this run's carry its users' names.
+    for (const notification of await this.records("notifications", "userId", "admins")) {
+      if (String(notification.get("message")).includes(`e2e-${this.id}-`)) doomed.push(notification.ref);
+    }
     for (const id of this.conversations) {
       const messages = await getDocsFromServer(collection(this.db, "conversations", id, "messages"));
       messages.forEach(message => doomed.push(message.ref));

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import UserManagementTab from "../components/admin/dashboard/UserManagementTab";
 import { approveVolunteer } from "../api/adminApprovalApi";
@@ -53,12 +54,15 @@ beforeEach(() => {
 
 function renderTab(users: readonly AdminPerson[] = [DECLINED_VOLUNTEER]) {
   return render(
-    <UserManagementTab
-      users={users}
-      requesterFormConfig={CONFIG}
-      volunteerFormConfig={CONFIG}
-      isActive
-    />,
+    <MemoryRouter>
+      <UserManagementTab
+        users={users}
+        requesterFormConfig={CONFIG}
+        volunteerFormConfig={CONFIG}
+        isActive
+        onChatRequested={vi.fn()}
+      />
+    </MemoryRouter>,
   );
 }
 

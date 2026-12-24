@@ -1,4 +1,3 @@
-import { useSearchParams } from "react-router";
 import LoadingSpinner from "../ui/LoadingSpinner";
 import ChatPanel from "../ui/ChatPanel";
 import CustomAlert from "../ui/CustomAlert";
@@ -10,7 +9,6 @@ import VolunteerMatchCard from "./VolunteerMatchCard";
 import VolunteerRequestSections from "./VolunteerRequestSections";
 
 export default function VolunteerDashboard() {
-  const [searchParams] = useSearchParams();
   const {
     authChecked,
     user,
@@ -50,7 +48,6 @@ export default function VolunteerDashboard() {
     user,
     matches,
     volProfile,
-    requestedChatId: searchParams.get("chatWith"),
     setAlertMessage,
   });
 

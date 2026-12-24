@@ -291,6 +291,23 @@ test("notifications stay with their owner", async () => {
     read: false,
     createdAt: serverTimestamp(),
   }));
+
+  // Users may notify the admins' shared inbox, but only with a link to the admin dashboard or to a chat on it.
+  const adminInbox = (link: string) => setDoc(doc(requester.db, "notifications", randomUUID()), {
+    userId: "admins", message: "הודעה חדשה", link, read: false, createdAt: serverTimestamp(),
+  });
+  await expect(adminInbox(`/admin-dashboard?chatWith=${requester.uid}`)).resolves.toBeUndefined();
+  await expectDenied(adminInbox("/admin-dashboard?next=https://example.com"));
+  await expectDenied(adminInbox("/requester-dashboard"));
+  await expectDenied(getDocs(query(
+    collection(requester.db, "notifications"),
+    where("userId", "==", "admins"),
+  )));
+  await expect(getDocs(query(
+    collection(admin.db, "notifications"),
+    where("userId", "in", [admin.uid, "admins"]),
+    orderBy("createdAt", "desc"),
+  ))).resolves.toBeDefined();
 });
 
 test("only admins manage events, form configs and counters", async () => {

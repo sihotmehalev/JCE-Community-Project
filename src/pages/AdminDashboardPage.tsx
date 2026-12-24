@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import DashboardNavigation from "../components/admin/dashboard/DashboardNavigation";
 import FormCustomizationTab from "../components/admin/dashboard/FormCustomizationTab";
@@ -20,6 +20,7 @@ import type { AdminTab } from "../types/admin.types";
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("matching");
   const { status, data, retry } = useAdminDashboardData();
+  const showUsersTab = useCallback(() => setActiveTab("users"), []);
   if (status === "loading") return <LoadingSpinner />;
 
   if (status === "error") {
@@ -56,6 +57,7 @@ export default function AdminDashboardPage() {
           requesterFormConfig={data.requesterFormConfig}
           volunteerFormConfig={data.volunteerFormConfig}
           isActive={activeTab === "users"}
+          onChatRequested={showUsersTab}
         />
       </div>
 

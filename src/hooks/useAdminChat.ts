@@ -14,6 +14,7 @@ import {
 
 import { db } from "../config/firebaseConfig";
 
+import { notifyUserOfAdminChatMessage } from "../utils/adminChatNotifications";
 import { generateRandomId } from "../utils/firebaseHelpers";
 
 import type { AdminPerson } from "../types/admin.types";
@@ -111,6 +112,7 @@ export function useAdminChat(onError: (message: string) => void) {
       );
       setMessages(previous => [...previous, { ...message, id: messageRef.id }]);
       setNewMessage("");
+      await notifyUserOfAdminChatMessage(selectedUser.id, selectedUser.role);
     } catch (error) {
       console.error("Error sending admin chat message:", error);
       onError("שגיאה בשליחת ההודעה");

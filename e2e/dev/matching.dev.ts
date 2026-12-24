@@ -67,12 +67,17 @@ test("a direct request becomes a supervised match with chat, sessions and notifi
   await page.getByRole("button", { name: "השיבוץ הנוכחי שלי (1)" }).click();
   await page.getByRole("button", { name: /פתח שיחה/ }).click();
   await sendChat(page, requesterText);
-  await volunteerPage.getByRole("button", { name: /^שיבוצים פעילים/ }).click();
-  await volunteerPage.getByRole("button", { name: /פתח שיחה/ }).click();
+  // The bell's notification opens the match chat once: closing it must not reopen it.
+  await volunteerPage.getByRole("navigation").locator("button:has(svg.lucide-bell)").click();
+  await volunteerPage.getByText(`הודעה חדשה מ־${requester.fullName}`, { exact: true }).click();
   await expect(volunteerPage.getByText(requesterText, { exact: true })).toBeVisible();
+  await expect(volunteerPage).not.toHaveURL(/chatWith/);
   await sendChat(volunteerPage, volunteerText);
   await expect(page.getByText(volunteerText, { exact: true })).toBeVisible();
-  await volunteerPage.getByRole("button", { name: "סגור צ'אט" }).click();
+  const closeVolunteerChat = volunteerPage.getByRole("button", { name: "סגור צ'אט" });
+  await closeVolunteerChat.click();
+  await volunteerPage.getByRole("button", { name: /^שיבוצים פעילים/ }).click();
+  await expect(closeVolunteerChat).toBeHidden();
 
   const sessionNote = `Dev session ${dev.id}`;
   await volunteerPage.getByRole("button", { name: "קבע מפגש", exact: true }).click();

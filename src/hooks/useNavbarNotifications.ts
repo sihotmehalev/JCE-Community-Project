@@ -12,9 +12,17 @@ import {
 } from "firebase/firestore";
 import type { User } from "firebase/auth";
 import { auth, db } from "../config/firebaseConfig";
+import { ADMIN_INBOX_ID } from "../utils/adminChatNotifications";
 
 import type { UserRole } from "../utils/userRole";
 import type { NavbarNotification } from "../types/navbarNotification.types";
+
+// Admins also see the shared inbox that users' admin-chat messages notify.
+function ownedBy(uid: string, role: UserRole | null) {
+  return role === "admin-first" || role === "admin-second"
+    ? where("userId", "in", [uid, ADMIN_INBOX_ID])
+    : where("userId", "==", uid);
+}
 
 interface NavbarNotifications {
   notifications: NavbarNotification[];
@@ -41,7 +49,7 @@ export function useNavbarNotifications(
 
     const notificationsQuery = query(
       collection(db, "notifications"),
-      where("userId", "==", user.uid),
+      ownedBy(user.uid, role),
       orderBy("createdAt", "desc"),
     );
     const unsubscribe = onSnapshot(
@@ -106,7 +114,7 @@ export function useNavbarNotifications(
     const currentUserId = auth.currentUser.uid;
     const userNotificationsQuery = query(
       collection(db, "notifications"),
-      where("userId", "==", currentUserId),
+      ownedBy(currentUserId, role),
     );
 
     try {

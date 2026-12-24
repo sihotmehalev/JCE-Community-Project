@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
 
 import { onAuthStateChanged, type User } from "firebase/auth";
 import {
@@ -20,6 +19,8 @@ import {
   type Unsubscribe,
 } from "firebase/firestore";
 import { auth, db } from "../config/firebaseConfig";
+import { ADMIN_CHAT_TARGET, notifyAdminsOfChatMessage } from "../utils/adminChatNotifications";
+import { useRequestedChat } from "./useRequestedChat";
 import { generateRandomId } from "../utils/firebaseHelpers";
 
 import { fetchVolunteer } from "../api/requesterDashboardApi";
@@ -53,7 +54,6 @@ function toDashboardMessage(id: string, data: DocumentData): DashboardMessage {
 }
 
 export function useRequesterDashboard() {
-  const [searchParams] = useSearchParams();
   const [authChecked, setAuthChecked] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -178,17 +178,6 @@ export function useRequesterDashboard() {
     },
     [closeAdminChat, user],
   );
-
-  useEffect(() => {
-    const matchId = searchParams.get("chatWith");
-    if (
-      matchId &&
-      matches.some((match) => match.id === matchId) &&
-      activeMatchId !== matchId
-    ) {
-      void openChat(matchId);
-    }
-  }, [activeMatchId, matches, openChat, searchParams]);
 
   useEffect(() => {
     if (!user) return;
@@ -548,6 +537,21 @@ export function useRequesterDashboard() {
     setAdminNewMsg("");
   }, [closeChat, user]);
 
+  // Notification links ask for the admin chat or for a match chat by its id.
+  const openRequestedChat = useCallback(
+    (target: string) => {
+      if (target === ADMIN_CHAT_TARGET) {
+        void openAdminChat();
+        return true;
+      }
+      if (!matches.some((match) => match.id === target)) return false;
+      void openChat(target);
+      return true;
+    },
+    [matches, openAdminChat, openChat],
+  );
+  useRequestedChat(user !== null, openRequestedChat);
+
   const sendAdminMessage = useCallback(async () => {
     if (!adminNewMsg.trim() || !user) return;
     try {
@@ -577,6 +581,7 @@ export function useRequesterDashboard() {
         { text, senderId: user.uid, timestamp: serverTimestamp() },
       ]);
       setAdminNewMsg("");
+      await notifyAdminsOfChatMessage(user.uid, requestProfile?.fullName);
     } catch (error) {
       console.error("Error sending admin message:", error);
       setAlertMessage({
@@ -584,7 +589,7 @@ export function useRequesterDashboard() {
         type: "error",
       });
     }
-  }, [adminNewMsg, user]);
+  }, [adminNewMsg, requestProfile?.fullName, user]);
 
   return {
     authChecked,
