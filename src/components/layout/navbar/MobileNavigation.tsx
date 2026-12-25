@@ -1,6 +1,5 @@
 import type { User } from "firebase/auth";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
+import WhatsAppIcon from "../../ui/WhatsAppIcon";
 import { Link } from "react-router";
 
 interface MobileNavigationProps {
@@ -89,7 +88,7 @@ export default function MobileNavigation({
           onClick={onClose}
         >
           <span>קהילת וואטסאפ</span>
-          <FontAwesomeIcon icon={faWhatsapp} size="lg" />
+          <WhatsAppIcon />
         </a>
       </div>
     </div>

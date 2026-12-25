@@ -1,8 +1,7 @@
 import type { RefObject } from "react";
 import type { User } from "firebase/auth";
 import { Link } from "react-router";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faWhatsapp } from "@fortawesome/free-brands-svg-icons";
+import WhatsAppIcon from "../../ui/WhatsAppIcon";
 
 interface DesktopNavigationProps {
   user: User | null;
@@ -101,7 +100,7 @@ export default function DesktopNavigation({
         rel="noopener noreferrer"
         className="px-4 py-2 rounded-md border-2 border-green-600 text-green-700 hover:bg-green-600 hover:text-white transition-all duration-200"
       >
-        <FontAwesomeIcon icon={faWhatsapp} size="lg" />
+        <WhatsAppIcon />
       </a>
     </div>
   );
