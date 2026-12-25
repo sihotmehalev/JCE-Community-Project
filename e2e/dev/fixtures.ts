@@ -109,7 +109,7 @@ export class DevRun {
       this.errors.add("Unexpected Firebase emulator request");
       return route.abort("blockedbyclient");
     });
-    page.on("pageerror", error => this.errors.add(`Uncaught browser exception: ${error.name}`));
+    page.on("pageerror", error => this.errors.add(`Uncaught browser exception: ${error.name}: ${error.message.slice(0, 300)}`));
     page.on("console", message => {
       if (message.type() !== "error") return;
       const text = message.text();

@@ -2,15 +2,8 @@
 import { Route } from "react-router";
 //Pages
 import HomePage from "./pages/HomePage";
-import AboutPage from "./pages/AboutPage";
-import EventsPage from "./pages/EventsPage";
-import ProfilePage from "./pages/ProfilePage";
-import RequesterRegistrationPage from "./pages/RequesterRegistrationPage";
-import LoginPage from "./pages/LoginPage";
-import AdminDashboardPage from "./pages/AdminDashboardPage";
-import RequesterDashboard from "./components/dashboards/RequesterDashboard";
-import VolunteerDashboard from "./components/dashboards/VolunteerDashboard";
-import RegisterVolunteerPage from "./pages/RegisterVolunteerPage";
+//Utils
+import { lazyPage } from "./utils/lazyPage";
 //Guards
 import AuthGuard from "./guards/AuthGuard";
 import RoleGuard from "./guards/RoleGuard";
@@ -19,6 +12,17 @@ import { ROUTES_STORE } from "./consts/routes.const";
 //Types
 import type { ReactNode } from "react";
 import type { UserRole } from "./utils/userRole";
+
+// Every page but the landing page loads on first visit, so visitors download only what they open.
+const AboutPage = lazyPage(() => import("./pages/AboutPage"));
+const EventsPage = lazyPage(() => import("./pages/EventsPage"));
+const ProfilePage = lazyPage(() => import("./pages/ProfilePage"));
+const RequesterRegistrationPage = lazyPage(() => import("./pages/RequesterRegistrationPage"));
+const LoginPage = lazyPage(() => import("./pages/LoginPage"));
+const AdminDashboardPage = lazyPage(() => import("./pages/AdminDashboardPage"));
+const RequesterDashboard = lazyPage(() => import("./components/dashboards/RequesterDashboard"));
+const VolunteerDashboard = lazyPage(() => import("./components/dashboards/VolunteerDashboard"));
+const RegisterVolunteerPage = lazyPage(() => import("./pages/RegisterVolunteerPage"));
 
 export interface RouteConfig {
   // Layout routes, such as guards, have no path and render children in an <Outlet />.
