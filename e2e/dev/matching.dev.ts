@@ -92,10 +92,16 @@ test("a direct request becomes a supervised match with chat, sessions and notifi
   await expect(page.getByRole("dialog", { name: "מפגשים מתוכננים" })).toContainText(sessionNote);
   await page.reload();
   await expect(page.getByRole("heading", { name: /שלום/ })).toBeVisible();
-  await page.getByRole("navigation").locator("button:has(svg.lucide-bell)").click();
+  const bell = page.getByRole("navigation").locator("button:has(svg.lucide-bell)");
+  await bell.click();
   await expect(page.getByText(/קבע\/ה פגישה חדשה/)).toBeVisible();
   await page.getByText("נקה הכל", { exact: true }).click();
-  await expect(page.getByText("אין התראות", { exact: true })).toBeVisible();
+  // The menu shows that it is empty, then closes once the deletion is saved: reopen it if it already closed.
+  const empty = page.getByText("אין התראות", { exact: true });
+  await expect(async () => {
+    if (!(await empty.isVisible())) await bell.click();
+    await expect(empty).toBeVisible({ timeout: 1_000 });
+  }).toPass();
 
   const dashboard = new AdminDashboardPage(adminPage);
   await dashboard.openTab("התאמות", /^פיקוח התאמות/);
