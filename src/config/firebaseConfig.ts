@@ -1,7 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth } from "firebase/auth";
 import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   apiKey: import.meta.env.REACT_APP_FIREBASE_API_KEY,
@@ -16,7 +15,6 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const storage = getStorage(app);
 
 // Auth port must match firebase.json "emulators". Firestore goes through the
 // Vite dev server proxy (see vite.config.mts), so it uses the page's own host.
@@ -25,4 +23,4 @@ if (import.meta.env.REACT_APP_USE_FIREBASE_EMULATORS === "true") {
   connectFirestoreEmulator(db, location.hostname, Number(location.port));
 }
 
-export { auth, db, storage };
+export { auth, db };

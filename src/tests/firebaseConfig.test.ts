@@ -12,14 +12,12 @@ afterEach(async () => {
 test("initializes the Firebase clients with the configured project, without a network request", async () => {
   vi.stubEnv("REACT_APP_FIREBASE_API_KEY", "local-test-key");
   vi.stubEnv("REACT_APP_FIREBASE_PROJECT_ID", "demo-vite-test");
-  vi.stubEnv("REACT_APP_FIREBASE_STORAGE_BUCKET", "demo-vite-test.appspot.com");
   vi.stubEnv("REACT_APP_USE_FIREBASE_EMULATORS", "false");
 
-  const { auth, db, storage } = await import("../config/firebaseConfig");
+  const { auth, db } = await import("../config/firebaseConfig");
 
   expect(auth.app.options.apiKey).toBe("local-test-key");
   expect(db.app.options.projectId).toBe("demo-vite-test");
-  expect(storage.app.options.storageBucket).toBe("demo-vite-test.appspot.com");
   expect(auth.emulatorConfig).toBeNull();
 });
 

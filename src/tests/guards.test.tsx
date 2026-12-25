@@ -17,7 +17,6 @@ const idleLogout = vi.hoisted(() => ({ mounts: 0 }));
 vi.mock("../config/firebaseConfig", () => ({
   auth: { currentUser: null },
   db: {},
-  storage: {},
 }));
 vi.mock("../components/auth/IdleLogout", async () => {
   const { useEffect } = await import("react");

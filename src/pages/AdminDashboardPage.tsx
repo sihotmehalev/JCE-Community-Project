@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 
 import DashboardNavigation from "../components/admin/dashboard/DashboardNavigation";
 import FormCustomizationTab from "../components/admin/dashboard/FormCustomizationTab";
@@ -9,13 +9,17 @@ import VolunteerApprovalsTab from "../components/admin/dashboard/VolunteerApprov
 import UserManagementTab from "../components/admin/dashboard/UserManagementTab";
 import EventCreation from "../components/admin/event-management/AdminAddEvent";
 import AdminEventList from "../components/admin/event-management/AdminEventList";
-import AdminAnalyticsTab from "../components/analytics/AnalyticsTab";
 import Button from "../components/ui/Button";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 
 import { useAdminDashboardData } from "../hooks/useAdminDashboardData";
 
+import { lazyPage } from "../utils/lazyPage";
+
 import type { AdminTab } from "../types/admin.types";
+
+// The charting library is large and only this tab draws charts.
+const AdminAnalyticsTab = lazyPage(() => import("../components/analytics/AnalyticsTab"));
 
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("matching");
@@ -100,7 +104,11 @@ export default function AdminDashboardPage() {
         />
       </div>
       <div hidden={activeTab !== "analytics"}>
-        {activeTab === "analytics" && <AdminAnalyticsTab />}
+        {activeTab === "analytics" && (
+          <Suspense fallback={<LoadingSpinner />}>
+            <AdminAnalyticsTab />
+          </Suspense>
+        )}
       </div>
     </div>
   );
